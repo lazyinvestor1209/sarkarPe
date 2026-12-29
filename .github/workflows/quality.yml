@@ -40,7 +40,7 @@ jobs:
           import fs from 'node:fs';
           import assert from 'node:assert/strict';
           const config=JSON.parse(fs.readFileSync('wrangler.jsonc','utf8'));
-          assert.deepEqual(config,{name:'sarkarpe',compatibility_date:'2026-12-17',assets:{directory:'./dist',html_handling:'force-trailing-slash',not_found_handling:'404-page'},previews:{}});
+          assert.deepEqual(config,{name:'sarkarpe',compatibility_date:'2026-12-17',workers_dev:false,assets:{directory:'./dist',html_handling:'force-trailing-slash',not_found_handling:'404-page'},previews:{}});
           assert.ok(fs.existsSync('dist/404.html'));
           assert.match(fs.readFileSync('dist/_headers','utf8'),/X-Robots-Tag: noindex, nofollow/);
           NODE
