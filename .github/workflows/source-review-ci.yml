@@ -1,0 +1,20 @@
+name: Source review fixture CI
+on:
+  pull_request:
+    paths: ['ingestion/**', '.github/workflows/source-review-ci.yml']
+  push:
+    branches: ['feature/pib-source-review']
+    paths: ['ingestion/**', '.github/workflows/source-review-ci.yml']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest ingestion.test_pib -v
+      - run: python -m ingestion.pib --fixture ingestion/fixtures/pib-synthetic.xml --cache "${{ runner.temp }}/pib-fixture.json"

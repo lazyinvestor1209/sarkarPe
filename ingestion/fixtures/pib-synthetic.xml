@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Synthetic fixture; not real notices</title>
+<item><title>Synthetic example one (NOT a real notice)</title><link>https://pib.gov.in/PressReleasePage.aspx?PRID=123456</link><pubDate>Mon, 01 Jan 2024 10:00:00 +0530</pubDate><description>Never retain this synthetic body.</description></item>
+<item><title>Synthetic example two</title><link>https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=123457&amp;reg=1</link><pubDate>Mon, 01 Jan 2024 11:00:00 +0530</pubDate></item>
+</channel></rss>
