@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import EditorialGuide from '../components/EditorialGuide.astro';
 import {sectionGuides} from '../data/guides';
 import { sections,sources,trust,supportEmail } from '../data/registry';
-export function getStaticPaths(){return [...sections.map(section=>({params:{section:section.id},props:{section,type:'category'}})),...trust.map(section=>({params:{section:section.id},props:{section,type:'trust'}}))]}
+export function getStaticPaths(){return [...sections.filter(section=>section.id!=='results').map(section=>({params:{section:section.id},props:{section,type:'category'}})),...trust.map(section=>({params:{section:section.id},props:{section,type:'trust'}}))]}
 const { section,type }=Astro.props;
 const category=type==='category';
 const related=category?sources.filter(s=>s.sections.includes(section.id as any)):[];
