@@ -102,3 +102,14 @@ test('pagehide clears selection and invalidates delayed local work',async({page}
  await expect(page.locator('#tool-output')).toBeHidden();
  expect(await page.evaluate(()=>window.__workerTerminated)).toBe(true);
 });
+
+test('owner-approved support contact is accessible and privacy notice explains email',async({page})=>{
+ await page.goto('/contact/');
+ await expect(page.getByRole('link',{name:'visionorbitmedia@gmail.com'})).toHaveAttribute('href','mailto:visionorbitmedia@gmail.com');
+ await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1);
+ await expect(page.locator('main')).not.toContainText('not yet been configured');
+ await expect(page.locator('main')).toContainText('Do not send candidate information');
+ await page.getByRole('link',{name:'Privacy policy'}).click();
+ await expect(page.locator('main')).toContainText('Support correspondence');
+ await expect(page.locator('main')).toContainText('email address and message');
+});
