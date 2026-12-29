@@ -11,7 +11,7 @@ for(const width of [320,390,1440]){
    await expect(page.locator('.utility')).toContainText('Not affiliated');
    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sarkarpe.com'+route);
    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
-   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+   const dims=await page.evaluate(()=>({width:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+1&&e.closest('.nav-inner')===null}).map(e=>e.tagName+'.'+(typeof e.className==='string'?e.className:'')).slice(0,12)}));expect(dims.width, route+' '+JSON.stringify(dims)).toBeLessThanOrEqual(width+1);
    expect(await page.locator('a[href^="http:"]').count()).toBe(0);
   }
  });
@@ -71,4 +71,34 @@ test('homepage preview screenshots and performance budget',async({page},testInfo
  await page.setViewportSize({width:1440,height:1060});await page.goto('/');await page.screenshot({path:testInfo.outputPath('desktop-home.png'),fullPage:true});
  let js=await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.endsWith('.js')).reduce((n,e)=>n+e.transferSize,0));expect(js).toBeLessThan(40000);
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:testInfo.outputPath('mobile-home.png'),fullPage:true});
+});
+
+test('pagehide clears selection and invalidates delayed local work',async({page})=>{
+ await page.goto('/tools/signature/');
+ await page.locator('#file-input').setInputFiles({name:'before.png',mimeType:'image/png',buffer:await png(page)});
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+ expect(await page.locator('#file-input').evaluate(input=>input.files.length)).toBe(0);
+ await expect(page.locator('#tool-output')).toBeHidden();
+ // Force a delayed image-decode promise, simulate BFCache while processing,
+ // then resolve it and confirm no stale output is shown or downloadable.
+ await page.evaluate(()=>{
+  const actual=window.createImageBitmap.bind(window);
+  window.createImageBitmap=async (...args)=>{await new Promise(r=>setTimeout(r,700));return actual(...args)};
+ });
+ await page.locator('#file-input').setInputFiles({name:'delayed.png',mimeType:'image/png',buffer:await png(page)});
+ await page.locator('#run-tool').click();
+ await expect(page.locator('#tool-status')).toContainText('Processing');
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+ expect(await page.locator('#file-input').evaluate(input=>input.files.length)).toBe(0);
+ await page.waitForTimeout(1000);await expect(page.locator('#tool-output')).toBeHidden();
+ await expect(page.locator('#download-output')).not.toHaveAttribute('href',/.+/);
+ await page.goto('/tools/merge-pdf/');
+ // Track the actual worker without collecting any document data.
+ await page.evaluate(()=>{window.__workerTerminated=false;const Original=window.Worker;window.Worker=class extends Original{terminate(){window.__workerTerminated=true;return super.terminate();}}});
+ await page.locator('#file-input').setInputFiles([{name:'a.pdf',mimeType:'application/pdf',buffer:await pdf(2)},{name:'b.pdf',mimeType:'application/pdf',buffer:await pdf(1)}]);
+ await page.locator('#run-tool').click();
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+ expect(await page.locator('#file-input').evaluate(input=>input.files.length)).toBe(0);
+ await expect(page.locator('#tool-output')).toBeHidden();
+ expect(await page.evaluate(()=>window.__workerTerminated)).toBe(true);
 });

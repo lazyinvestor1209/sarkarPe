@@ -18,6 +18,8 @@ jobs:
           node-version: '24'
       - name: Install pinned direct dependencies
         run: npm install --no-fund --no-audit
+      - name: Emit generated lockfile for reproducible review
+        run: node scripts/emit-lock.mjs
       - name: Offline registry and range tests
         run: npm test
       - name: Static site build
@@ -28,7 +30,8 @@ jobs:
           test -s dist/tools/merge-pdf/index.html
           grep -q 'Disallow: /' dist/robots.txt
           grep -q 'noindex,follow' dist/index.html
-          grep -q 'https://sarkarpe.com/jobhunt/' dist/sitemap.xml && exit 1 || true
+          grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
+          grep -q 'https://sarkarpe.com/tools/merge-pdf/' dist/sitemap.xml
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
       - name: Actual browser tests at phone and desktop widths
