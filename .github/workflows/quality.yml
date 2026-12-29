@@ -16,10 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Install pinned direct dependencies
-        run: npm install --no-fund --no-audit
-      - name: Emit generated lockfile for reproducible review
-        run: node scripts/emit-lock.mjs
+      - name: Install exact dependency lock
+        run: npm ci --no-fund --no-audit
       - name: Offline registry and range tests
         run: npm test
       - name: Static site build
