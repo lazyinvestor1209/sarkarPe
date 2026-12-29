@@ -1,8 +1,9 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import {indexableRoute} from '../lib/index-policy.mjs';
 const { title, description, noindex=false } = Astro.props;
-const indexable = process.env.SITE_INDEXABLE === 'true' && !noindex;
+const indexable = indexableRoute(Astro.url.pathname) && !noindex;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const nav = [['/jobs/','Jobs'],['/results/','Results'],['/admit-cards/','Admit cards'],['/schemes/','Schemes'],['/policy/','Policy'],['/tools/','Document tools']];
 ---
