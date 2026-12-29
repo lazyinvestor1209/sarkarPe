@@ -123,29 +123,38 @@ def ingest(queue, issue, now, run_id):
     if old and old["state"]=="retraction_pending":raise ValueError("retraction pending independent review")
     if len(queue["events"])>=MAX_EVENTS or (not old and len(queue["notices"])>=MAX_NOTICES):
         raise ValueError("private queue full; archive with review")
+    last_approved=None if not old else old.get("last_approved")
+    if old and old["state"]=="reviewed":
+        # Preserve the exact prior reviewed record while a correction/retraction awaits review.
+        checked_export(key,old["draft"],old.get("independent_review"),now)
+        last_approved={"draft":old["draft"],"independent_review":old["independent_review"]}
     history=[] if not old else old["history"]+[{"draft":old["draft"],"state":old["state"],"recorded_at":old["recorded_at"]}]
     queue["notices"][key]={"draft":row,"state":"retraction_pending" if action=="retract" else "review_pending",
                              "source_policy":"explicit_link_only","recorded_at":iso(now),"history":history,
-                             "issue_id":issue["id"],"run_id":str(run_id)}
+                             "issue_id":issue["id"],"run_id":str(run_id),"last_approved":last_approved}
     queue["events"][event]={"notice_id":key,"action":action,"run_id":str(run_id),"recorded_at":iso(now)}
     return "queued"
 
+def checked_export(key,row,approval,now):
+    if not isinstance(approval,dict) or approval.get("decision")!="pass" or approval.get("digest")!=hashlib.sha256(json.dumps(row,sort_keys=True,ensure_ascii=False).encode()).hexdigest():
+        raise ValueError("review approval mismatch")
+    if key!=key_for(row["agency"],row["reference"],row["kind"]) or safe_source(row["sourceUrl"])!=row["sourceUrl"]:
+        raise ValueError("reviewed identity or URL drift")
+    checked=approval.get("checkedAt")
+    if not isinstance(checked,str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",checked) or dt.date.fromisoformat(checked)>now.date() or dt.date.fromisoformat(checked)<dt.date.fromisoformat(row["publishedAt"]):
+        raise ValueError("invalid review date")
+    return {k:row[k] for k in ("kind","category","title","agency","summary","sourceUrl","publishedAt")} | {"id":key,"recordType":"notice","status":"verified","checkedAt":checked}
+
 def publication_candidate(queue, now):
-    # Deliberately requires a future, separate verified independent review record.
-    # No supplied issue or adapter can create that approval field.
-    # This is an export candidate, never an active website path.
+    # A new independent review can replace the previous record; pending revisions
+    # or retractions preserve the prior exact approved bytes. No supplied issue
+    # or adapter can create independent review/retraction approvals.
     ready=[]
     for key,item in queue["notices"].items():
-        approval=item.get("independent_review")
-        if item["state"]!="reviewed" or not isinstance(approval,dict):continue
-        row=item["draft"]
-        if approval.get("decision")!="pass" or approval.get("digest")!=hashlib.sha256(json.dumps(row,sort_keys=True,ensure_ascii=False).encode()).hexdigest():
-            raise ValueError("review approval mismatch")
-        if safe_source(row["sourceUrl"])!=row["sourceUrl"]:raise ValueError("reviewed URL drift")
-        checked=approval.get("checkedAt")
-        if not isinstance(checked,str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",checked) or dt.date.fromisoformat(checked)>now.date() or dt.date.fromisoformat(checked)<dt.date.fromisoformat(row["publishedAt"]):
-            raise ValueError("invalid review date")
-        ready.append({k:row[k] for k in ("kind","category","title","agency","summary","sourceUrl","publishedAt")}|
-                     {"id":key,"recordType":"notice","status":"verified","checkedAt":checked})
+        if item["state"]=="reviewed":
+            ready.append(checked_export(key,item["draft"],item.get("independent_review"),now))
+        elif item.get("last_approved") is not None:
+            previous=item["last_approved"]
+            ready.append(checked_export(key,previous["draft"],previous.get("independent_review"),now))
     if len(ready)>30:raise ValueError("publication candidate cap exceeded; split review")
     return sorted(ready,key=lambda row:(row["publishedAt"],row["id"]),reverse=True)

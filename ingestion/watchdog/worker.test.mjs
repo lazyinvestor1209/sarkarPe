@@ -59,3 +59,25 @@ test('disabled guard makes no network calls',async()=>{
   assert.equal(await (await worker.fetch()).text(),'disabled');
  }finally{globalThis.fetch=real}
 });
+
+test('late second snapshot cannot dispatch beyond recovery window',async()=>{
+ const real=globalThis.fetch,clock=Date.now;let nowValue=now,reads=0,posts=0;
+ Date.now=()=>nowValue;
+ globalThis.fetch=async(url,opts)=>{
+  if(opts.method==='POST'){posts++;return new Response(null,{status:204})}
+  if(url.endsWith('/sarkarPe'))return Response.json(repo);
+  if(url.includes('/contents/state.json'))return Response.json(state);
+  if(url.includes('/runs?')){
+   reads++;if(reads===2)nowValue=Date.parse('2026-12-29T12:55:00Z');
+   return Response.json(rs());
+  }
+  throw Error('unexpected request');
+ };
+ try{
+  const storage=new MemoryStorage();
+  const worker=new DispatchGuard({storage},{RECOVERY_ARMED:'true',GITHUB_DISPATCH_TOKEN:'synthetic-fixture'});
+  assert.equal(await (await worker.fetch()).text(),'outside_window');
+  assert.equal(posts,0);
+  assert.equal((await storage.get('claim:'+hourKey(now))).status,'withheld');
+ }finally{globalThis.fetch=real;Date.now=clock}
+});

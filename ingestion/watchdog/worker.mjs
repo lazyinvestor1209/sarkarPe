@@ -62,12 +62,19 @@ export class DispatchGuard{
    if(!won)return new Response('duplicate_claim');
    // Recheck immediately before dispatch; never replay an ambiguous POST.
    s=await snapshot(this.env.GITHUB_DISPATCH_TOKEN,now);
-   const second=decide(now,s.repo,s.state,s.runs);
+   const checkedAt=Date.now();
+   const second=hourKey(checkedAt)===key?decide(checkedAt,s.repo,s.state,s.runs):'hour_changed';
    if(second!=='eligible'){
     await this.ctx.storage.put('claim:'+key,{status:'withheld',checkedAt:Date.now()});
     return new Response(second);
    }
    await this.ctx.storage.put('claim:'+key,{status:'intent',checkedAt:Date.now()});
+   // DO writes and network checks can cross the boundary; recheck just before POST.
+   const dispatchAt=Date.now();
+   if(!eligible(dispatchAt)||hourKey(dispatchAt)!==key){
+    await this.ctx.storage.put('claim:'+key,{status:'withheld',checkedAt:dispatchAt});
+    return new Response('window_changed');
+   }
    await api(this.env.GITHUB_DISPATCH_TOKEN,'/repos/'+REPO+'/actions/workflows/'+FILE+'/dispatches','POST',{ref:'main'});
    await this.ctx.storage.put('claim:'+key,{status:'accepted',checkedAt:Date.now()});
    // An accepted dispatch is not proof of successful polling. The next hour can

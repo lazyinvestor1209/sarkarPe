@@ -61,6 +61,27 @@ class Tests(unittest.TestCase):
         self.assertFalse(calls);self.assertTrue(state["slots"][sc.slot(NOW)]["source_stale"])
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/"state.json";sc.write_state(path,state);self.assertEqual(sc.load(path),state)
+    def test_poll_first_attempt_and_window(self):
+        env=dict(ENV,GITHUB_EVENT_NAME="schedule")
+        sc.poll_event_gate(env,payload())
+        with self.assertRaises(ValueError):sc.poll_event_gate(dict(env,GITHUB_RUN_ATTEMPT="2"),payload())
+        state=sc.empty_state()
+        self.assertEqual(sc.poll(state,NOW.replace(minute=55),"1",True),"outside_window")
+        self.assertFalse(state["slots"])
+    def test_prior_review_preserved_during_correction_and_retraction(self):
+        queue=nq.blank_queue();issue=payload()["issue"]
+        nq.ingest(queue,issue,NOW,"1")
+        key=next(iter(queue["notices"]));entry=queue["notices"][key]
+        entry["state"]="reviewed";entry["independent_review"]={"decision":"pass","digest":hashlib.sha256(json.dumps(entry["draft"],sort_keys=True,ensure_ascii=False).encode()).hexdigest(),"checkedAt":"2026-12-29"}
+        previous=nq.publication_candidate(queue,NOW)
+        values=dict(VALUES,Action="correct",**{"Notice ID":key,"Summary":"Revised synthetic test only."})
+        nq.ingest(queue,dict(issue,id=202,body=body(values)),NOW,"2")
+        self.assertEqual(nq.publication_candidate(queue,NOW),previous)
+        values["Action"]="retract"
+        nq.ingest(queue,dict(issue,id=203,body=body(values)),NOW,"3")
+        self.assertEqual(nq.publication_candidate(queue,NOW),previous)
+        self.assertEqual(queue["notices"][key]["state"],"retraction_pending")
+
     def test_export_requires_exact_independent_review(self):
         queue=nq.blank_queue();nq.ingest(queue,payload()["issue"],NOW,"1")
         key=next(iter(queue["notices"]));entry=queue["notices"][key]

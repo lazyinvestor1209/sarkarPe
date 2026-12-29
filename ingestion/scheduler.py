@@ -10,6 +10,7 @@ from ingestion import pib,notice_queue as nq
 MAX_STATE=1_500_000
 def empty_state():return {"version":1,"slots":{},"pib":pib.empty(),"owner_queue":nq.blank_queue()}
 def slot(now):return now.astimezone(pib.UTC).strftime("%Y-%m-%dT%H:00Z")
+def poll_window(now):return 17<=now.astimezone(pib.UTC).minute<55
 def load(path):
     if not path.exists():return empty_state()
     if path.stat().st_size>MAX_STATE:raise ValueError("private state too large")
@@ -32,6 +33,7 @@ def poll(state, now, run_id, armed=False, permission=None, fetch=pib.request):
     k=slot(now)
     if k in state["slots"]:return "duplicate_slot"
     if not armed:return "disabled"
+    if not poll_window(now):return "outside_window"
     before=state["pib"]["health"].get("last_attempt_at")
     pib.check(state["pib"],now,permission,fetch)
     report=pib.report(state["pib"],now)
@@ -52,6 +54,13 @@ def read_current_issue(number, token):
         if len(data)>100_000:raise ValueError("issue response too large")
         return json.loads(data)
 
+def poll_event_gate(env,event):
+    if env.get("GITHUB_REPOSITORY")!=nq.REPO or env.get("GITHUB_REF")!="refs/heads/main" or env.get("GITHUB_RUN_ATTEMPT")!="1" or env.get("GITHUB_EVENT_NAME") not in ("schedule","workflow_dispatch"):
+        raise ValueError("unapproved scheduler route")
+    repo=event.get("repository",{})
+    if repo.get("id")!=nq.REPO_ID or repo.get("private") is not True or repo.get("default_branch")!="main":
+        raise ValueError("private repository required")
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("mode",choices=("poll","owner-issue"))
@@ -62,12 +71,8 @@ def main():
     try:
         if args.mode=="poll":
             if os.getenv("NOTICE_INGESTION_ARMED")!="true":print("Source polling disabled");return
-            if os.getenv("GITHUB_REPOSITORY")!=nq.REPO or os.getenv("GITHUB_REF")!="refs/heads/main" or os.getenv("GITHUB_EVENT_NAME") not in ("schedule","workflow_dispatch"):
-                raise ValueError("unapproved scheduler route")
             event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
-            repo=event.get("repository",{})
-            if repo.get("id")!=nq.REPO_ID or repo.get("private") is not True or repo.get("default_branch")!="main":
-                raise ValueError("private repository required")
+            poll_event_gate(os.environ,event)
             permission=json.loads(args.permission.read_text()) if args.permission and args.permission.exists() else None
             result=poll(state,now,os.environ["GITHUB_RUN_ID"],True,permission)
         else:
