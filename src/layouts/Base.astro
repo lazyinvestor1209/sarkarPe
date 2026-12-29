@@ -5,7 +5,7 @@ import {indexableRoute} from '../lib/index-policy.mjs';
 const { title, description, noindex=false } = Astro.props;
 const indexable = indexableRoute(Astro.url.pathname) && !noindex;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const nav = [['/jobs/','Jobs'],['/results/','Results'],['/admit-cards/','Admit cards'],['/schemes/','Schemes'],['/policy/','Policy'],['/tools/','Document tools']];
+const nav = [['/jobs/','Jobs'],['/results/','Results'],['/admit-cards/','Admit cards'],['/schemes/','Schemes'],['/policy/','Policy'],['/tools/','Free Document Tools']];
 ---
 <!doctype html>
 <html lang="en">
@@ -28,14 +28,14 @@ const nav = [['/jobs/','Jobs'],['/results/','Results'],['/admit-cards/','Admit c
  <div class="utility"><div class="wrap utility-inner"><span><span class="status-dot"></span> Independent public-information portal</span><span>Not affiliated with the Government of India</span></div></div>
  <header class="masthead"><div class="wrap head-inner">
   <a class="brand" href="/" aria-label="SarkarPe home"><img src="/favicon.svg" alt="" width="46" height="46"/><span><b>Sarkar<span class="brand-accent">Pe</span></b><small>PUBLIC SERVICES &amp; APPLICATION TOOLS</small></span></a>
-  <a class="top-link" href="/tools/"><Icon name="lock" size={16}/> Private document tools</a>
+  <a class="top-link" href="/tools/"><Icon name="lock" size={16}/> Free Document Tools</a>
  </div></header>
  <nav class="main-nav" aria-label="Main navigation"><div class="wrap nav-inner"><a class:list={[Astro.url.pathname==='/' && 'active']} href="/" aria-current={Astro.url.pathname==='/'?'page':undefined}>Home</a>{nav.map(([href,label])=><a class:list={[Astro.url.pathname.startsWith(href) && 'active']} href={href} aria-current={Astro.url.pathname===href?'page':undefined}>{label}</a>)}</div></nav>
  <main id="main"><slot/></main>
  <footer class="footer"><div class="wrap footer-grid">
    <div><a class="brand footer-brand" href="/"><img src="/favicon.svg" alt="" width="42" height="42"/><span><b>Sarkar<span class="brand-accent">Pe</span></b><small>INDEPENDENT PUBLIC INFORMATION</small></span></a><p>Find official sources. Prepare your documents locally. Always verify rules and dates on the actual government website.</p></div>
    <nav aria-label="Website information"><h2>Information</h2><a href="/about/">About us</a><a href="/contact/">Contact &amp; corrections</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms &amp; disclaimer</a></nav>
-   <nav aria-label="Services"><h2>Browse</h2><a href="/jobs/">Government jobs</a><a href="/schemes/">Government schemes</a><a href="/tools/">Document tools</a><a href="/policy/">Policy sources</a></nav>
+   <nav aria-label="Services"><h2>Browse</h2><a href="/jobs/">Government jobs</a><a href="/schemes/">Government schemes</a><a href="/tools/">Free Document Tools</a><a href="/policy/">Policy sources</a></nav>
  </div><div class="wrap footer-bottom"><span>© {new Date().getFullYear()} SarkarPe. Independent educational and information resource.</span><span>No government affiliation · No application handling</span></div></footer>
 </body>
 </html>
