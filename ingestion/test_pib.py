@@ -81,4 +81,74 @@ class Tests(unittest.TestCase):
         for bad in ({},dict(APPROVAL,expires_at=pib.iso(NOW)),dict(APPROVAL,permission_evidence_https="https://example.org")):
             with self.assertRaises(ValueError):pib.reviewed_permission(bad,NOW)
 
+    def test_robots_conservative_subset_and_delay(self):
+        for text in (b"User-agent: *\nDisallow: /*?*Lang=1",
+                     b"User-agent: *\nDisallow: /RssMain.aspx$",
+                     b"User-agent: *\nDisallow: /RssMain.aspx?ModId=6&Lang=1&Regid=1",
+                     b"User-agent: *\nDisallow /\nAllow: /",
+                     b"User-agent: *\nCrawl-delay: 1\nAllow: /",
+                     b"User-agent: *\nRequest-rate: 1/10\nAllow: /"):
+            self.assertFalse(pib.robots_ok(text))
+            calls=[]
+            def fetch(url,headers):
+                calls.append(url)
+                return 200,{},text
+            state=pib.check(pib.empty(),NOW,APPROVAL,fetch)
+            self.assertEqual(calls,[pib.ROBOTS])
+            self.assertTrue(pib.report(state,NOW)["stale"])
+        self.assertTrue(pib.robots_ok(b"User-agent: *\nCrawl-delay: 0\nDisallow: /unrelated"))
+
+    def test_throttle_robots_and_long_retry(self):
+        for code in (429,503):
+            calls=[]
+            def throttled(url,h):
+                calls.append(url)
+                return code,{"Retry-After":"172800"},b""
+            state=pib.check(pib.empty(),NOW,APPROVAL,throttled)
+            self.assertEqual(calls,[pib.ROBOTS])
+            self.assertEqual(state["health"]["next_check_at"],pib.iso(NOW+dt.timedelta(days=2)))
+        def feed_throttled(url,h):
+            if url==pib.ROBOTS: return 200,{},ROBOTS
+            return 503,{"Retry-After": "Thu, 31 Dec 2026 12:00:00 GMT"},b""
+        state=pib.check(pib.empty(),NOW,APPROVAL,feed_throttled)
+        self.assertEqual(state["health"]["next_check_at"],pib.iso(NOW+dt.timedelta(days=2)))
+
+    def test_change_time_and_stale_news(self):
+        state=pib.empty()
+        rows=pib.parse_feed(RAW,NOW)
+        pib.update(state,rows,NOW)
+        changed=pib.parse_feed(RAW.replace(b"Synthetic example one",b"new title"),NOW)
+        later=NOW+dt.timedelta(hours=1)
+        pib.update(state,changed,later)
+        pib.update(state,changed,later+dt.timedelta(hours=1))
+        self.assertEqual(state["items"]["pib:123456"]["latest_changed_at"],pib.iso(later))
+        def good(url,h):
+            return (200,{},ROBOTS) if url==pib.ROBOTS else (200,{"Content-Type":"application/rss+xml","ETag":"fixture"},RAW)
+        state=pib.check(pib.empty(),NOW,APPROVAL,good)
+        self.assertFalse(pib.report(state,NOW)["stale"])
+        self.assertTrue(pib.report(state,NOW)["publication_stale"])
+        def unchanged(url,h):
+            return (200,{},ROBOTS) if url==pib.ROBOTS else (304,{},b"")
+        pib.check(state,later,APPROVAL,unchanged)
+        self.assertFalse(pib.report(state,later)["stale"])
+        self.assertTrue(pib.report(state,later)["publication_stale"])
+        def denied(url,h):return 200,{},b"User-agent: *\nDisallow: /"
+        pib.check(state,later+dt.timedelta(hours=1),APPROVAL,denied)
+        self.assertTrue(pib.report(state,later+dt.timedelta(hours=1))["stale"])
+
+    def test_exact_serialized_size_bound(self):
+        from unittest.mock import patch
+        state=pib.empty()
+        state["items"]["synthetic"]={"note":"नमस्ते"}
+        size=len(pib.serialized(state))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(pib,"MAX_CACHE_BYTES",size):
+            path=Path(tmp)/"cache.json"
+            pib.save(path,state)
+            self.assertEqual(path.stat().st_size,size)
+            with patch.object(pib,"MAX_CACHE_BYTES",size-1):
+                with self.assertRaises(ValueError): pib.save(path,state)
+            self.assertEqual(path.read_bytes(),pib.serialized(state))
+        with self.assertRaises(ValueError):
+            pib.reviewed_permission(dict(APPROVAL,verified_at=pib.iso(NOW+dt.timedelta(minutes=1))),NOW)
+
 if __name__=="__main__":unittest.main()

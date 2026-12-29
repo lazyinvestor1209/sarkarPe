@@ -19,6 +19,7 @@ FEED = "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1"
 ROBOTS = "https://pib.gov.in/robots.txt"
 AGENT = "SarkarPeSourceReview"
 MAX_BYTES = 512 * 1024
+MAX_CACHE_BYTES = 4 * 1024 * 1024
 MIN_INTERVAL = 3600
 STALE = 24 * 3600
 TIMEOUT = 12
@@ -40,19 +41,26 @@ def empty():
 
 def load(path):
     if not path.exists(): return empty()
-    if path.stat().st_size > 4 * 1024 * 1024: raise ValueError("cache too large")
+    if path.stat().st_size > MAX_CACHE_BYTES: raise ValueError("cache too large")
     data = json.loads(path.read_text())
     if data.get("version") != 1 or not isinstance(data["health"], dict) or not isinstance(data["items"], dict):
         raise ValueError("unknown cache schema")
     return data
 
+def serialized(state):
+    return (json.dumps(state, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+
+def validate_cache_size(state):
+    if len(state["items"]) > 3000 or len(serialized(state)) > MAX_CACHE_BYTES:
+        raise ValueError("cache bound reached; archive under editorial review")
+
 def save(path, state):
+    validate_cache_size(state)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent)
     try:
-        with os.fdopen(fd, "w") as f:
-            json.dump(state, f, indent=2, sort_keys=True, ensure_ascii=False)
-            f.write("\n"); f.flush(); os.fsync(f.fileno())
+        with os.fdopen(fd, "wb") as f:
+            f.write(serialized(state)); f.flush(); os.fsync(f.fileno())
         os.replace(tmp, path)
     finally:
         if os.path.exists(tmp): os.unlink(tmp)
@@ -111,14 +119,14 @@ def update(state, rows, now):
     for key,row in rows.items():
         old=state["items"].get(key)
         if not old:
-            state["items"][key]={**row,"first_seen_at":iso(now),"last_seen_at":iso(now),"revisions":[]}
+            state["items"][key]={**row,"first_seen_at":iso(now),"last_seen_at":iso(now),"latest_changed_at":iso(now),"revisions":[]}
         else:
             if any(old[k]!=row[k] for k in ("published_at","source_title_sha256","source_url")):
                 old["revisions"].append({k:old[k] for k in ("published_at","source_title_sha256","source_url","summary","review_status")})
                 old.update(row)
+                old["latest_changed_at"]=iso(now)
             old["last_seen_at"]=iso(now)
-    if len(state["items"])>3000 or len(json.dumps(state))>4*1024*1024:
-        raise ValueError("cache bound reached; archive under editorial review")
+    validate_cache_size(state)
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):
@@ -162,19 +170,72 @@ def reviewed_permission(approval, now):
         raise ValueError("official permission evidence required")
     issued=instant(approval["reviewed_at"])
     expires=instant(approval["expires_at"])
-    if not issued<=now<expires or expires-issued>dt.timedelta(days=30):
+    if not issued<=now<expires or expires-issued>dt.timedelta(days=30) or ("verified_at" in approval and instant(approval["verified_at"])>now):
         raise ValueError("PIB review stale")
 
 def robots_ok(raw):
+    """Conservative supported subset only: simple ASCII paths and zero delay.
+
+    Unknown policy syntax blocks the source rather than guessing RFC behavior.
+    A positive crawl delay or request-rate requires a future two-stage poller;
+    this implementation performs no feed request in that case.
+    """
     if b"\x00" in raw: return False
     txt=raw.decode("utf-8-sig")
-    if "<html" in txt.lower() or not re.search(r"(?im)^\s*User-agent\s*:",txt):
-        return False
+    have_agent=False
+    for line in txt.splitlines():
+        line=line.partition("#")[0].strip()
+        if not line: continue
+        field,sep,value=line.partition(":")
+        if not sep: return False
+        field=field.strip().lower(); value=value.strip()
+        if field=="user-agent":
+            if not re.fullmatch(r"\*|[A-Za-z0-9_-]+",value): return False
+            have_agent=True
+        elif field=="sitemap":
+            if not value.startswith("https://"): return False
+        elif not have_agent: return False
+        elif field in ("allow","disallow"):
+            # No wildcard, end-anchor, escaped or non-ASCII patterns. Reject
+            # anywhere, including other groups, rather than infer applicability.
+            if value and not re.fullmatch(r"/[A-Za-z0-9_./?=&-]*",value): return False
+        elif field=="crawl-delay":
+            if value!="0": return False
+        elif field=="request-rate":
+            return False
+        else:
+            return False
+    if not have_agent: return False
     r=urllib.robotparser.RobotFileParser()
     r.parse(txt.splitlines())
-    delay=max(r.crawl_delay(AGENT) or 0,r.crawl_delay("*") or 0)
-    rate=r.request_rate(AGENT) or r.request_rate("*")
-    return r.can_fetch(AGENT,FEED) and delay<=MIN_INTERVAL and (not rate or rate.seconds/max(1,rate.requests)<=MIN_INTERVAL)
+    # Additional conservative denial: any matching simple disallow prefix
+    # from any group blocks the exact request even if a more specific allow.
+    target=urllib.parse.urlsplit(FEED)
+    path=target.path+"?"+target.query
+    for line in txt.splitlines():
+        field,_,value=line.partition("#")[0].partition(":")
+        if field.strip().lower()=="disallow" and value.strip() and path.startswith(value.strip()):
+            return False
+    return r.can_fetch(AGENT,FEED)
+
+def honor_throttle(code, headers, now, health):
+    if code not in (429,503): return
+    deadline=now+dt.timedelta(seconds=MIN_INTERVAL*2)
+    retry=header(headers,"Retry-After")
+    if retry:
+        try:
+            seconds=int(retry)
+            if seconds>=0:
+                try: deadline=max(deadline,now+dt.timedelta(seconds=seconds))
+                except OverflowError: deadline=dt.datetime.max.replace(tzinfo=UTC)
+        except ValueError:
+            try:
+                supplied=email.utils.parsedate_to_datetime(retry)
+                if supplied is not None and supplied.tzinfo is not None:
+                    deadline=max(deadline,supplied.astimezone(UTC))
+            except (ValueError,TypeError,OverflowError): pass
+    health["next_check_at"]=max(health["next_check_at"],iso(deadline))
+    raise ValueError("source temporarily unavailable")
 
 def check(state, now, approval=None, fetch=request):
     health=state["health"]
@@ -185,21 +246,13 @@ def check(state, now, approval=None, fetch=request):
     try:
         reviewed_permission(approval,now)
         code,h,raw=fetch(ROBOTS,{"Accept":"text/plain"})
+        honor_throttle(code,h,now,health)
         if code!=200 or not robots_ok(raw): raise ValueError("robots permission unavailable or denied")
         headers={"Accept":"application/rss+xml, application/xml, text/xml"}
         if health.get("etag"): headers["If-None-Match"]=health["etag"]
         if health.get("last_modified"): headers["If-Modified-Since"]=health["last_modified"]
         code,h,raw=fetch(FEED,headers)
-        if code in (429,503):
-            seconds=MIN_INTERVAL*2
-            retry=header(h,"Retry-After")
-            if retry:
-                try: seconds=max(seconds,int(retry))
-                except ValueError:
-                    try: seconds=max(seconds,int((email.utils.parsedate_to_datetime(retry)-now).total_seconds()))
-                    except (ValueError,TypeError): pass
-            health["next_check_at"]=iso(now+dt.timedelta(seconds=min(seconds,86400)))
-            raise ValueError("feed temporarily unavailable")
+        honor_throttle(code,h,now,health)
         if code==200:
             media=(header(h,"Content-Type") or "").split(";")[0].lower()
             if media not in ("application/rss+xml","application/xml","text/xml"): raise ValueError("invalid content type")
@@ -207,10 +260,14 @@ def check(state, now, approval=None, fetch=request):
             # Transactional: malformed/cache-overflow result never overwrites last good.
             candidate=json.loads(json.dumps(state))
             update(candidate,rows,now)
+            ch=candidate["health"]
+            ch["etag"]=header(h,"ETag")
+            ch["last_modified"]=header(h,"Last-Modified")
+            ch["latest_source_at"]=max(row["published_at"] for row in rows.values())
+            ch.update(status="ok",last_success_at=iso(now),failures=0,error=None)
+            validate_cache_size(candidate)
             state["items"]=candidate["items"]
-            health["etag"]=header(h,"ETag")
-            health["last_modified"]=header(h,"Last-Modified")
-            health["latest_source_at"]=max(row["published_at"] for row in rows.values())
+            health.update(ch)
         elif code!=304 or not health.get("last_success_at"):
             raise ValueError("unexpected feed status")
         health.update(status="ok",last_success_at=iso(now),failures=0,error=None)
@@ -226,7 +283,8 @@ def report(state,now):
     h=state["health"]
     last=h.get("last_success_at")
     return {"mode":"draft_only","publication":False,"queue_count":len(state["items"]),
-            "health":h["status"],"stale":not last or (now-instant(last)).total_seconds()>STALE,
+            "health":h["status"],"stale":h["status"]!="ok" or not last or (now-instant(last)).total_seconds()>STALE,
+            "publication_stale":not h.get("latest_source_at") or (now-instant(h["latest_source_at"])).total_seconds()>STALE,
             "last_success_at":last,"latest_source_at":h.get("latest_source_at"),
             "next_check_at":h.get("next_check_at")}
 
