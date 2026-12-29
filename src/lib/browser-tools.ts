@@ -82,7 +82,26 @@ async function processImage(file:File,width: number|undefined,height:number|unde
   return {blob:result,size:w+' × '+h+' px',ext:type==='image/jpeg'?'jpg':'png'};
  }finally{img.close()}
 }
-async function workerPdf(mode:string,files:File[],range:string,signal:AbortSignal){
+async function joinPhotoSignature(photo:File,signature:File,w:number,h:number,target:number|undefined,type:string,signal:AbortSignal){
+ checkAbort(signal);if(w<1||h<4||w>MAX_DIM||h>MAX_DIM)fail('Choose dimensions with height at least 4 px and no dimension above 4096 px.');
+ const photoBitmap=await loadBitmap(photo);let sigBitmap:ImageBitmap|undefined,canvas:HTMLCanvasElement|undefined;
+ try{
+  checkAbort(signal);sigBitmap=await loadBitmap(signature);checkAbort(signal);
+  canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d');if(!ctx)fail('Canvas is not available on this device.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  const top=Math.floor(h*.75);
+  function fit(img:ImageBitmap,y:number,available:number){
+   const scale=Math.min(w/img.width,available/img.height),dw=Math.max(1,Math.round(img.width*scale)),dh=Math.max(1,Math.round(img.height*scale));
+   ctx!.drawImage(img,Math.floor((w-dw)/2),y+Math.floor((available-dh)/2),dw,dh);
+  }
+  fit(photoBitmap,0,top);fit(sigBitmap,top,h-top);
+  const blob=await compressCanvas(canvas,type,target);checkAbort(signal);
+  if(!blob||target&&blob.size>target)fail('The selected dimensions or format cannot reach that size limit. Increase the KB limit, choose JPEG or use smaller dimensions.');
+  return {blob,size:w+' × '+h+' px',ext:type==='image/jpeg'?'jpg':'png'};
+ }finally{photoBitmap.close();sigBitmap?.close();if(canvas)canvas.width=canvas.height=1;}
+}
+async function workerPdf(mode:string,files:File[],range:string,signal:AbortSignal,target?:number){
  checkAbort(signal);
  if(typeof Worker==='undefined')fail('This browser cannot safely process PDF files. Try a recent browser.');
  return new Promise<{blob:Blob;size:string;ext:string}>((resolve,reject)=>{
@@ -95,15 +114,15 @@ async function workerPdf(mode:string,files:File[],range:string,signal:AbortSigna
   worker.onmessage=e=>{finish();const value=e.data;if(value?.ok&&value.bytes instanceof ArrayBuffer){resolve({blob:new Blob([value.bytes],{type:'application/pdf'}),size:value.pages+' '+(value.pages===1?'page':'pages'),ext:'pdf'});}else reject(new Error(value?.message||'Unable to prepare PDF.'));};
   worker.onerror=()=>{finish();reject(new Error('The PDF could not be processed safely.'));};
   // Transfer File handles within this browser only. No network request carries file data.
-  worker.postMessage({mode,files,range});
+  worker.postMessage({mode,files,range,target});
  });
 }
-async function processPdf(mode:string,files:File[],range:string,signal:AbortSignal){
+async function processPdf(mode:string,files:File[],range:string,signal:AbortSignal,target?:number){
  checkAbort(signal);
  if(!files.length||files.length>10||files.reduce((n,f)=>n+f.size,0)>MAX_TOTAL)fail('Select up to 10 files, with no more than 30 MB total.');
  if(mode==='merge-pdf'&&files.length<2)fail('Select at least two PDF files to merge.');
- if(mode==='split-pdf'&&files.length!==1)fail('Select exactly one PDF.');
- if(mode!=='image-to-pdf')return workerPdf(mode,files,range,signal);
+ if((mode==='split-pdf'||mode==='compress-pdf')&&files.length!==1)fail('Select exactly one PDF.');
+ if(mode!=='image-to-pdf')return workerPdf(mode,files,range,signal,target);
  const {PDFDocument}=await import('pdf-lib'); // local build asset only, generated image inputs
  checkAbort(signal);
  const out=await PDFDocument.create();
@@ -127,35 +146,41 @@ export function startTool(){
  const root=document.querySelector<HTMLElement>('[data-tool]');if(!root)return;
  const mode=root.dataset.tool||'', form=document.querySelector<HTMLFormElement>('#tool-form')!, input=document.querySelector<HTMLInputElement>('#file-input')!;
  const output=document.querySelector<HTMLElement>('#tool-output')!,status=document.querySelector<HTMLElement>('#tool-status')!,details=document.querySelector<HTMLElement>('#output-details')!,preview=document.querySelector<HTMLImageElement>('#output-preview')!,download=document.querySelector<HTMLAnchorElement>('#download-output')!;
+ const second=document.querySelector<HTMLInputElement>('#signature-input');
  const pdfPreview=document.querySelector<HTMLAnchorElement>('#pdf-preview');
  const get=(id:string)=>(document.getElementById(id) as HTMLInputElement|HTMLSelectElement|null)?.value??'';
  let url:string|undefined,busy=false,generation=0,controller:AbortController|undefined;
  const controls=Array.from(form.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLButtonElement>('input,select,button'));
+ function cancelRun(){generation++;controller?.abort();controller=undefined;busy=false;for(const control of controls)control.disabled=false;}
  function clear(){if(url)URL.revokeObjectURL(url);url=undefined;output.hidden=true;preview.hidden=true;preview.removeAttribute('src');download.removeAttribute('href');pdfPreview?.removeAttribute('href');details.textContent='';}
  function tell(message:string,error=false){status.textContent=message;status.classList.toggle('error',error)}
- const initial=()=>tell('Choose '+(mode.includes('image')||mode==='signature'?'an image or supported files':mode==='word-to-pdf'?'a DOCX file':'PDF file(s)')+' to get started.');
+ const initial=()=>tell('Choose '+(second?'a photo and signature':mode.includes('image')||mode==='signature'?'an image or supported files':mode==='word-to-pdf'?'a DOCX file':'PDF file(s)')+' to get started.');
  input.addEventListener('change',()=>{clear();const selected=Array.from(input.files??[]);tell(selected.length?selected.length+' file(s) selected. Ready to process locally.':'Choose a file to get started.');});
+ second?.addEventListener('change',()=>{clear();tell(second.files?.length?'Signature selected. Ready to process locally.':'Choose a signature to get started.');});
  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-kb]'))button.addEventListener('click',()=>{const kb=document.querySelector<HTMLInputElement>('#max-kb');if(kb){kb.value=button.dataset.kb||'';clear();tell('Maximum file size set to '+kb.value+' KB.');}});
  form.addEventListener('input',e=>{if(e.target!==input)clear()});
- form.addEventListener('reset',()=>{
-  if(mode==='word-to-pdf'&&busy){generation++;controller?.abort();controller=undefined;busy=false;for(const control of controls)control.disabled=false;}
-  clear();initial()
- });
+ form.addEventListener('reset',()=>{cancelRun();clear();initial()});
  window.addEventListener('pagehide',()=>{
-  generation++;controller?.abort();controller=undefined;busy=false;
-  for(const control of controls)control.disabled=false;
-  input.value='';clear();initial();
+  cancelRun();
+  input.value='';if(second)second.value='';clear();initial();
  });
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(busy||!form.reportValidity())return;clear();busy=true;
   const run=++generation;controller=new AbortController();const signal=controller.signal;
   const selected=Array.from(input.files??[]);
   const width=get('img-width'),height=get('img-height'),kb=get('max-kb'),format=get('format'),range=get('page-range');
-  for(const control of controls)control.disabled=!(mode==='word-to-pdf'&&control.id==='reset-tool');
+  for(const control of controls)if(control.id!=='reset-tool')control.disabled=true;
   tell('Processing on your device…');
   try{
    let result;
-   if(['resize-image','compress-image','signature'].includes(mode)){
+   if(mode==='join-photo-signature'){
+    if(selected.length!==1||second?.files?.length!==1)fail('Choose exactly one photograph and one signature.');
+    if(!['image/jpeg','image/png'].includes(format))fail('Choose JPEG or PNG.');
+    if(selected[0].size+second!.files![0].size>MAX_TOTAL)fail('Select files with no more than 30 MB total.');
+    const w=safeInteger(width,1,MAX_DIM,'Width'),h=safeInteger(height,4,MAX_DIM,'Height'),max=safeInteger(kb,1,15000,'Maximum KB');
+    if(!w||!h)fail('Enter both output dimensions.');
+    result=await joinPhotoSignature(selected[0],second!.files![0],w,h,max?max*1000:undefined,format,signal);
+   }else if(['resize-image','compress-image','signature'].includes(mode)){
     if(selected.length!==1)fail('Choose exactly one image.');
     if(!['image/jpeg','image/png'].includes(format))fail('Choose JPEG or PNG.');
     const w=safeInteger(width,1,MAX_DIM,'Width'),h=safeInteger(height,1,MAX_DIM,'Height'),max=safeInteger(kb,1,15000,'Maximum KB');
@@ -166,8 +191,10 @@ export function startTool(){
     const {convertDocx}=await import('./docx-to-pdf');
     checkAbort(signal);result=await convertDocx(selected[0],signal);
    }else{
-    if(!['image-to-pdf','merge-pdf','split-pdf'].includes(mode))fail('This tool is not available.');
-    result=await processPdf(mode,selected,range,signal);
+    if(!['image-to-pdf','merge-pdf','split-pdf','compress-pdf'].includes(mode))fail('This tool is not available.');
+    const max=mode==='compress-pdf'?safeInteger(kb,1,30000,'Maximum KB'):undefined;
+    if(mode==='compress-pdf'&&!max)fail('Enter a maximum size in KB.');
+    result=await processPdf(mode,selected,range,signal,max?max*1000:undefined);
    }
    if(run!==generation||signal.aborted)return;
    url=URL.createObjectURL(result.blob);download.href=url;download.download='sarkarpe-output.'+result.ext;
