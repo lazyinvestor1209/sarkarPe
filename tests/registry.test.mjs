@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sources,sections,tools,trust,supportEmail} from '../src/data/registry.ts';
+import {sectionGuides,toolGuides} from '../src/data/guides.ts';
 import {pageIndices} from '../src/lib/pdf-range.ts';
 test('official source registry is unique, link-only and category-complete',()=>{
  assert.equal(new Set(sources.map(s=>s.id)).size,sources.length);
@@ -26,4 +27,23 @@ test('contact registry uses explicitly approved inbox and privacy correspondence
  const contact=trust.find(x=>x.id==='contact');
  assert.ok(contact.blocks.some(([title,copy])=>title==='Source or information corrections'&&copy.includes('support inbox')&&copy.includes('Do not send candidate information')));
  assert.ok(trust.find(x=>x.id==='privacy').blocks.some(([title,copy])=>title==='Support correspondence'&&copy.includes('email address and message')));
+});
+
+test('original guides cover all five sections and six tools with meaningful content and primary link-only sources',()=>{
+ assert.deepEqual(Object.keys(sectionGuides).sort(),sections.map(x=>x.id).sort());
+ assert.deepEqual(Object.keys(toolGuides).sort(),tools.map(x=>x.id).sort());
+ for(const [id,guide] of Object.entries({...sectionGuides,...toolGuides})){
+  assert.ok(guide.blocks.length>=2,id);
+  const text=guide.blocks.flatMap(b=>b.paragraphs).join(' ');
+  assert.ok(text.split(/\s+/).length>=130,id);
+  assert.ok(guide.blocks.some(b=>/illustrative|example|private/i.test(b.heading)),id);
+  for(const sourceId of guide.sourceIds??[])assert.ok(sources.some(s=>s.id===sourceId&&s.method==='link-only'&&s.sections.includes(id)),id);
+  if(sectionGuides[id])assert.ok(guide.sourceIds.length>=2,id);
+ }
+});
+
+test('do not directly link sources requiring prior authorization without evidence',()=>{
+ assert.ok(!sources.some(s=>['aiims','myscheme'].includes(s.id)||['aiimsexams.ac.in','www.myscheme.gov.in'].includes(new URL(s.url).hostname)));
+ for(const guide of Object.values(sectionGuides))assert.ok(!guide.sourceIds.some(id=>['aiims','myscheme'].includes(id)));
+ assert.equal(tools.find(x=>x.id==='image-to-pdf').label,'JPG to PDF Converter');
 });

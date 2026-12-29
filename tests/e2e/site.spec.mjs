@@ -18,14 +18,14 @@ for(const width of [320,390,1440]){
 }
 test('official source search and navigation',async({page})=>{
  await page.goto('/');
- await expect(page.locator('#search-status')).toContainText('12 official source links');
+ await expect(page.locator('#search-status')).toContainText('10 official source links');
  await page.locator('#source-search').fill('SSC');
  await expect(page.locator('#source-results article:visible')).toHaveCount(1);
  await expect(page.locator('#source-results article:visible a')).toHaveAttribute('href','https://ssc.gov.in/home/notice-board');
  await page.locator('#source-search').fill('not-a-real-source-zzz');
  await expect(page.locator('#no-results')).toBeVisible();
  await page.locator('#source-search').fill('');
- await expect(page.locator('#source-results article:visible')).toHaveCount(12);
+ await expect(page.locator('#source-results article:visible')).toHaveCount(10);
  await page.getByRole('link',{name:'Explore government jobs'}).click();
  await expect(page).toHaveURL(/\/jobs\/$/);
 });
@@ -56,6 +56,8 @@ async function pdf(pageCount){const doc=await PDFDocument.create();for(let i=0;i
 test('image to PDF, PDF merge and extract produce real page counts',async({page})=>{
  let posts=[];page.on('request',r=>{if(r.method()!=='GET')posts.push(r.method())});
  await page.goto('/tools/image-to-pdf/');
+ await expect(page).toHaveTitle('Free JPG to PDF Converter | SarkarPe');
+ await expect(page.getByRole('heading',{name:'Free JPG to PDF Converter',exact:true})).toBeVisible();
  const pic=await png(page);
  await page.locator('#file-input').setInputFiles([{name:'a.png',mimeType:'image/png',buffer:pic},{name:'b.png',mimeType:'image/png',buffer:pic}]);await page.locator('#run-tool').click();await expect(page.locator('#output-details')).toContainText('2 pages',{timeout:30000});
  let out=await PDFDocument.load(await readDownload(page));expect(out.getPageCount()).toBe(2);
@@ -112,4 +114,38 @@ test('owner-approved support contact is accessible and privacy notice explains e
  await page.getByRole('link',{name:'Privacy policy'}).click();
  await expect(page.locator('main')).toContainText('Support correspondence');
  await expect(page.locator('main')).toContainText('email address and message');
+});
+
+test('practical guides are original static reading content with official source links',async({browser})=>{
+ const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+ const page=await context.newPage();
+ for(const route of ['/jobs/','/results/','/admit-cards/','/schemes/','/policy/',...routes.filter(r=>r.startsWith('/tools/')&&r!=='/tools/')]){
+  await page.goto(route);
+  const guide=page.locator('.editorial-guide');
+  await expect(guide).toHaveCount(1);
+  expect((await guide.innerText()).split(/\s+/).length).toBeGreaterThan(130);
+  await expect(guide.getByRole('link',{name:'Report a correction or technical issue.'})).toHaveAttribute('href','/contact/');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  if(!route.startsWith('/tools/')){
+   const sourceLinks=guide.locator('a[target="_blank"]');
+   expect(await sourceLinks.count()).toBeGreaterThan(1);
+   for(const link of await sourceLinks.all()){
+    expect(await link.getAttribute('href')).toMatch(/^https:\/\//);
+    await expect(link).toHaveAttribute('rel','noopener noreferrer');
+   }
+  }
+ }
+ await context.close();
+});
+
+test('free document tools have visible labels and distinct metadata',async({page})=>{
+ await page.goto('/tools/');
+ await expect(page.getByRole('heading',{name:'Free PDF & Image Tools',exact:true})).toBeVisible();
+ await expect(page).toHaveTitle('Free PDF & Image Tools | SarkarPe');
+ for(const route of routes.filter(r=>r.startsWith('/tools/')&&r!=='/tools/')){
+  await page.goto(route);
+  await expect(page).toHaveTitle(/^Free .+ \| SarkarPe$/);
+  await expect(page.locator('.page-title .eyebrow')).toContainText('FREE');
+  await expect(page.locator('.page-title p')).toContainText('No file uploads.');
+ }
 });
