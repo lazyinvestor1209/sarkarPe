@@ -29,7 +29,7 @@ jobs:
           test -s dist/index.html
           test -s dist/tools/merge-pdf/index.html
           grep -q 'Disallow: /' dist/robots.txt
-          grep -q 'noindex,follow' dist/index.html
+          grep -Fq 'name="robots" content="noindex,follow"' dist/index.html
           grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
           grep -q 'https://sarkarpe.com/tools/merge-pdf/' dist/sitemap.xml
       - name: Validate assets-only Workers configuration (no deployment)
@@ -63,17 +63,35 @@ jobs:
             mv "$candidate" dist
           }
           trap cleanup EXIT
+          assert_absent(){
+            if grep -qi -- "$1" "$2"; then
+              echo 'Forbidden indexing directive found in fixture or build output'
+              exit 1
+            fi
+          }
+          # Test the actual negative assertion on a deliberately unsafe fixture.
+          printf 'X-Robots-Tag: noindex, nofollow\n! X-Robots-Tag\n' > "$RUNNER_TEMP/unsafe-index-fixture.txt"
+          if (assert_absent '! X-Robots-Tag' "$RUNNER_TEMP/unsafe-index-fixture.txt"); then
+            echo 'Unsafe preview detach was incorrectly accepted'; exit 1
+          fi
+          if (assert_absent '^X-Robots-Tag:.*noindex' "$RUNNER_TEMP/unsafe-index-fixture.txt"); then
+            echo 'Unsafe apex noindex was incorrectly accepted'; exit 1
+          fi
+          printf '<meta name="robots" content="noindex,follow">\n' > "$RUNNER_TEMP/unsafe-meta-fixture.html"
+          if grep -Fq 'name="robots" content="index,follow"' "$RUNNER_TEMP/unsafe-meta-fixture.html"; then
+            echo 'Incorrect index meta was accepted'; exit 1
+          fi
           # Simulate accidental shared production flag in preview branch.
           SITE_INDEXABLE=true WORKERS_CI=1 WORKERS_CI_BRANCH=feature-preview npm run build
           grep -q 'Disallow: /' dist/robots.txt
-          grep -q 'noindex,follow' dist/index.html
-          ! grep -q '! X-Robots-Tag' dist/_headers
+          grep -Fq 'name="robots" content="noindex,follow"' dist/index.html
+          assert_absent '! X-Robots-Tag' dist/_headers
           # Simulate explicitly authorized production configuration, never deploy.
           SITE_INDEXABLE=true WORKERS_CI=1 WORKERS_CI_BRANCH=main npm run build
           grep -q 'Allow: /' dist/robots.txt
-          grep -q 'index,follow' dist/index.html
-          ! grep -q 'noindex,follow' dist/index.html
-          grep -q 'noindex,follow' dist/404.html
+          grep -Fq 'name="robots" content="index,follow"' dist/index.html
+          assert_absent 'name="robots" content="noindex,follow"' dist/index.html
+          grep -Fq 'name="robots" content="noindex,follow"' dist/404.html
           grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
           npx --yes wrangler@4.176.1 dev --local --config wrangler.jsonc --ip 127.0.0.1 --port 8791 >"$RUNNER_TEMP/sarkarpe-worker-test.log" 2>&1 &
           worker_pid=$!
@@ -88,7 +106,7 @@ jobs:
             if [ "$noindex" = yes ]; then
               grep -qi '^X-Robots-Tag:.*noindex' "$RUNNER_TEMP/sarkarpe-headers.txt"
             else
-              ! grep -qi '^X-Robots-Tag:.*noindex' "$RUNNER_TEMP/sarkarpe-headers.txt"
+              assert_absent '^X-Robots-Tag:.*noindex' "$RUNNER_TEMP/sarkarpe-headers.txt"
             fi
             grep -qi '^X-Content-Type-Options: nosniff' "$RUNNER_TEMP/sarkarpe-headers.txt"
           }
