@@ -19,7 +19,9 @@ jobs:
       - name: Install exact dependency lock
         run: npm ci --no-fund --no-audit
       - name: Offline registry and range tests
-        run: npm test
+        run: |
+          npm test
+          node --test tests/index-policy.test.mjs
       - name: Static site build
         run: npm run build
       - name: Check static output and candidate indexing guard
@@ -47,6 +49,58 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Actual browser tests at phone and desktop widths
         run: npm run e2e
+      - name: Test host-scoped indexing policy in isolated local Worker
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/sarkarpe-guarded-dist"
+          mv dist "$candidate"
+          worker_pid=''
+          cleanup(){
+            if [ -n "$worker_pid" ]; then kill "$worker_pid" 2>/dev/null || true; fi
+            rm -rf dist
+            mv "$candidate" dist
+          }
+          trap cleanup EXIT
+          # Simulate accidental shared production flag in preview branch.
+          SITE_INDEXABLE=true WORKERS_CI=1 WORKERS_CI_BRANCH=feature-preview npm run build
+          grep -q 'Disallow: /' dist/robots.txt
+          grep -q 'noindex,follow' dist/index.html
+          ! grep -q '! X-Robots-Tag' dist/_headers
+          # Simulate explicitly authorized production configuration, never deploy.
+          SITE_INDEXABLE=true WORKERS_CI=1 WORKERS_CI_BRANCH=main npm run build
+          grep -q 'Allow: /' dist/robots.txt
+          grep -q 'index,follow' dist/index.html
+          ! grep -q 'noindex,follow' dist/index.html
+          grep -q 'noindex,follow' dist/404.html
+          grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
+          npx --yes wrangler@4.176.1 dev --local --config wrangler.jsonc --ip 127.0.0.1 --port 8791 >"$RUNNER_TEMP/sarkarpe-worker-test.log" 2>&1 &
+          worker_pid=$!
+          for attempt in $(seq 1 40); do
+            if curl --silent --fail --max-time 2 http://127.0.0.1:8791/ >/dev/null; then break; fi
+            sleep 1
+          done
+          check_headers(){
+            host="$1"; path="$2"; expected_status="$3"; noindex="$4"
+            status=$(curl --silent --show-error --max-time 10 -H "Host: $host" -D "$RUNNER_TEMP/sarkarpe-headers.txt" -o /dev/null -w '%{http_code}' "http://127.0.0.1:8791$path")
+            test "$status" = "$expected_status"
+            if [ "$noindex" = yes ]; then
+              grep -qi '^X-Robots-Tag:.*noindex' "$RUNNER_TEMP/sarkarpe-headers.txt"
+            else
+              ! grep -qi '^X-Robots-Tag:.*noindex' "$RUNNER_TEMP/sarkarpe-headers.txt"
+            fi
+            grep -qi '^X-Content-Type-Options: nosniff' "$RUNNER_TEMP/sarkarpe-headers.txt"
+          }
+          check_headers sarkarpe.com / 200 no
+          check_headers sarkarpe.com /jobs/ 200 no
+          check_headers sarkarpe.com /sitemap.xml 200 no
+          check_headers sarkarpe.com /robots.txt 200 no
+          check_headers sarkarpe.com /unreviewed-path/ 404 yes
+          check_headers www.sarkarpe.com / 200 yes
+          check_headers worker-test.example / 200 yes
+          check_headers sarkarpe.example.workers.dev / 200 yes
+          check_headers feature.sarkarpe.example.workers.dev /jobs/ 200 yes
       - uses: actions/upload-artifact@v4
         if: always()
         with:
