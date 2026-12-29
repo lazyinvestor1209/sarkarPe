@@ -1,0 +1,1 @@
+export const GET = () => new Response(process.env.SITE_INDEXABLE==='true' ? 'User-agent: *\nAllow: /\nSitemap: https://sarkarpe.com/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n', {headers:{'Content-Type':'text/plain; charset=utf-8'}});

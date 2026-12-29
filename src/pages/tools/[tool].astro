@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import {tools} from '../../data/registry';
+export function getStaticPaths(){return tools.map(tool=>({params:{tool:tool.id},props:{tool}}))}
+const {tool}=Astro.props;
+const image=tool.type==='image', signature=tool.id==='signature', compress=tool.id==='compress-image', convert=tool.id==='image-to-pdf', merge=tool.id==='merge-pdf', split=tool.id==='split-pdf';
+---
+<Base title={tool.label} description={tool.summary+' Process files privately in your browser with SarkarPe.'}>
+ <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/tools/">Document tools</a><span>/</span>{tool.label}</div><div class="page-title"><span class="icon-tile"><Icon name={tool.symbol} size={26}/></span><div><span class="eyebrow">LOCAL DOCUMENT TOOL</span><h1>{tool.label}</h1><p>{tool.summary} No file uploads.</p></div></div></div></section>
+ <section class="wrap section tool-page">
+  <div class="workbench" data-tool={tool.id}><h2>{image?'Choose and prepare an image':'Choose and prepare your documents'}</h2><p class="intro">{tool.guide}</p>
+  <noscript><p>JavaScript is necessary to process files locally. Enable JavaScript to use this tool.</p></noscript>
+  <form id="tool-form">
+   <div class="file-box"><label for="file-input">{image?'Choose JPG or PNG image':convert?'Choose JPG or PNG images':'Choose PDF file'+(merge?'s':'')}</label><input id="file-input" type="file" required accept={image||convert?'image/jpeg,image/png,.jpg,.jpeg,.png':'application/pdf,.pdf'} multiple={convert||merge}/></div>
+   {image && <>
+    <div class="preset-row" aria-label="Example maximum file size"><button type="button" data-kb="20">20 KB</button><button type="button" data-kb="50">50 KB</button><button type="button" data-kb="100">100 KB</button><button type="button" data-kb="200">200 KB</button></div>
+    <div class="fields">
+     <div class="field"><label for="img-width">Width (px)</label><input id="img-width" type="number" min="1" max="4096" step="1" value={signature?'140':undefined} placeholder="Original / automatic"/><small>Optional. Set both for exact output dimensions.</small></div>
+     <div class="field"><label for="img-height">Height (px)</label><input id="img-height" type="number" min="1" max="4096" step="1" value={signature?'60':undefined} placeholder="Original / automatic"/><small>Aspect ratio preserved; padding if both values set.</small></div>
+     <div class="field"><label for="max-kb">Maximum KB (1 KB = 1,000 bytes)</label><input id="max-kb" type="number" min="1" max="15000" step="1" value={signature?'20':compress?'50':undefined} required={compress} placeholder="Optional"/><small>Approximate quality search; never returns an oversized file as success.</small></div>
+     <div class="field"><label for="format">Output type</label><select id="format"><option value="image/jpeg">JPEG (.jpg)</option><option value="image/png">PNG (.png)</option></select><small>JPEG usually reaches smaller size limits.</small></div>
+    </div>
+   </>}
+   {split && <div class="field"><label for="page-range">Page numbers or ranges</label><input id="page-range" type="text" placeholder="1-3, 5" required maxLength="400"/><small>Separate pages or ascending ranges with commas. Repeated pages are rejected.</small></div>}
+   <div class="tool-buttons"><button class="button primary" id="run-tool" type="submit">Prepare {image?'image':'PDF'} <Icon name="arrow" size={19}/></button><button class="button secondary" id="reset-tool" type="reset">Clear files</button></div>
+   <p id="tool-status" class="tool-status" role="status" aria-live="polite">Choose {image?'an image':'file(s)'} to get started.</p>
+  </form>
+  <div id="tool-output" class="tool-output" hidden><p id="output-details"></p><img id="output-preview" alt="Preview of the processed image" hidden/><a class="download" id="download-output" download>Download output</a></div>
+  </div>
+  <aside class="sidebar-card"><span class="icon-tile"><Icon name="lock" size={24}/></span><h2>Your files stay local</h2><p>Files are read in the browser, not sent to us. Close the tab or clear the file selection when you finish.</p><ul><li>Images: maximum 15 MB per file, 24 megapixels; output up to 4096 px each dimension.</li><li>PDF tools: maximum 10 files, 30 MB total, 200 pages.</li><li>PDF merge/extraction use a time-limited browser worker. Use trusted files only; corrupted or very complex PDFs may fail or exhaust browser resources.</li><li>Verify the official application instructions before using the output.</li></ul><a class="text-link" href="/privacy/">Privacy policy <Icon name="arrow" size={16}/></a></aside>
+ </section>
+</Base>
+<script>
+import { startTool } from '../../lib/browser-tools';
+startTool();
+</script>

@@ -1,0 +1,21 @@
+---
+const { name, size=24 } = Astro.props;
+const paths:Record<string,string> = {
+ briefcase:'M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M10 12v2h4v-2',
+ list:'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4',
+ ticket:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M15 6v3 M15 11v2 M15 15v3',
+ shield:'M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z M8 12l3 3 5-6',
+ document:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6',
+ image:'M3 4h18v16H3z M7 8h.1 M3 17l6-6 4 4 3-3 5 5',
+ compress:'M5 3v6h6 M3 11l8-8 M19 21v-6h-6 M21 13l-8 8',
+ pen:'m3 17 2 4 4-2L21 7l-5-5z M14 5l5 5',
+ merge:'M5 4h8v11H5z M9 8h10v12H9z',
+ split:'M4 4h16v16H4z M12 4v16 M9 12l-3-3 M15 12l3-3',
+ arrow:'M5 12h14 M13 6l6 6-6 6',
+ external:'M14 4h6v6 M20 4l-9 9 M10 4H4v16h16v-6',
+ search:'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16 M17 17l4 4',
+ lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2',
+ clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2'
+};
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={paths[name] || paths.document}/></svg>
