@@ -107,6 +107,51 @@ type Flow={kind:'text',runs:PrintRun[]}|{kind:'image',id:string}|{kind:'page'}|{
 const flag=(props:Element|undefined,name:string)=>{
  const el=props&&direct(props,W,name);return !!el&&!['0','false','off'].includes(el.getAttributeNS(W,'val')||'');
 };
+// A style may hide a run (even when no direct rPr exists) or number a
+// paragraph. Inspect used/default styles and all their inheritance/linked
+// variants before extracting any body data. Unused styles cannot expose text.
+function enabled(el:Element){return !['0','false','off'].includes((el.getAttributeNS(W,'val')||'').toLowerCase())}
+function checkVisibilityAndNumbering(root:Element){
+ if(['vanish','webHidden','specVanish'].some(n=>descendants(root,W,n).some(enabled)))fail('Hidden text is not supported, including inherited styles.');
+ if(descendants(root,W,'numPr').length)fail('Numbered lists and bullets are not supported, including inherited styles.');
+}
+async function checkStyles(pack:Package,document:Element,signal:AbortSignal){
+ checkVisibilityAndNumbering(document);
+ const byId=new Map<string,Element[]>(),pending=new Set<string>();
+ // Check both standard Word style variants, not external/custom style parts.
+ for(const path of ['word/styles.xml','word/stylesWithEffects.xml']){
+  if(!pack.has(path))continue;
+  const root=xml(await pack.read(path,MAX_XML,signal),'styles');
+  if(!is(root,W,'styles'))fail('Invalid Word styles.');
+  for(const node of kids(root)){
+   if(is(node,W,'docDefaults'))checkVisibilityAndNumbering(node);
+   if(!is(node,W,'style'))continue;
+   const id=node.getAttributeNS(W,'styleId');if(!id)fail('Invalid style identifier.');
+   const variants=byId.get(id)||[];variants.push(node);byId.set(id,variants);
+   const defaultStyle=node.getAttributeNS(W,'default');
+   if(defaultStyle!==null&&!['0','false','off'].includes(defaultStyle.toLowerCase()))pending.add(id);
+  }
+ }
+ for(const tag of ['pStyle','rStyle','tblStyle'])for(const node of descendants(document,W,tag)){
+  const id=node.getAttributeNS(W,'val');if(!id)fail('Invalid style reference.');pending.add(id);
+ }
+ const seen=new Set<string>();
+ while(pending.size){
+  abort(signal);const id=pending.values().next().value!;pending.delete(id);
+  if(seen.has(id))continue;seen.add(id);
+  const variants=byId.get(id);if(!variants?.length)fail('A referenced Word style is missing. Save a simpler DOCX.');
+  for(const node of variants){
+   checkVisibilityAndNumbering(node);
+   // Conditional (table) formatting and nested style references are covered.
+   for(const tag of ['basedOn','link','pStyle','rStyle','tblStyle']){
+    for(const ref of descendants(node,W,tag)){
+     const target=ref.getAttributeNS(W,'val');if(!target)fail('Invalid inherited style reference.');
+     if(!seen.has(target))pending.add(target);
+    }
+   }
+  }
+ }
+}
 function paragraph(p:Element):Flow[]{
  const flow:Flow[]=[];let runs:PrintRun[]=[];
  const flush=()=>{if(runs.length){flow.push({kind:'text',runs});runs=[];}};
@@ -202,6 +247,11 @@ export async function convertDocx(file:File,signal:AbortSignal){
   if(!is(root,PR,'Relationships'))fail('Invalid relationships.');
   for(const e of kids(root)){
    if(!is(e,PR,'Relationship')||e.getAttribute('TargetMode')==='External')fail('External links and remote resources are not supported.');
+   if(part==='word/_rels/document.xml.rels'){
+    const type=(e.getAttribute('Type')||'').split('/').pop();
+    if(type==='styles'&&e.getAttribute('Target')!=='styles.xml'||
+       type==='stylesWithEffects'&&e.getAttribute('Target')!=='stylesWithEffects.xml')fail('Nonstandard Word style parts are not supported.');
+   }
    if(part==='word/_rels/document.xml.rels'&&(e.getAttribute('Type')||'').endsWith('/image')){
     const id=e.getAttribute('Id'),target=e.getAttribute('Target')||'';
     if(!id||images.has(id)||!/^media\/[A-Za-z0-9_-]+\.(png|jpe?g)$/i.test(target))fail('Unsupported image relationship.');
@@ -211,6 +261,7 @@ export async function convertDocx(file:File,signal:AbortSignal){
  }
  const root=xml(await pack.read('word/document.xml',MAX_XML,signal),'document'),body=direct(root,W,'body');
  if(!body||!is(root,W,'document'))fail('Invalid Word document body.');
+ await checkStyles(pack,root,signal);
  const flow:Flow[]=[];
  for(const e of kids(body)){
   if(is(e,W,'p'))flow.push(...paragraph(e));
