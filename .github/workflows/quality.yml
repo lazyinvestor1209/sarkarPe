@@ -1,0 +1,50 @@
+name: SarkarPe static candidate quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SITE_INDEXABLE: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned direct dependencies
+        run: npm install --no-fund --no-audit
+      - name: Offline registry and range tests
+        run: npm test
+      - name: Static site build
+        run: npm run build
+      - name: Check static output and candidate indexing guard
+        run: |
+          test -s dist/index.html
+          test -s dist/tools/merge-pdf/index.html
+          grep -q 'Disallow: /' dist/robots.txt
+          grep -q 'noindex,follow' dist/index.html
+          grep -q 'https://sarkarpe.com/jobhunt/' dist/sitemap.xml && exit 1 || true
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Actual browser tests at phone and desktop widths
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sarkarpe-browser-evidence
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: sarkarpe-static-preview
+          path: |
+            dist/
+            package-lock.json
+          retention-days: 5

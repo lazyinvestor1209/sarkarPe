@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import SourceCard from '../components/SourceCard.astro';
+import Icon from '../components/Icon.astro';
+import { sections,sources,trust } from '../data/registry';
+export function getStaticPaths(){return [...sections.map(section=>({params:{section:section.id},props:{section,type:'category'}})),...trust.map(section=>({params:{section:section.id},props:{section,type:'trust'}}))]}
+const { section,type }=Astro.props;
+const category=type==='category';
+const related=category?sources.filter(s=>s.sections.includes(section.id as any)):[];
+---
+<Base title={category ? section.label : section.title} description={category ? section.description : section.intro}>
+ <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span>{category?section.label:section.title}</div><div class="page-title"><span class="icon-tile"><Icon name={category?section.symbol:'document'} size={26}/></span><div><span class="eyebrow">{category?'OFFICIAL SOURCE GUIDE':'SARKARPE · INDEPENDENT WEBSITE'}</span><h1>{category?section.label:section.title}</h1><p>{category?section.description:section.intro}</p></div></div></div></section>
+ {category ? <div class="wrap section"><div class="notice-strip inner"><Icon name="shield" size={21}/><p>This is a curated source directory, not a live notice feed. Study the original official notice before taking action.</p></div><div class="section-heading"><div><span class="eyebrow">PRIMARY SOURCES</span><h2>Official links</h2><p>{related.length} curated links. Check the issuing organisation's exact requirements.</p></div></div><div class="source-grid">{related.map(source=><SourceCard source={source}/>)}</div><article class="guide"><h2>Before you proceed</h2><ol>{section.guide.map((text:string)=><li>{text}</li>)}</ol><p>Need to prepare your application files? <a href="/tools/">Use the private document tools.</a></p></article></div> : <article class="wrap trust-content">{section.blocks.map(([heading,text]:[string,string])=><section><h2>{heading}</h2><p>{text}</p></section>)}</article>}
+</Base>

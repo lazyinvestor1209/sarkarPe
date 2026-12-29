@@ -1,0 +1,2 @@
+import {sections,tools,trust} from '../data/registry';
+export const GET = () => new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/tools/',...sections.map(x=>'/'+x.id+'/'),...trust.map(x=>'/'+x.id+'/'),...tools.map(x=>'/tools/'+x.id+'/')].map(path=>'<url><loc>https://sarkarpe.com'+path+'</loc></url>').join('')+'</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8'}});
