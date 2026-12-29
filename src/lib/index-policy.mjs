@@ -4,7 +4,7 @@ export const CANONICAL_ORIGIN = 'https://sarkarpe.com';
 export const PUBLIC_ROUTES = Object.freeze([
  '/', '/jobs/', '/results/', '/admit-cards/', '/schemes/', '/policy/',
  '/tools/', '/tools/resize-image/', '/tools/compress-image/', '/tools/signature/',
- '/tools/image-to-pdf/', '/tools/merge-pdf/', '/tools/split-pdf/',
+ '/tools/image-to-pdf/', '/tools/word-to-pdf/', '/tools/merge-pdf/', '/tools/split-pdf/',
  '/about/', '/contact/', '/privacy/', '/terms/'
 ]);
 export function productionIndexingEnabled(env=process.env) {

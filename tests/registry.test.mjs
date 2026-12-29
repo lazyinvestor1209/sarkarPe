@@ -29,7 +29,7 @@ test('contact registry uses explicitly approved inbox and privacy correspondence
  assert.ok(trust.find(x=>x.id==='privacy').blocks.some(([title,copy])=>title==='Support correspondence'&&copy.includes('email address and message')));
 });
 
-test('original guides cover all five sections and six tools with meaningful content and primary link-only sources',()=>{
+test('original guides cover all sections and tools with meaningful content and primary link-only sources',()=>{
  assert.deepEqual(Object.keys(sectionGuides).sort(),sections.map(x=>x.id).sort());
  assert.deepEqual(Object.keys(toolGuides).sort(),tools.map(x=>x.id).sort());
  for(const [id,guide] of Object.entries({...sectionGuides,...toolGuides})){
