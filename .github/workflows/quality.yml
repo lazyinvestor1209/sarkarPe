@@ -30,6 +30,19 @@ jobs:
           grep -q 'noindex,follow' dist/index.html
           grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
           grep -q 'https://sarkarpe.com/tools/merge-pdf/' dist/sitemap.xml
+      - name: Validate assets-only Workers configuration (no deployment)
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const config=JSON.parse(fs.readFileSync('wrangler.jsonc','utf8'));
+          assert.deepEqual(config,{name:'sarkarpe',compatibility_date:'2026-12-17',assets:{directory:'./dist',html_handling:'force-trailing-slash',not_found_handling:'404-page'},previews:{}});
+          assert.ok(fs.existsSync('dist/404.html'));
+          assert.match(fs.readFileSync('dist/_headers','utf8'),/X-Robots-Tag: noindex, nofollow/);
+          NODE
+          npx --yes wrangler@4.176.1 deploy --config wrangler.jsonc --dry-run
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
       - name: Actual browser tests at phone and desktop widths
