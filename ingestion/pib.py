@@ -183,6 +183,10 @@ def robots_ok(raw):
     if b"\x00" in raw: return False
     txt=raw.decode("utf-8-sig")
     have_agent=False
+    applicable_agents=set()
+    seen_agents=set()
+    group_agents=set()
+    group_has_directive=False
     for line in txt.splitlines():
         line=line.partition("#")[0].strip()
         if not line: continue
@@ -192,6 +196,11 @@ def robots_ok(raw):
         if field=="user-agent":
             if not re.fullmatch(r"\*|[A-Za-z0-9_-]+",value): return False
             have_agent=True
+            if group_has_directive:
+                group_agents=set()
+                group_has_directive=False
+            group_agents.add(value.lower())
+            seen_agents.add(value.lower())
         elif field=="sitemap":
             if not value.startswith("https://"): return False
         elif not have_agent: return False
@@ -199,13 +208,20 @@ def robots_ok(raw):
             # No wildcard, end-anchor, escaped or non-ASCII patterns. Reject
             # anywhere, including other groups, rather than infer applicability.
             if value and not re.fullmatch(r"/[A-Za-z0-9_./?=&-]*",value): return False
+            group_has_directive=True
+            # Explicit empty Disallow is the conventional allow-all policy.
+            # Empty Allow alone has no meaningful rule and is insufficient.
+            if value or field=="disallow":
+                applicable_agents.update(group_agents)
         elif field=="crawl-delay":
             if value!="0": return False
+            group_has_directive=True
         elif field=="request-rate":
             return False
         else:
             return False
-    if not have_agent: return False
+    selected=AGENT.lower() if AGENT.lower() in seen_agents else "*"
+    if not have_agent or selected not in applicable_agents: return False
     r=urllib.robotparser.RobotFileParser()
     r.parse(txt.splitlines())
     # Additional conservative denial: any matching simple disallow prefix

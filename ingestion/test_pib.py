@@ -98,6 +98,26 @@ class Tests(unittest.TestCase):
             self.assertTrue(pib.report(state,NOW)["stale"])
         self.assertTrue(pib.robots_ok(b"User-agent: *\nCrawl-delay: 0\nDisallow: /unrelated"))
 
+    def test_robots_requires_applicable_explicit_policy(self):
+        for text in (
+            b"User-agent: SomeOtherBot\nAllow: /",
+            b"User-agent: *",
+            b"User-agent: *\nCrawl-delay: 0",
+            b"User-agent: *\nAllow:",
+            b"User-agent: *\nCrawl-delay: 0\nUser-agent: OtherBot\nAllow: /",
+            b"User-agent: *\nAllow: /\nUser-agent: SarkarPeSourceReview",
+        ):
+            calls=[]
+            def fetch(url,headers):
+                calls.append(url); return 200,{},text
+            self.assertFalse(pib.robots_ok(text))
+            self.assertEqual(pib.check(pib.empty(),NOW,APPROVAL,fetch)["health"]["status"],"blocked_or_failed")
+            self.assertEqual(calls,[pib.ROBOTS])
+        self.assertTrue(pib.robots_ok(b"User-agent: *\nDisallow:"))
+        self.assertTrue(pib.robots_ok(b"User-agent: SarkarPeSourceReview\nAllow: /"))
+        self.assertTrue(pib.robots_ok(b"User-agent: OtherBot\nUser-agent: *\nAllow: /"))
+        self.assertFalse(pib.robots_ok(b"User-agent: OtherBot\nAllow: /\nUser-agent: *"))
+
     def test_throttle_robots_and_long_retry(self):
         for code in (429,503):
             calls=[]
