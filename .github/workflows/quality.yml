@@ -28,10 +28,12 @@ jobs:
         run: |
           test -s dist/index.html
           test -s dist/tools/merge-pdf/index.html
+          test -s dist/tools/word-to-pdf/index.html
           grep -q 'Disallow: /' dist/robots.txt
           grep -Fq 'name="robots" content="noindex,follow"' dist/index.html
           grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
           grep -q 'https://sarkarpe.com/tools/merge-pdf/' dist/sitemap.xml
+          grep -q 'https://sarkarpe.com/tools/word-to-pdf/' dist/sitemap.xml
       - name: Validate assets-only Workers configuration (no deployment)
         env:
           WRANGLER_SEND_METRICS: 'false'
@@ -112,6 +114,9 @@ jobs:
           }
           check_headers sarkarpe.com / 200 no
           check_headers sarkarpe.com /jobs/ 200 no
+          check_headers sarkarpe.com /tools/word-to-pdf/ 200 no
+          check_headers www.sarkarpe.com /tools/word-to-pdf/ 200 yes
+          check_headers feature.sarkarpe.example.workers.dev /tools/word-to-pdf/ 200 yes
           check_headers sarkarpe.com /sitemap.xml 200 no
           check_headers sarkarpe.com /robots.txt 200 no
           check_headers sarkarpe.com /unreviewed-path/ 404 yes
