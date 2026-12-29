@@ -1,0 +1,34 @@
+import {test,expect} from '@playwright/test';
+test('homepage updates are actionable, searchable and above directory; no fake live status',async({page})=>{
+ await page.goto('/');
+ const board=page.locator('[data-action-board]');
+ await expect(board.locator('[data-action-card]')).toHaveCount(7);
+ expect(await page.locator('.home-tools').evaluate(el=>el.compareDocumentPosition(document.querySelector('.source-band'))&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
+ await expect(board.getByText('not a live feed',{exact:false})).toBeVisible();
+ await page.locator('#action-kind').selectOption('job');
+ await expect(board.locator('[data-action-card]:visible')).toHaveCount(2);
+ await page.locator('#action-scope').selectOption('departmental');
+ await expect(board.locator('[data-action-card]:visible')).toHaveCount(1);
+ await page.locator('#action-query').fill('CBI');
+ await expect(board.locator('[data-action-card]:visible')).toHaveCount(1);
+ await expect(board.locator('[data-action-card]:visible')).toContainText('not general applicants');
+ await expect(board.locator('[data-action-card]:visible a')).toHaveAttribute('href','https://www.upsc.gov.in/active-examinations/cbi-dsp-ldce-3/');
+ await page.locator('#action-query').fill('no-real-update-zzz');
+ await expect(board.locator('[data-action-empty]')).toBeVisible();
+ await board.getByRole('button',{name:'Clear filters'}).click();
+ await expect(board.locator('[data-action-card]:visible')).toHaveCount(7);
+ await page.goto('/jobs/');
+ await expect(page.locator('[data-action-card]')).toHaveCount(2);
+ await page.goto('/admit-cards/');
+ await expect(page.locator('[data-action-card]')).toHaveCount(2);
+ await expect(page.locator('#action-swayam-2026-imb26-city')).toContainText('city slip is not an admit card');
+});
+test('dated notice content and links exist without JavaScript',async({browser})=>{
+ const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}});const page=await context.newPage();await page.goto('/');
+ await expect(page.getByRole('heading',{name:'Latest reviewed updates'})).toBeVisible();
+ await expect(page.locator('#action-upsc-16-2026')).toContainText('3 February 2027');
+ await expect(page.locator('#action-cuet-pg-2027-application a')).toHaveAttribute('rel','noopener noreferrer');
+ await expect(page.locator('#action-ugc-net-2026-dec-provisional-key')).toContainText('not a final result');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
+ await context.close();
+});
