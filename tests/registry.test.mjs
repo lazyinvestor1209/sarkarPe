@@ -45,9 +45,21 @@ test('original guides cover all sections and tools with meaningful content and p
 test('do not directly link sources requiring prior authorization without evidence',()=>{
  assert.ok(!sources.some(s=>['aiims','myscheme'].includes(s.id)||['aiimsexams.ac.in','www.myscheme.gov.in'].includes(new URL(s.url).hostname)));
  for(const guide of Object.values(sectionGuides))assert.ok(!guide.sourceIds.some(id=>['aiims','myscheme'].includes(id)));
- assert.equal(tools.find(x=>x.id==='image-to-pdf').label,'JPG to PDF Converter');
+ assert.equal(tools.find(x=>x.id==='image-to-pdf').label,'Free JPG to PDF Converter');
 });
 
+test('free local tool labels and unique human-readable SEO descriptions',()=>{
+ const descriptions=new Set();
+ for(const tool of tools){
+  assert.match(tool.label,/^Free /);
+  assert.equal((tool.label.match(/\bFree\b/gi)||[]).length,1,tool.id);
+  assert.ok(tool.seoDescription.length>=70&&tool.seoDescription.length<=170,tool.id);
+  assert.match(tool.seoDescription,/\bfree\b/i);
+  assert.match(tool.seoDescription,/browser|local(?:ly)?/i);
+  descriptions.add(tool.seoDescription);
+ }
+ assert.equal(descriptions.size,tools.length);
+});
 import {governmentServices} from '../src/data/government-services.ts';
 import {UNREVIEWED_GUIDE_ROUTES,PUBLIC_ROUTES,indexableRoute,responseHeaderText} from '../src/lib/index-policy.mjs';
 test('government services are substantive, original, source-tiered and explicitly noindex pending review',()=>{

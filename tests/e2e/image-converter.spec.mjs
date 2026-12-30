@@ -22,7 +22,7 @@ for(const width of [320,390,1440])test('convert actual WebP to JPG with explicit
  const external=[],posts=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4321')&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))external.push(r.url());if(r.method()!=='GET')posts.push(r.method())});
  await page.setViewportSize({width,height:850});await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/tools/');
- await page.getByRole('link',{name:/Image format converter/}).click();await expect(page).toHaveURL(/\/tools\/image-converter\/$/);
+ await page.getByRole('link',{name:/Free Image Format Converter/}).click();await expect(page).toHaveURL(/\/tools\/image-converter\/$/);
  await expect(page).toHaveTitle('Free WebP to JPG & Image Format Converter | SarkarPe');
  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sarkarpe.com/tools/image-converter/');
  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');

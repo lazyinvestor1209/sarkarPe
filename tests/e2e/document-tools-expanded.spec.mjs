@@ -34,7 +34,7 @@ for(const width of [390,1440]){
   const bytes=await specimen(),source=await PDFDocument.load(bytes,{updateMetadata:false}),comp=await source.save({useObjectStreams:true,addDefaultPage:false,updateFieldAppearances:false});
   const kb=Math.ceil(comp.length/1000)+1;expect(kb*1000).toBeLessThan(bytes.length);
   await page.goto('/tools/compress-pdf/');
-  await expect(page.getByRole('heading',{name:'Compress PDF to KB'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Free PDF Compressor to KB'})).toBeVisible();
   await page.locator('#file-input').setInputFiles(asFile(bytes,'test.pdf','application/pdf'));
   await page.locator('#max-kb').fill(String(kb));await page.locator('#run-tool').click();
   await expect(page.locator('#tool-output')).toBeVisible({timeout:30000});
