@@ -26,3 +26,7 @@ Historical notices: the observed closed 03/2026 advertisement is never automatic
 ### Build failure diagnostics
 
 An enabled public-only main build now logs a short `Public SHAR diagnostic` with a fixed read step and failure category. An HTTP status, rate-limit indication, numeric retry-after and rate-reset time may also appear. It does not log response bodies, credentials, request URLs, or arbitrary upstream exceptions. A short explicit rate-limit retry (at most two seconds), ordinary transient server error or transport timeout may get one retry per read; a long/missing rate-limit wait, permanent HTTP denial, invalid identity/ref, malformed/oversized data or failed validation blocks the build. No private credential or alternate source is used. The existing deployment remains in place on failure. Use the diagnostic to check the actual failed step and provider build logs; do not disable the public reader merely to make a failed build appear successful.
+
+### Poll timing diagnostics
+
+The hourly poll is eligible only during UTC minutes 17 through 54 (IST minutes 47 through 24 of the next hour, inclusive). An owner manual run outside this interval is a safe skip, not a source failure: no fetch or state write occurs, and the publication step is skipped even if its separate release flag is enabled. A later fresh owner dispatch inside the window or normal scheduled event may poll, subject to the existing source cooldown. A failed event, state, validation or output instead reports a fixed diagnostic stage and stops without logging raw upstream values.

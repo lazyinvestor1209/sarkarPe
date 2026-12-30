@@ -30,6 +30,7 @@ jobs:
         with:
           node-version: '24'
       - name: Validate exact branch and poll only public SHAR facts
+        id: public_poll
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
@@ -41,7 +42,17 @@ jobs:
             test -f "$data/$file" && test ! -L "$data/$file"
           done
           node scripts/public-shar-release.mjs check "$data/public-shar-state.json" "$data/automated-notices.json" "$data/release.json"
-          python -m ingestion.public_shar --state "$data/public-shar-state.json" --output "$RUNNER_TEMP/new-shar-state.json"
+          if python -m ingestion.public_shar --state "$data/public-shar-state.json" --output "$RUNNER_TEMP/new-shar-state.json"; then
+            :
+          else
+            code=$?
+            if [ "$code" = 75 ]; then
+              test ! -e "$RUNNER_TEMP/new-shar-state.json"
+              echo "completed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            exit "$code"
+          fi
           node scripts/public-shar-release.mjs accept-poll "$data/public-shar-state.json" "$RUNNER_TEMP/new-shar-state.json"
           git -C "$data" config user.name 'SarkarPe public SHAR notice review'
           git -C "$data" config user.email 'github-actions[bot]@users.noreply.github.com'
@@ -51,8 +62,9 @@ jobs:
             git -C "$data" commit -m 'Record validated public SHAR source health'
             git -C "$data" push origin HEAD:refs/heads/shar-public-data
           fi
+          echo "completed=true" >> "$GITHUB_OUTPUT"
       - name: Validate public data and request capped existing Worker build
-        if: vars.NOTICE_PUBLIC_SHAR_RELEASE_ARMED == 'true'
+        if: steps.public_poll.outputs.completed == 'true' && vars.NOTICE_PUBLIC_SHAR_RELEASE_ARMED == 'true'
         env:
           NOTICE_DEPLOY_HOOK_URL: ${{ secrets.NOTICE_PUBLIC_SHAR_DEPLOY_HOOK_URL }}
           NOTICE_AUTO_RELEASE_ARMED: ${{ vars.NOTICE_PUBLIC_SHAR_RELEASE_ARMED }}

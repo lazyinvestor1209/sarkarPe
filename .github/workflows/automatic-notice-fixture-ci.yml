@@ -59,7 +59,7 @@ jobs:
             ['automatic title',detail.includes('Synthetic training position')],
             ['automatic salary',detail.includes('Fictional pay 100 units')],
             ['source locator',detail.includes('Fixture page 2')],
-            ['automatic summary disclosure',detail.includes('automatically structured and validated source summary')],
+            ['automatic summary disclosure',detail.includes('These facts were checked automatically against the official notice.')&&detail.includes('This is not an individual application decision.')&&detail.includes('Missing fields have not been verified.')&&detail.includes('each has a source reference.')],
             ['automatic facts label',detail.includes('Facts checked')&&!detail.includes('Detail reviewed')],
             ['automatic original source',detail.includes(n.sourceUrl)],
             ['automatic noindex',detail.includes('noindex,follow')],
