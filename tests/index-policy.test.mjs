@@ -14,7 +14,7 @@ test('default, preview, unrecognized branch and local build remain noindex even 
  }
 });
 test('only exact reviewed apex URLs can lose global header in explicit production build',()=>{
- assert.equal(PUBLIC_ROUTES.length,21);assert.equal(new Set(PUBLIC_ROUTES).size,21);
+ assert.equal(PUBLIC_ROUTES.length,22);assert.equal(new Set(PUBLIC_ROUTES).size,22);
  for(const route of PUBLIC_ROUTES)assert.equal(indexableRoute(route,live),true);
  for(const route of ['/404.html','/unknown/','/tools/unknown/','/tools/qr-code-generator/','/about','/robots.txt','/sitemap.xml'])assert.equal(indexableRoute(route,live),false);
  const generated=responseHeaderText(base,live);

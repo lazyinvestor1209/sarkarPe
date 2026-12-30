@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import EditorialGuide from '../../components/EditorialGuide.astro';
+import {toolGuides} from '../../data/guides';
+import '../../styles/image-converter.css';
+---
+<Base title="Free WebP to JPG & Image Format Converter" description="Convert still WebP to JPG, PNG to JPG, JPG to PNG or supported WebP in your browser. Choose quality and JPEG background; preview and download locally without uploads.">
+ <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/tools/">Free Document Tools</a><span>/</span>Image converter</div><div class="page-title"><span class="icon-tile"><Icon name="image" size={26}/></span><div><span class="eyebrow">FREE PDF &amp; IMAGE TOOLS</span><h1>Image format converter</h1><p>WebP to JPG, PNG to JPG, JPG to PNG and supported WebP output. Convert one still image locally. No file uploads. Files stay on your device.</p></div></div></div></section>
+ <section class="wrap section tool-page converter-page">
+  <div class="workbench" data-image-converter><h2>Choose your image</h2><p class="intro">Select a JPG, PNG or WebP file. The converter keeps displayed pixel dimensions unless you set a smaller maximum edge, normalizes image orientation and re-encodes the image. File size and quality may change.</p>
+   <noscript><p>JavaScript is required to convert files locally. Enable JavaScript to use this tool.</p></noscript>
+   <form id="converter-form">
+    <div class="file-box converter-file-box"><span class="icon-tile soft"><Icon name="image"/></span><div><label for="converter-file">Choose a still image (JPG, PNG or WebP)</label><input id="converter-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" required/><small>One file up to 15 MB, 4096 px per edge and 16 megapixels.</small></div></div>
+    <div class="fields converter-fields">
+     <div class="field"><label for="converter-format">Convert to</label><select id="converter-format"><option value="image/jpeg">JPG / JPEG</option><option value="image/png">PNG</option><option id="format-webp" value="image/webp" disabled>WebP (if supported)</option></select></div>
+     <div class="field" id="converter-quality-options"><label for="converter-quality">Lossy output quality <output id="converter-quality-value" for="converter-quality">90%</output></label><input id="converter-quality" type="range" min="1" max="100" value="90" step="1"/><small>Higher quality can mean a larger file. When a maximum KB is set, JPEG or WebP may use a lower quality.</small></div>
+     <div class="field" id="converter-jpeg-options"><label for="converter-background">JPEG transparency background</label><select id="converter-background"><option value="#ffffff">White</option><option value="#000000">Black</option></select><small>JPG cannot store transparency. PNG and WebP can retain it.</small></div>
+     <div class="field"><label for="converter-max-edge">Maximum edge (px, optional)</label><input id="converter-max-edge" type="number" min="1" max="4096" step="1" inputmode="numeric" placeholder="Keep original size"/><small>Reduce the longer edge without stretching or enlarging the image.</small></div>
+     <div class="field"><label for="converter-max-kb">Maximum file size (KB, optional)</label><input id="converter-max-kb" type="number" min="1" max="30000" step="1" inputmode="numeric" placeholder="No maximum"/><small>1 KB = 1,000 bytes. If the size cannot be reached at the selected dimensions, conversion fails rather than exceeding the limit.</small></div>
+    </div>
+    <div class="tool-buttons"><button class="button primary" id="converter-run" type="submit">Convert image <Icon name="arrow" size={19}/></button><button class="button secondary" type="reset" id="converter-reset">Clear image</button></div>
+    <p id="converter-status" class="tool-status" role="status" aria-live="polite">Choose an image to get started.</p>
+   </form>
+   <div class="tool-output" id="converter-output" hidden><h3>Converted image</h3><p id="converter-details"></p><img id="converter-preview" alt="Preview of the converted image"/><a class="download" id="converter-download" download>Download converted image <Icon name="arrow" size={18}/></a></div>
+  </div>
+  <aside class="sidebar-card"><span class="icon-tile"><Icon name="lock" size={24}/></span><h2>Private, local processing</h2><p>Only your browser reads the image. No sign-up, uploads or paid APIs. Your original file is not changed.</p><ul><li>Still JPG, PNG and WebP only. Animated PNG, animated WebP and multi-picture JPEG are rejected instead of losing frames.</li><li>Output up to 30 MB; native WebP encoding depends on your browser.</li><li>Conversion re-encodes pixels; original metadata is not copied. Keep the original if you need its metadata or exact colour profile.</li><li>Choose JPEG for an application that requests JPG. Check the official size and dimensions separately.</li></ul><a class="text-link" href="/privacy/">Privacy policy <Icon name="arrow" size={16}/></a></aside>
+ </section>
+ <section class="wrap converter-guide"><EditorialGuide guide={toolGuides['image-converter']}/><article class="guide"><h2>Need a different size or file limit?</h2><p>Use the <a href="/tools/resize-image/">resize photo tool</a> or <a href="/tools/compress-image/">compress image tool</a> after conversion if your application specifies dimensions or maximum KB.</p></article></section>
+</Base>
+<script>
+ import {startConverter} from '../../lib/image-converter';
+ startConverter();
+</script>
