@@ -52,5 +52,20 @@ jobs:
           const home=fs.readFileSync('dist/index.html','utf8');
           const detail=fs.readFileSync('dist/updates/'+n.id+'/index.html','utf8');
           const manual=fs.readFileSync('dist/updates/acc-cee-2027-admit-card/index.html','utf8');
-          if(!home.includes('/updates/'+n.id+'/')||!home.includes('Latest source-checked updates')||!detail.includes('Synthetic training position')||!detail.includes('Fictional pay 100 units')||!detail.includes('Fixture page 2')||!detail.includes('automatically structured and validated source summary')||detail.includes('Detail reviewed')||!detail.includes('noindex,follow')||!manual.includes('Detail reviewed')||!manual.includes('Prepare for the scheduled exam'))throw Error('Actual static detail regression');
+          const checks=[
+            ['automatic homepage detail link',home.includes('/updates/'+n.id+'/')],
+            ['automatic homepage source label',home.includes('Latest source-checked updates')],
+            ['automatic title',detail.includes('Synthetic training position')],
+            ['automatic salary',detail.includes('Fictional pay 100 units')],
+            ['source locator',detail.includes('Fixture page 2')],
+            ['automatic summary disclosure',detail.includes('automatically structured and validated source summary')],
+            ['automatic facts label',detail.includes('Facts checked')&&!detail.includes('Detail reviewed')],
+            ['automatic original source',detail.includes(n.sourceUrl)],
+            ['automatic noindex',detail.includes('noindex,follow')],
+            ['manual reviewed label',manual.includes('Detail reviewed')],
+            ['manual updated test-day facts',manual.includes('Admit card release and test day details')&&manual.includes('4 January 2027, noon–3 pm IST')],
+            ['manual updated practical checklist',manual.includes('Download the card and verify its identifying particulars, assigned venue, reporting time and instructions')],
+            ['manual noindex',manual.includes('noindex,follow')],
+          ];
+          for(const [name,passed] of checks)if(!passed)throw Error('Actual static detail regression: '+name);
           JS
