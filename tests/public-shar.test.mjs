@@ -24,8 +24,8 @@ from ingestion.test_public_shar import NOW,approved,html,transport
 one,_=p.poll(p.empty(),approved(),NOW,transport(html()))
 two,_=p.poll(one,approved(),NOW+dt.timedelta(days=2),transport(html(closed=True)))
 baseline,_=p.poll(p.empty(),approved(),NOW+dt.timedelta(days=2),transport(html(closed=True)))
-b,_=p.poll(one,approved(),NOW+dt.timedelta(minutes=30),transport(html(closed=True,serial='10',end='30-12-2026')))
-c,_=p.poll(b,approved(),NOW+dt.timedelta(minutes=60),transport(html(serial='11')))
+b,_=p.poll(one,approved(),NOW+dt.timedelta(minutes=60),transport(html(closed=True,serial='10',end='30-12-2026')))
+c,_=p.poll(b,approved(),NOW+dt.timedelta(minutes=120),transport(html(serial='11')))
 print(json.dumps([one,two,baseline,b,c]))`],{encoding:'utf8'});
  assert.equal(py.status,0,py.stderr);
  const [one,two,baseline,b,c]=JSON.parse(py.stdout);
@@ -47,8 +47,8 @@ print(json.dumps([one,two,baseline,b,c]))`],{encoding:'utf8'});
  const pending={...marker,digest:one.candidate.digest,status:'intent',attempts:1,dailyAttempts:1,lastAttemptAt:'2026-12-30T12:31:00Z',pendingObservation:{id:old.notice.id,factDigest:old.factDigest}};
  assert.doesNotThrow(()=>validatePublicSharMarker(pending,one.candidate));
  assert.equal(pendingPublicSharMatches(pending,one,one.candidate,new Date('2026-12-30T12:40:00Z')),true);
- assert.equal(pendingPublicSharMatches(pending,b,one.candidate,new Date('2026-12-30T13:01:00Z')),false);
- assert.equal(pendingPublicSharMatches(pending,c,one.candidate,new Date('2026-12-30T13:31:00Z')),false);
+ assert.equal(pendingPublicSharMatches(pending,b,one.candidate,new Date('2026-12-30T13:31:00Z')),false);
+ assert.equal(pendingPublicSharMatches(pending,c,one.candidate,new Date('2026-12-30T14:31:00Z')),false);
  assert.equal(pendingPublicSharMatches(pending,one,one.candidate,new Date('2026-12-30T13:31:00Z')),false);
  const wrong=structuredClone(one);wrong.health.last_observed_digest='a'.repeat(64);
  assert.throws(()=>validatePublicSharState(wrong,approved,opts));
@@ -65,9 +65,9 @@ print(json.dumps([one,two,baseline,b,c]))`],{encoding:'utf8'});
   throw Error('unexpected read');
  };
  await assert.doesNotReject(()=>readPublicSharData(read(one,pending),approved,fixtureNow));
- await assert.rejects(()=>readPublicSharData(read(b,pending),approved,{now:new Date('2026-12-30T13:01:00Z'),today:'2026-12-30'}));
- await assert.rejects(()=>readPublicSharData(read(c,pending),approved,{now:new Date('2026-12-30T13:31:00Z'),today:'2026-12-30'}));
- await assert.doesNotReject(()=>readPublicSharData(read(b,{...pending,status:'verified',pendingObservation:null}),approved,{now:new Date('2026-12-30T13:01:00Z'),today:'2026-12-30'}));
+ await assert.rejects(()=>readPublicSharData(read(b,pending),approved,{now:new Date('2026-12-30T13:31:00Z'),today:'2026-12-30'}));
+ await assert.rejects(()=>readPublicSharData(read(c,pending),approved,{now:new Date('2026-12-30T14:31:00Z'),today:'2026-12-30'}));
+ await assert.doesNotReject(()=>readPublicSharData(read(b,{...pending,status:'verified',pendingObservation:null}),approved,{now:new Date('2026-12-30T13:31:00Z'),today:'2026-12-30'}));
 
 
  for(const edit of [r=>r.sourceId='pib',r=>r.notice.vacancy='invented',r=>r.detail.sections[0].locator='unreviewed',r=>r.notice.nextStep='candidate name: John Doe']){const doc=structuredClone(two.candidate);edit(doc.records[0]);doc.digest=recordDigest(doc.records);assert.throws(()=>validatePublicSharArtifact(doc,approved,opts))}

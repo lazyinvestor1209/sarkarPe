@@ -5,12 +5,15 @@ from ingestion import auto_notices as engine, pib, scheduler, shar_html
 REPO="lazyinvestor1209/sarkarPe"
 REPO_ID=1516419686
 OWNER_ID="360935507"
+PUBLIC_CRON="17 * * * *"
+PUBLIC_INTERVAL=60
 HEALTH_FIELDS={"status","last_attempt_at","next_check_at","last_success_at","failures","last_observation","last_observed_id","last_observed_digest"}
 STATUSES={"never_checked","ok","blocked_or_failed"}
 OBSERVATIONS={"historical_closed_ignored","validated_listing","unconfirmed_revision_held"}
 
 def event_gate(env,event):
     if env.get("GITHUB_REPOSITORY")!=REPO or env.get("GITHUB_REF")!="refs/heads/main" or env.get("GITHUB_RUN_ATTEMPT")!="1" or env.get("GITHUB_EVENT_NAME") not in ("schedule","workflow_dispatch"):raise ValueError("wrong public polling event")
+    if env["GITHUB_EVENT_NAME"]=="schedule" and event.get("schedule")!=PUBLIC_CRON:raise ValueError("wrong public schedule")
     repo=event.get("repository",{})
     if repo.get("id")!=REPO_ID or repo.get("full_name")!=REPO or repo.get("private") is not False or repo.get("default_branch")!="main":raise ValueError("exact public repository required")
     if env["GITHUB_EVENT_NAME"]=="workflow_dispatch" and env.get("GITHUB_ACTOR_ID")!=OWNER_ID:raise ValueError("owner dispatch only")
@@ -51,7 +54,7 @@ def poll(document,spec,now,fetch=engine.request):
     if spec.get("publicSafeReviewed") is not True or spec.get("id")!=shar_html.ID:raise ValueError("public source not approved")
     engine.approved_spec(spec,now)
     state=import_state(document)
-    status=engine.poll_source(state,spec,now,fetch=fetch,interval=30,ignore_new_closed=True)
+    status=engine.poll_source(state,spec,now,fetch=fetch,interval=PUBLIC_INTERVAL,ignore_new_closed=True)
     h=state["sources"][shar_html.ID]
     # Only fixed status/timestamps/counts. Never persist upstream headers (even
     # ETags), arbitrary response text, opted-in model state or quarantine blobs.
@@ -69,7 +72,7 @@ def main():
         if os.getenv("NOTICE_PUBLIC_SHAR_POLL_ARMED")!="true":raise ValueError("public polling disabled")
         event_gate(os.environ,json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()))
         now=dt.datetime.now(engine.UTC)
-        if not scheduler.poll_window(now,30):raise ValueError("outside public polling window")
+        if not scheduler.poll_window(now,PUBLIC_INTERVAL):raise ValueError("outside public polling window")
         if args.state.resolve()==args.output.resolve() or args.state.stat().st_size>engine.MAX_STATE_BYTES or args.output.resolve().is_relative_to(engine.ROOT/"src"):raise ValueError("invalid public output")
         doc=json.loads(args.state.read_text())
         result,status=poll(doc,engine.load_registry()[shar_html.ID],now)
