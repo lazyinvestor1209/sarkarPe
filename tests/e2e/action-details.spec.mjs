@@ -34,9 +34,15 @@ for(const width of [320,390,1440])test('compact jobs list is full width and the 
  const rect=await first.locator('.job-summary').boundingBox();await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
  await expect(page).toHaveURL(/\/updates\/upsc-16-2026\/$/);
  await expect(page.getByText('Level 8.',{exact:false})).toBeVisible();
+ const overview=await page.locator('.notice-job-overview').boundingBox(),main=await page.locator('.notice-detail-main').boundingBox(),source=await page.locator('.notice-detail-sidebar').boundingBox();
+ expect(overview.y+overview.height).toBeLessThanOrEqual(Math.min(main.y,source.y)+1);
+ if(width>740){expect(source.x).toBeGreaterThanOrEqual(main.x+main.width);expect(Math.abs(source.y-main.y)).toBeLessThan(2)}else{expect(main.y).toBeGreaterThanOrEqual(source.y+source.height);expect(Math.abs(main.x-source.x)).toBeLessThan(2)}
  await page.getByRole('link',{name:'Back to Government jobs'}).click();
+ const toggle=page.getByRole('button',{name:'Filters',exact:true});await expect(toggle).toHaveAttribute('aria-expanded','false');
+ await expect(page.locator('#job-filter-panel')).toBeHidden();await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');
  await page.locator('#action-region').selectOption('Goa');await expect(cards).toHaveCount(3);
  await page.locator('#action-education').selectOption('class12');await expect(cards).toHaveCount(1);
+ await toggle.click();await expect(page.locator('#job-filter-panel')).toBeHidden();await expect(cards).toHaveCount(1);
  await cards.first().getByRole('link',{name:/View job details/}).focus();await page.keyboard.press('Enter');
  await expect(page).toHaveURL(/\/updates\/goa-gssc-06-2026-veterinary-assistant\/$/);
  await expect(page.getByText('Level 4;', {exact:false})).toBeVisible();

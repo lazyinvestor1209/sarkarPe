@@ -25,3 +25,18 @@
 .action-job-card:hover .job-detail-label{text-decoration:underline}
 @media(max-width:640px){.action-job-card{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px}.job-card-end{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}.action-job-card .job-meta{gap:4px 10px}.action-job-card h3{font-size:16px}.job-detail-label,.job-source-link{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.action-job-card{transition:none}}
+
+/* Keep the job stream visible immediately; optional filters and metrics share one disclosure. */
+.action-board-jobs .section-heading{display:flex;flex-direction:row;align-items:center;gap:12px;margin-bottom:8px}
+.action-board-jobs .section-heading h2{font-size:clamp(19px,2vw,25px);margin:3px 0}
+.action-board-jobs .section-heading p{font-size:12px;margin:0;line-height:1.4}
+.action-board-jobs .section-heading .eyebrow{font-size:10px}
+.job-filter-toggle{flex-shrink:0;min-height:44px;padding:8px 13px;gap:6px;font-size:13px;white-space:nowrap}
+.action-filter-panel[hidden],.job-filter-toggle[hidden]{display:none!important}
+.jobs-page-head{padding-block:8px!important}
+.jobs-page-head .page-title{gap:10px;margin-block:4px}
+.jobs-page-head .page-title h1{font-size:clamp(24px,3vw,34px);line-height:1.2;margin-block:3px}
+.jobs-page-head .page-title p{font-size:13px;margin-block:3px;line-height:1.4}
+.jobs-page-content{padding-top:12px!important}
+.jobs-page-content>.notice-strip{padding-block:8px;margin-bottom:12px;font-size:12px}
+.jobs-page-content .category-actions{margin-top:0}
