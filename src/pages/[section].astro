@@ -11,7 +11,7 @@ export function getStaticPaths(){return [...sections.filter(section=>section.id!
 const { section,type }=Astro.props;
 const category=type==='category';
 const related=category?sources.filter(s=>s.sections.includes(section.id as any)):[];
-const updates=category?actionNotices.filter(n=>section.id==='jobs'?n.kind==='job':section.id==='admit-cards'?['admit-card','city-slip'].includes(n.kind):false):[];
+const updates=category?actionNotices.filter(n=>section.id==='jobs'?n.kind==='job':section.id==='admit-cards'?['admit-card','city-slip','exam-date'].includes(n.kind):false):[];
 ---
 <Base title={category ? section.label : section.title} description={category ? section.description : section.intro}>
  <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span>{category?section.label:section.title}</div><div class="page-title"><span class="icon-tile"><Icon name={category?section.symbol:'document'} size={26}/></span><div><span class="eyebrow">{category?'OFFICIAL SOURCE GUIDE':'SARKARPE · INDEPENDENT WEBSITE'}</span><h1>{category?section.label:section.title}</h1><p>{category?section.description:section.intro}</p></div></div></div></section>
