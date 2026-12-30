@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "node scripts/sync-auto-notices.mjs && astro build && node scripts/build-headers.mjs",
     "preview": "astro preview",
-    "test": "node --test tests/registry.test.mjs tests/public-notices.test.mjs tests/action-details.test.mjs tests/calendar-age.test.mjs",
+    "test": "node --test tests/registry.test.mjs tests/public-notices.test.mjs tests/action-details.test.mjs tests/calendar-age.test.mjs tests/deadline-calendar.test.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {
