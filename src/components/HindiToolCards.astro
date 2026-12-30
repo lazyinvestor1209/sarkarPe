@@ -1,9 +1,10 @@
 ---
 import Icon from './Icon.astro';
 import {tools} from '../data/registry';
+import {HINDI_ROUTES} from '../lib/locale.mjs';
 import {toolHindi} from '../data/hindi';
 const extras=[{id:'age-calculator',symbol:'clock'},{id:'qr-code-generator',symbol:'image'},{id:'deadline-planner',symbol:'clock'}];
 const rows=[...tools,...extras];
 ---
-<div class="locale-alert"><strong>उपकरणों का हिन्दी इंटरफ़ेस तैयार किया जा रहा है।</strong><p>नीचे परिचय हिन्दी में है। उपकरण खोलने पर अभी English इंटरफ़ेस मिलेगा। मूल फ़ाइल आपके उपकरण पर रहती है; कोई अपलोड या भुगतान नहीं। Word से PDF में अभी हिन्दी लिपि का परिवर्तन समर्थित नहीं है।</p></div>
-<div class="tools-grid">{rows.map(tool=>{const t=toolHindi[tool.id];return <a class="tool-card" href={`/tools/${tool.id}/`}><span class="icon-tile"><Icon name={tool.symbol}/></span><div><h3 lang={t?'hi':'en'}>{t?.[0]??('label' in tool?tool.label:tool.id)}</h3>{t&&<p>{t[1]}</p>}<span class="locale-english-link">उपकरण खोलें (English)</span></div><Icon name="arrow" size={19}/></a>})}</div>
+<div class="locale-alert"><strong>उपकरणों का हिन्दी इंटरफ़ेस तैयार किया जा रहा है।</strong><p>चार उपकरणों के फ़ॉर्म, निर्देश और स्थिति संदेश अब हिन्दी में उपलब्ध हैं। बाकी पर अभी English इंटरफ़ेस मिलेगा। मूल फ़ाइल आपके उपकरण पर रहती है; कोई अपलोड या भुगतान नहीं। Word से PDF में अभी हिन्दी लिपि का परिवर्तन समर्थित नहीं है।</p></div>
+<div class="tools-grid">{rows.map(tool=>{const t=toolHindi[tool.id],hiPath=`/hi/tools/${tool.id}/`,matched=HINDI_ROUTES.includes(hiPath);return <a class="tool-card" href={matched?hiPath:`/tools/${tool.id}/`}><span class="icon-tile"><Icon name={tool.symbol}/></span><div><h3 lang={t?'hi':'en'}>{t?.[0]??('label' in tool?tool.label:tool.id)}</h3>{t&&<p>{t[1]}</p>}<span class="locale-english-link">उपकरण खोलें {matched?'':'(English)'}</span></div><Icon name="arrow" size={19}/></a>})}</div>

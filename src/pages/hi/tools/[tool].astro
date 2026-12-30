@@ -1,0 +1,8 @@
+---
+import GenericToolPage from '../../../components/GenericToolPage.astro';
+import {tools} from '../../../data/registry';
+import {HINDI_TOOL_IDS} from '../../../data/hindi-tool-guides';
+export function getStaticPaths(){return tools.filter(tool=>HINDI_TOOL_IDS.includes(tool.id)).map(tool=>({params:{tool:tool.id},props:{tool}}))}
+const {tool}=Astro.props;
+---
+<GenericToolPage tool={tool} hi={true}/>

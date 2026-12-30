@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+import {PDFDocument,StandardFonts} from 'pdf-lib';
+import fs from 'node:fs/promises';
 import {HINDI_ROUTES,LANGUAGE_KEY} from '../../src/lib/locale.mjs';
 const clean={cookies:[],origins:[]};
 for(const width of [320,390,1440])test('language choice, exact deep route and responsive Hindi coverage '+width,async({browser,request})=>{
@@ -43,7 +45,7 @@ for(const width of [320,390,1440])test('language choice, exact deep route and re
  await page.locator('#hi-source-search').fill('ZZZ-not-found');await expect(page.locator('#hi-no-results')).toBeVisible();
  await page.goto('/hi/results/');await expect(page.getByText('CBSE कक्षा 10',{exact:true}).first()).toBeVisible();
  await expect(page.locator('a[href="https://igod.gov.in/organization/5785/STABDY/list"]').first()).toBeVisible();
- await page.goto('/hi/tools/');await expect(page.getByText('उपकरणों का हिन्दी इंटरफ़ेस तैयार किया जा रहा है।')).toBeVisible();await expect(page.locator('a[href="/tools/pdf-to-word/"]')).toContainText('English');
+ await page.goto('/hi/tools/');await expect(page.getByText('उपकरणों का हिन्दी इंटरफ़ेस तैयार किया जा रहा है।')).toBeVisible();await expect(page.locator('a[href="/hi/tools/pdf-to-word/"]')).not.toContainText('English');await expect(page.locator('a[href="/tools/resize-image/"]')).toContainText('English');
  await page.goto('/hi/privacy/');await expect(page.getByRole('heading',{name:'भाषा की पसंद'})).toBeVisible();
  await page.locator('[data-language-panel] > a[data-language-choice="en"]').click();await expect(page).toHaveURL(/\/privacy\/$/);await expect(page.locator('html')).toHaveAttribute('lang','en');
  expect(await page.evaluate(k=>localStorage.getItem(k),LANGUAGE_KEY)).toBe('en');
@@ -80,4 +82,25 @@ test('Hindi government service guides preserve source permissions, charges and e
  expect(source,route).not.toContain('इस गाइड की मूल जानकारी बदल गई है');
  expect(source).toContain('आधिकारिक शुल्क और समय');expect(source).toContain('अपनी जानकारी सुरक्षित रखें');expect(source).toContain('noindex,follow');
  }
+});
+
+test('Hindi PDF tools share actual local processing, guard consent and show translated limits',async({page})=>{
+ const ext=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4321')&&!r.url().startsWith('blob:'))ext.push(r.url());});
+ await page.goto('/hi/tools/pdf-to-word/');await expect(page.locator('h1')).toHaveText('PDF से Word (DOCX) बनाएँ');
+ await expect(page.locator('.workbench')).toContainText('सिर्फ़ टेक्स्ट निकालने का उपकरण');await expect(page.locator('#download-output')).toBeHidden();
+ await page.locator('#file-input').setInputFiles({name:'invalid.pdf',mimeType:'application/pdf',buffer:Buffer.from('invalid not a pdf')});
+ await expect(page.locator('#tool-status')).toContainText('फ़ाइल चुनी गईं');
+ await page.locator('#run-tool').click();await expect(page.locator('#tool-status')).toContainText('मान्य PDF चुनें');
+ await expect(page.locator('#tool-output')).toBeHidden();await expect(page.locator('#download-output')).not.toHaveAttribute('href',/.+/);
+ await page.locator('#reset-tool').click();await expect(page.locator('#tool-status')).toHaveText('शुरू करने के लिए फ़ाइल चुनें।');
+ const doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.Helvetica);for(const word of ['First page','Second page']){const p=doc.addPage();p.drawText(word,{font,x:30,y:500,size:15});}const bytes=Buffer.from(await doc.save());
+ await page.locator('#file-input').setInputFiles({name:'synthetic.pdf',mimeType:'application/pdf',buffer:bytes});
+ await page.locator('#run-tool').click();await expect(page.locator('#output-details')).toContainText('2 मूल पेज',{timeout:30000});
+ expect(await page.locator('#extracted-text').inputValue()).toContain('Second page');await expect(page.locator('#download-output')).toBeHidden();
+ await page.locator('#confirm-extracted').check();await expect(page.locator('#tool-status')).toHaveText('डाउनलोड उपलब्ध है। मूल PDF रखें और जाँचें।');const downloading=page.waitForEvent('download');await page.locator('#download-output').click();const file=await downloading;const result=await fs.readFile(await file.path());expect(result.readUInt32LE(0)).toBe(0x04034b50);expect(result.toString('utf8')).toContain('Second page');
+ await page.goto('/hi/tools/word-to-pdf/');await expect(page.locator('.workbench')).toContainText('हिन्दी और अन्य असमर्थित लिपि');
+ await expect(page.locator('.sidebar-card')).toContainText('100 A4 पेज');await expect(page.locator('.editorial-guide')).toContainText('देवनागरी');
+ await page.goto('/hi/tools/compress-pdf/');await expect(page.locator('h1')).toHaveText('PDF का KB कम करें');await page.locator('[data-kb="200"]').click();await expect(page.locator('#tool-status')).toHaveText('अधिकतम फ़ाइल आकार 200 KB सेट है।');
+ await page.goto('/hi/tools/image-to-pdf/');await expect(page.locator('h1')).toHaveText('JPG से PDF बनाएँ');
+ expect(ext).toEqual([]);expect(await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])))).toEqual({'sarkarpe-language-v1':'en'});
 });

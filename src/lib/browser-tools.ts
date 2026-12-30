@@ -1,5 +1,6 @@
 // Browser-only processing. No fetch/upload, no storage, no external analysis.
 // Lazy PDF import keeps the homepage and image-only route bundles small.
+import {hindiToolStatus,hindiToolSize} from './hindi-tool-status';
 import {mountJoinCrop,drawCrop,type JoinChoices} from './join-crop';
 const MB=1_000_000, MAX_IMAGE=15*MB, MAX_TOTAL=30*MB, MAX_PIXELS=24_000_000, MAX_DIM=4096, MAX_PAGES=200;
 const fail=(message:string):never=>{throw new Error(message)};
@@ -153,7 +154,8 @@ export function startTool(){
  function cancelRun(){generation++;controller?.abort();controller=undefined;busy=false;for(const control of controls)control.disabled=false;}
  function clear(){if(url)URL.revokeObjectURL(url);url=undefined;output.hidden=true;preview.hidden=true;preview.removeAttribute('src');download.removeAttribute('href');pdfPreview?.removeAttribute('href');details.textContent='';pendingDocx=undefined;if(textPreview)textPreview.value='';if(confirmText)confirmText.checked=false;if(mode==='pdf-to-word')download.hidden=true;}
  const crop=mode==='join-photo-signature'?mountJoinCrop(root,loadBitmap,clear):undefined;
- function tell(message:string,error=false){status.textContent=message;status.classList.toggle('error',error)}
+ const hi=document.documentElement.lang==='hi';
+ function tell(message:string,error=false){status.textContent=hi?hindiToolStatus(message):message;status.classList.toggle('error',error)}
  const initial=()=>tell('Choose '+(second?'a photo and signature':mode.includes('image')||mode==='signature'?'an image or supported files':mode==='word-to-pdf'?'a DOCX file':'PDF file(s)')+' to get started.');
  input.addEventListener('change',()=>{clear();const selected=Array.from(input.files??[]);tell(selected.length?selected.length+' file(s) selected. Ready to process locally.':'Choose a file to get started.');});
  second?.addEventListener('change',()=>{clear();tell(second.files?.length?'Signature selected. Ready to process locally.':'Choose a signature to get started.');});
@@ -210,7 +212,7 @@ export function startTool(){
    if(mode==='pdf-to-word'&&'previewText' in result&&textPreview){
     pendingDocx=result.blob;textPreview.value=result.previewText;download.hidden=true;
    }else{url=URL.createObjectURL(result.blob);download.href=url;download.download='sarkarpe-output.'+result.ext;}
-   details.textContent=result.size+' · '+(result.blob.size/1000).toFixed(2)+' KB ('+result.blob.size+' bytes)';
+   details.textContent=(hi?hindiToolSize(result.size):result.size)+' · '+(result.blob.size/1000).toFixed(2)+' KB ('+result.blob.size+(hi?' बाइट)':' bytes)');
    if(pdfPreview&&mode==='word-to-pdf')pdfPreview.href=url!;
    if(result.ext==='png'||result.ext==='jpg'){preview.src=url!;preview.hidden=false;}
    output.hidden=false;tell(mode==='pdf-to-word'?'Review the full extracted text and confirm before downloading.':'Ready. Download the output and verify the official requirements.');
