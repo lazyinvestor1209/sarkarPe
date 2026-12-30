@@ -1,0 +1,10 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import HindiToolCards from '../../../components/HindiToolCards.astro';
+import {tools} from '../../../data/registry';
+---
+<Base title="मुफ़्त PDF और इमेज उपकरण" description="फोटो और हस्ताक्षर का आकार बदलने, PDF जोड़ने, समर्थित दस्तावेज़ बदलने और फ़ाइल का आकार घटाने के स्थानीय मुफ़्त उपकरण।" noindex={true}>
+ <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/hi/">होम</a><span>/</span>मुफ़्त दस्तावेज़ उपकरण</div><div class="page-title"><span class="icon-tile"><Icon name="lock" size={26}/></span><div><span class="eyebrow">मुफ़्त · स्थानीय ब्राउज़र उपकरण</span><h1>मुफ़्त PDF और इमेज उपकरण</h1><p>सभी {tools.length+3} उपकरण मुफ़्त हैं और आपके ब्राउज़र में स्थानीय रूप से चलते हैं। फ़ाइल अपलोड या खाता बनाने की ज़रूरत नहीं है।</p></div></div></div></section>
+ <section class="wrap section"><HindiToolCards/><article class="guide"><h2>आधिकारिक शर्तें जाँचें</h2><p>सरकारी आवेदन में फोटो का सटीक आकार, फ़ाइल का प्रकार, अधिकतम KB या PDF पेज की सीमा हो सकती है। मूल सूचना का पालन करें। उपकरण फ़ाइल स्वीकार हो जाने की गारंटी नहीं देते।</p><p>निजी फ़ाइलें अनजान वेबसाइटों पर अपलोड न करें। यहाँ चुनी फ़ाइलें स्थानीय रूप से तैयार होती हैं और आउटपुट सीधे आपके उपकरण पर डाउनलोड होता है।</p></article></section>
+</Base>

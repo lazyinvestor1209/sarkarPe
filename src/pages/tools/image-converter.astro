@@ -7,7 +7,7 @@ import {tools} from '../../data/registry';
 import '../../styles/image-converter.css';
 const tool=tools.find(t=>t.id==='image-converter')!;
 ---
-<Base title={tool.label} description={tool.seoDescription}>
+<Base title="Free WebP to JPG & Image Format Converter" description={tool.seoDescription}>
  <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/tools/">Free Document Tools</a><span>/</span>Image converter</div><div class="page-title"><span class="icon-tile"><Icon name="image" size={26}/></span><div><span class="eyebrow">FREE PDF &amp; IMAGE TOOLS</span><h1>{tool.label}</h1><p>WebP to JPG, PNG to JPG, JPG to PNG and supported WebP output. Convert one still image locally. No file uploads. Files stay on your device.</p></div></div></div></section>
  <section class="wrap section tool-page converter-page">
   <div class="workbench" data-image-converter><h2>Choose your image</h2><p class="intro">Select a JPG, PNG or WebP file. The converter keeps displayed pixel dimensions unless you set a smaller maximum edge, normalizes image orientation and re-encodes the image. File size and quality may change.</p>

@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro';
+import {resultCategories,resultSources} from '../data/public-notices';
+import {resultSourceHindi,resultCategoryHindi} from '../data/hindi';
+---
+<section aria-labelledby="hi-result-directory">
+ <div class="section-heading"><div><span class="eyebrow">परीक्षा निर्देशिका</span><h2 id="hi-result-directory">अपनी परीक्षा या बोर्ड का स्रोत खोजें</h2><p>यह किसी विद्यार्थी का परिणाम नहीं निकालता। सही परीक्षा, वर्ष और मूल नोटिस आधिकारिक वेबसाइट पर जाँचें।</p></div></div>
+ <nav aria-label="परीक्षा श्रेणियाँ" class="service-categories">{resultCategories.map(c=><a href={'#hi-result-'+c.id}>{resultCategoryHindi[c.id]??c.label}</a>)}</nav>
+ {resultCategories.map(c=><section id={'hi-result-'+c.id} class="section"><h3>{resultCategoryHindi[c.id]??c.label}</h3><div class="source-grid">{resultSources.filter(r=>r.category===c.id).map(r=>{const t=resultSourceHindi[r.id];return <article class="source-card"><div><span class="eyebrow">आधिकारिक निर्देशिका</span><h3 lang={t?'hi':'en'}>{t?.[0]??r.title}</h3><p lang={t?'hi':'en'}>{t?.[1]??r.summary}</p></div><a class="source-action" target="_blank" rel="noopener noreferrer" href={r.sourceUrl}>मूल स्रोत खोलें <Icon name="external" size={16}/></a></article>})}</div></section>)}
+</section>
