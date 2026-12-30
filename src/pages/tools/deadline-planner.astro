@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import {TIMEZONE_OFFSETS,displayOffset} from '../../lib/deadline-calendar.mjs';
+import '../../styles/deadline-planner.css';
+---
+<Base title="Free Application Deadline Planner and Calendar Export" description="Prepare a private application, fee or exam deadline using your own date and time. Download an ICS calendar event or save it locally by choice. No official deadline lookup or account.">
+ <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/tools/">Free tools</a><span>/</span>Deadline planner</div><div class="page-title"><span class="icon-tile"><Icon name="clock" size={26}/></span><div><span class="eyebrow">FREE · LOCAL APPLICATION HELPER</span><h1>Application Deadline Planner</h1><p>Keep track of dates you verify yourself. Download a calendar event or save a small list of deadlines on this device.</p></div></div></div></section>
+ <section class="wrap section tool-page deadline-tool">
+  <div class="workbench">
+   <h2>Plan a deadline</h2><p class="intro">Use a short event label, without a personal name, registration number or private information. Enter the exact date and time from your own source. Nothing is sent to SarkarPe.</p>
+   <noscript><p>JavaScript is needed for calendar files and local saved deadlines. Use the guide below if JavaScript is disabled.</p></noscript>
+   <form id="deadline-form" autocomplete="off" novalidate>
+    <fieldset id="deadline-fields" disabled><legend class="sr-only">Deadline details</legend>
+     <div class="field"><label for="deadline-title">Event name</label><input id="deadline-title" type="text" maxlength="100" placeholder="e.g. Application fee deadline" required autocomplete="off"/></div>
+     <div class="fields">
+      <div class="field"><label for="deadline-date">Date</label><input id="deadline-date" type="date" min="1900-01-01" max="2100-12-31" required autocomplete="off"/></div>
+      <div class="field"><label for="deadline-time">Time (optional)</label><input id="deadline-time" type="time" autocomplete="off"/><small>Leave blank for a date-only calendar event, not midnight.</small></div>
+     </div>
+     <div class="field"><label for="deadline-zone">Time zone (fixed UTC offset)</label><select id="deadline-zone" aria-describedby="deadline-zone-help">{TIMEZONE_OFFSETS.map(offset=><option value={offset} selected={offset===330}>{displayOffset(offset)}</option>)}</select><small id="deadline-zone-help">India Standard Time is UTC+05:30. For a different location, enter the actual UTC offset on that date; this tool does not infer daylight-saving changes.</small></div>
+     <div class="tool-buttons"><button type="submit" class="button primary" id="deadline-export">Download calendar event (.ics)</button><button type="button" class="button secondary" id="deadline-save">Save on this device</button><button type="reset" class="button secondary">Clear form</button></div>
+    </fieldset>
+   </form>
+   <p id="deadline-status" class="tool-status" role="status" aria-live="polite"></p>
+   <section aria-labelledby="saved-deadlines-heading" class="saved-deadlines"><div class="deadline-saved-head"><h2 id="saved-deadlines-heading">Saved on this browser</h2><button type="button" class="button secondary" id="deadline-clear-saved" disabled>Clear saved list</button></div><p>Saving is optional and uses this browser's local storage. Anyone sharing this browser may see saved entries. Clearing the form does not delete these entries. Downloaded calendar files and imported events are managed by your calendar app.</p><p id="deadline-empty">No saved deadlines.</p><ul id="deadline-list"></ul><p id="deadline-list-status" role="status" aria-live="polite"></p></section>
+  </div>
+  <aside class="sidebar-card"><span class="icon-tile"><Icon name="shield" size={25}/></span><h2>Private planning</h2><ul><li>No accounts or server-side reminders.</li><li>Unsubmitted form details are cleared on leaving the page.</li><li>Save only by choosing Save on this device.</li><li>Import the downloaded ICS file into your own calendar if desired. Your calendar controls any notifications and sync.</li></ul><a class="text-link" href="/privacy/">Privacy policy <Icon name="arrow" size={17}/></a></aside>
+  <article class="guide deadline-guide"><h2>How to avoid missing an application deadline</h2><ol><li>Read the official notice and any later corrections. Record the application closing date, fee deadline and document requirements separately.</li><li>Use the exact date and time printed by the issuer. Do not assume a deadline is midnight or that a date-only notice specifies a time.</li><li>Choose the notice's actual fixed UTC offset. India Standard Time is the default. Choose a date-only event if no time is stated. A calendar app may display the exported timed event in your device's local zone.</li><li>Download the ICS file and import it into your chosen calendar. If you want a reminder, set it inside that calendar yourself; SarkarPe does not send alerts.</li><li>Recheck the issuing authority before submitting. A deadline may be revised. Edit or remove old imported events in your calendar as needed.</li></ol><h3>Example (fictional)</h3><p>Suppose an application fee must be paid by 15 January 2027 at 5 pm IST. Enter “Application fee deadline”, 15 January, 17:00 and India Standard Time. The downloaded calendar event represents 11:30 UTC on that date. This is a made-up example, not a real notice.</p><h3>Find official information</h3><p>Use the issuer's own dates and correction notices. <a href="/jobs/">Recruitment sources</a> and <a href="/schemes/">scheme sources</a> can help you locate the right authority. If your question concerns eligibility by age, separately use the authority's applicable cutoff rules. SarkarPe does not monitor, certify or extend deadlines.</p></article>
+ </section>
+</Base>
+<script>
+ import {createCalendar,validateDeadline,validateSaved,sameDeadline,displayOffset,STORAGE_KEY,MAX_SAVED} from '../../lib/deadline-calendar.mjs';
+ const form=document.querySelector<HTMLFormElement>('#deadline-form')!,fields=document.querySelector<HTMLFieldSetElement>('#deadline-fields')!;
+ const title=document.querySelector<HTMLInputElement>('#deadline-title')!,date=document.querySelector<HTMLInputElement>('#deadline-date')!,time=document.querySelector<HTMLInputElement>('#deadline-time')!,zone=document.querySelector<HTMLSelectElement>('#deadline-zone')!;
+ const status=document.querySelector<HTMLElement>('#deadline-status')!,listStatus=document.querySelector<HTMLElement>('#deadline-list-status')!,list=document.querySelector<HTMLUListElement>('#deadline-list')!,empty=document.querySelector<HTMLElement>('#deadline-empty')!,clearSaved=document.querySelector<HTMLButtonElement>('#deadline-clear-saved')!,save=document.querySelector<HTMLButtonElement>('#deadline-save')!;
+ let rows:ReturnType<typeof validateSaved>=[],storageReadable=true,lastRaw:string|null=null;
+ const message=(text:string,error=false)=>{status.textContent=text;status.classList.toggle('error',error)};
+ const err=(error:unknown)=>error instanceof Error?error.message:'Check the deadline details.';
+ function getDraft(){if([date,time].some(input=>input.validity.badInput))throw Error('Complete or correct the date and time.');return validateDeadline({title:title.value,date:date.value,time:time.value,offset:Number(zone.value)})}
+ function resetForm(){title.value='';date.value='';time.value='';zone.value='330';zone.disabled=true;message('')}
+ function freshId(){return crypto.randomUUID()}
+ function download(row:ReturnType<typeof validateDeadline>,id=freshId()){
+  const text=createCalendar(row,{uid:id}),url=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));
+  try{const link=document.createElement('a');link.href=url;link.download='sarkarpe-deadline.ics';document.body.append(link);link.click();link.remove();}
+  finally{setTimeout(()=>URL.revokeObjectURL(url),1500)}
+  message('Calendar file prepared. Import it into your calendar to manage reminders.');
+ }
+ function persist(next:typeof rows){
+  if(!storageReadable)throw Error('Stored deadlines are unavailable. Clear the saved list first to start again.');
+  if(localStorage.getItem(STORAGE_KEY)!==lastRaw){readSaved();throw Error('Saved deadlines changed in another tab. Review the updated list and try again.')}
+  const raw=next.length?JSON.stringify(next):null;
+  if(raw!==null)localStorage.setItem(STORAGE_KEY,raw);else localStorage.removeItem(STORAGE_KEY);
+  rows=next;lastRaw=raw;render();
+ }
+ function render(){
+  list.replaceChildren();empty.hidden=rows.length>0||!storageReadable;save.disabled=!storageReadable;clearSaved.disabled=storageReadable&&rows.length===0;
+  for(const row of rows){
+   const item=document.createElement('li'),copy=document.createElement('div'),name=document.createElement('strong'),when=document.createElement('p'),actions=document.createElement('div');
+   name.textContent=row.title;when.textContent=row.date+(row.time?' · '+row.time+' · '+displayOffset(row.offset):' · date only');copy.append(name,when);
+   actions.className='deadline-item-actions';
+   const exportButton=document.createElement('button');exportButton.type='button';exportButton.className='button secondary';exportButton.textContent='Download ICS';exportButton.setAttribute('aria-label','Download calendar event: '+row.title);
+   exportButton.addEventListener('click',()=>{try{download(row,row.id)}catch(error){message(err(error),true)}});
+   const remove=document.createElement('button');remove.type='button';remove.className='button secondary';remove.textContent='Delete';remove.setAttribute('aria-label','Delete deadline: '+row.title);
+   remove.addEventListener('click',()=>{try{persist(rows.filter(x=>x.id!==row.id));listStatus.textContent='Removed a saved deadline.';(list.querySelector<HTMLButtonElement>('button')||title).focus()}catch(error){listStatus.textContent=err(error)}});
+   actions.append(exportButton,remove);item.append(copy,actions);list.append(item);
+  }
+ }
+ function readSaved(){try{lastRaw=localStorage.getItem(STORAGE_KEY);rows=validateSaved(lastRaw);storageReadable=true;listStatus.textContent=''}catch{storageReadable=false;rows=[];listStatus.textContent='Saved deadlines could not be read. Clear the saved list to retry, or export without saving.'}render()}
+ form.addEventListener('submit',event=>{event.preventDefault();try{const draft=getDraft();download(draft,rows.find(row=>sameDeadline(row,draft))?.id)}catch(error){message(err(error),true)}});
+ save.addEventListener('click',()=>{try{const draft=getDraft();if(rows.some(row=>sameDeadline(row,draft))){message('This deadline is already saved.');return}if(rows.length>=MAX_SAVED)throw Error('You can save at most '+MAX_SAVED+' deadlines. Delete one first.');persist([...rows,{...draft,id:freshId()}]);message('Saved in this browser only.')}catch(error){message(err(error),true)}});
+ clearSaved.addEventListener('click',()=>{try{localStorage.removeItem(STORAGE_KEY);rows=[];lastRaw=null;storageReadable=true;render();listStatus.textContent='Saved list cleared.';title.focus()}catch{listStatus.textContent='The browser did not allow clearing local storage.'}});
+ form.addEventListener('reset',event=>{event.preventDefault();resetForm();title.focus()});
+ form.addEventListener('input',()=>{zone.disabled=time.value==='';message('')});
+ window.addEventListener('pagehide',resetForm);
+ window.addEventListener('pageshow',()=>{resetForm();readSaved()});
+ window.addEventListener('storage',event=>{if(event.key===STORAGE_KEY||event.key===null)readSaved()});
+ resetForm();readSaved();fields.disabled=false;
+</script>

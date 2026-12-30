@@ -1,0 +1,16 @@
+.deadline-tool fieldset{border:0;padding:0;margin:0;min-width:0}
+.deadline-tool .field input,.deadline-tool .field select{min-width:0;max-width:100%}
+.deadline-tool .tool-buttons{margin-top:18px}
+.saved-deadlines{margin-top:20px;border-top:1px solid var(--border);padding-top:20px}
+.deadline-saved-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.deadline-saved-head h2{margin:0;color:var(--navy)}
+.saved-deadlines>p{font-size:14px;margin-top:10px;overflow-wrap:anywhere}
+#deadline-list{list-style:none;padding:0;margin:15px 0;display:grid;gap:10px}
+#deadline-list>li{border:1px solid var(--border);border-radius:12px;background:#f5f8fa;padding:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+#deadline-list>li>div{min-width:0;overflow-wrap:anywhere}
+#deadline-list>li>div:first-child{flex:1;min-width:145px}
+.deadline-item-actions{display:flex;gap:6px;flex-wrap:wrap}
+.deadline-item-actions .button{padding:10px;font-size:13px}
+.deadline-guide{grid-column:1/-1;margin-top:0}
+.deadline-guide h3{font-size:18px;margin:20px 0 9px}
+@media(max-width:640px){.deadline-tool .fields{grid-template-columns:minmax(0,1fr)}.deadline-tool .breadcrumbs{flex-wrap:wrap}.deadline-tool .tool-buttons .button{flex:1 1 auto}}

@@ -120,6 +120,8 @@ jobs:
           }
           check_headers sarkarpe.com / 200 no
           check_headers sarkarpe.com /jobs/ 200 no
+          check_headers sarkarpe.com /tools/deadline-planner/ 200 no
+          check_headers feature.sarkarpe.example.workers.dev /tools/deadline-planner/ 200 yes
           check_headers sarkarpe.com /tools/qr-code-generator/ 200 yes
           check_headers feature.sarkarpe.example.workers.dev /tools/qr-code-generator/ 200 yes
           check_headers sarkarpe.com /tools/age-calculator/ 200 no
