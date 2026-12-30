@@ -1,0 +1,36 @@
+---
+import {languageLinks} from '../lib/locale.mjs';
+import '../styles/locale.css';
+const {lang}=Astro.props;
+const links=languageLinks(Astro.url.pathname);
+---
+<div class="locale-switch" aria-label={lang==='hi'?'भाषा बदलें':'Change language'} data-language-panel data-eligible={links.matched?'true':'false'} data-current={lang}>
+ <span class="locale-label">{lang==='hi'?'भाषा':'Language'}</span>
+ <a href={links.en} lang="en" data-language-choice="en" aria-current={lang==='en'?'true':undefined}>English</a>
+ <a href={links.hi} lang="hi" data-language-choice="hi" aria-current={lang==='hi'?'true':undefined}>{links.matched?'हिन्दी':'हिन्दी होम'}</a>
+ {links.matched&&<dialog class="locale-dialog" aria-labelledby="locale-prompt-title" aria-describedby="locale-prompt-description">
+   <div class="locale-dialog-brand"><img width="44" height="44" src="/favicon.svg" alt=""/><b>SarkarPe</b></div>
+   <h2 id="locale-prompt-title">Choose your language <span lang="hi">अपनी भाषा चुनें</span></h2>
+   <p id="locale-prompt-description">Choose the language you prefer. You can change it anytime. <span lang="hi">अपनी पसंद की भाषा चुनें। बाद में कभी भी बदल सकते हैं।</span></p>
+   <div class="locale-choices"><a class="button secondary" href={links.en} lang="en" data-language-choice="en">English</a><a class="button primary" href={links.hi} lang="hi" data-language-choice="hi">हिन्दी</a></div>
+   <button type="button" class="locale-dismiss">Close / बंद करें</button>
+ </dialog>}
+</div>
+<script>
+import {LANGUAGE_KEY} from '../lib/locale.mjs';
+const panel=document.querySelector<HTMLElement>('[data-language-panel]');
+if(panel){
+ const dialog=panel.querySelector<HTMLDialogElement>('dialog');
+ let stored:string|null=null;try{stored=localStorage.getItem(LANGUAGE_KEY)}catch{}
+ for(const link of panel.querySelectorAll<HTMLAnchorElement>('[data-language-choice]'))link.addEventListener('click',()=>{
+  const choice=link.dataset.languageChoice;
+  if(choice==='en'||choice==='hi')try{localStorage.setItem(LANGUAGE_KEY,choice)}catch{}
+  if(dialog?.open)dialog.close();
+ });
+ dialog?.querySelector('button.locale-dismiss')?.addEventListener('click',()=>dialog?.close());
+ dialog?.addEventListener('close',()=>panel.querySelector<HTMLAnchorElement>(':scope > a[aria-current=true]')?.focus());
+ if(panel.dataset.eligible==='true'&&stored!=='en'&&stored!=='hi'&&dialog&&typeof dialog.showModal==='function'){
+   dialog.showModal();dialog.querySelector<HTMLAnchorElement>('[data-language-choice="'+panel.dataset.current+'"]')?.focus();
+ }
+}
+</script>

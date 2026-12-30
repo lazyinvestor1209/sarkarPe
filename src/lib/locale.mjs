@@ -1,0 +1,7 @@
+// Localized routes remain independently noindex until explicit review/opt-in.
+export const HINDI_ROUTES=Object.freeze(['/hi/','/hi/jobs/','/hi/results/','/hi/admit-cards/','/hi/schemes/','/hi/policy/','/hi/about/','/hi/contact/','/hi/privacy/','/hi/terms/','/hi/tools/','/hi/government-services/']);
+export const LANGUAGE_KEY='sarkarpe-language-v1';
+export function isHindi(path){return path==='/hi/'||path.startsWith('/hi/')}
+export function englishPath(path){return isHindi(path)?path.slice(3)||'/':path}
+export function hindiPath(path){const target='/hi'+englishPath(path);return HINDI_ROUTES.includes(target)?target:null}
+export function languageLinks(path){const en=englishPath(path),hi=hindiPath(path);return {en,hi:hi??'/hi/',matched:hi!==null}}

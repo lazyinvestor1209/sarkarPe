@@ -20,7 +20,7 @@ for(const width of [320,390,1440])test('private date calculator at '+width,async
  await page.getByRole('button',{name:'Clear',exact:true}).click();await expect(page.locator('#age-dob')).toHaveValue('');await expect(page.locator('#age-min')).toHaveValue('');await expect(page.locator('#age-max')).toHaveValue('');await expect(page.locator('#age-output')).toBeHidden();await expect(page.locator('#age-dob')).toBeFocused();
  await page.locator('#age-dob').fill('2002-07-15');await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));await expect(page.locator('#age-dob')).toHaveValue('');await expect(page.locator('#age-cutoff')).toHaveValue('');
  expect(requests.every(r=>r.method==='GET'&&r.url.startsWith('http://127.0.0.1:4321'))).toBeTruthy();
- expect(await page.evaluate(()=>[localStorage.length,sessionStorage.length,location.search])).toEqual([0,0,'']);
+ expect(await page.evaluate(()=>[Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])),sessionStorage.length,location.search])).toEqual([{'sarkarpe-language-v1':'en'},0,'']);
 });
 test('age guide remains useful with JS disabled and native controls cannot submit DOB',async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false});const page=await context.newPage();await page.goto('/tools/age-calculator/');

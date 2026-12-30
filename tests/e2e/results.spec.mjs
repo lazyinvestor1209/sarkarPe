@@ -22,7 +22,7 @@ for(const width of [320,390,1440])test('result discovery and safe source navigat
  await page.locator('#result-search').fill('unmatched synthetic phrase');await expect(page.locator('#result-no-match')).toBeVisible();
  await page.getByRole('button',{name:'Clear filters'}).click();await expect(page.locator('[data-public-entry]:visible')).toHaveCount(16);
  await context.setOffline(true);await page.locator('#result-search').fill('NEET');await expect(page.locator('[data-public-entry]:visible')).toHaveCount(1);await expect(page.locator('[data-status="directory"]:visible a')).toHaveAttribute('href','https://nta.gov.in/notices/');
- expect(posts).toEqual([]);expect(external).toEqual([]);expect(await page.evaluate(()=>Object.keys(localStorage))).toEqual([]);
+ expect(posts).toEqual([]);expect(external).toEqual([]);expect(await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])))).toEqual({'sarkarpe-language-v1':'en'});
  expect(await page.locator('input').count()).toBe(1); // only a local search field
 });
 test('native result directory and empty notices work without JavaScript',async({browser})=>{

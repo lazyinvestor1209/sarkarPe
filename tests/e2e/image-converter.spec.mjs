@@ -33,7 +33,7 @@ for(const width of [320,390,1440])test('convert actual WebP to JPG with explicit
  const preview=await inspectPreview(page);expect(preview.size).toEqual([40,24]);expect(preview.pixel.slice(0,3).every(x=>x>235)).toBeTruthy();expect(preview.pixel[3]).toBe(255);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
  await page.locator('#converter-reset').click();await expect(page.locator('#converter-output')).toBeHidden();await expect(page.locator('#converter-file')).toHaveValue('');await expect(page.locator('#converter-download')).not.toHaveAttribute('href',/.+/);
- expect(external).toEqual([]);expect(posts).toEqual([]);expect(await page.evaluate(()=>Object.keys(localStorage))).toEqual([]);
+ expect(external).toEqual([]);expect(posts).toEqual([]);expect(await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])))).toEqual({'sarkarpe-language-v1':'en'});
 });
 test('actual PNG→JPG black fill, JPG→PNG and WebP encoding; output type and dimensions verified',async({page,context})=>{
  await page.goto('/tools/image-converter/');

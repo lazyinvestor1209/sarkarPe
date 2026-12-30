@@ -1,0 +1,14 @@
+---
+import Base from '../../../layouts/Base.astro';
+import {governmentServices} from '../../../data/government-services';
+import {serviceHindi} from '../../../data/hindi';
+import '../../../styles/government-services.css';
+const categories=[...new Set(governmentServices.map(g=>g.category))];
+const labels:Record<string,string>={'Aadhaar':'आधार','PAN and identity':'PAN और पहचान','Land and property':'भूमि और संपत्ति','Travel and identity':'यात्रा और पहचान'};
+---
+<Base title="सरकारी सेवाएँ और आवेदन गाइड" description="आधार, PAN, भूमि रिकॉर्ड और पासपोर्ट के आधिकारिक तरीके एवं आवश्यक दस्तावेज़ों की स्वतंत्र जानकारी।" noindex={true}>
+ <section class="wrap service-hero"><span class="eyebrow">स्वतंत्र आवेदन गाइड</span><h1>सरकारी सेवाएँ</h1><p>पहचान दस्तावेज़ साझा करने या शुल्क देने से पहले सही आधिकारिक प्रक्रिया खोजें। इन गाइड में आवश्यक तैयारी, सही रास्ता और स्थिति जाँचने की जानकारी मिलती है।</p><p class="service-disclosure">SarkarPe आवेदन स्वीकार नहीं करता, रिकॉर्ड नहीं निकालता, शुल्क नहीं लेता और आपकी पहचान सत्यापित नहीं करता। विस्तृत गाइड अभी English में हैं।</p></section>
+ <div class="wrap service-list"><nav aria-label="गाइड श्रेणियाँ" class="service-categories">{categories.map((c,i)=><a href={`#hi-service-${i}`}>{labels[c]??c}</a>)}</nav>
+ {categories.map((c,i)=><section id={`hi-service-${i}`} class="service-group"><h2>{labels[c]??c}</h2><div class="service-grid">{governmentServices.filter(g=>g.category===c).map(g=>{const t=serviceHindi[g.id];return <a class="service-card" href={`/government-services/${g.id}/`}><h3 lang={t?'hi':'en'}>{t?.[0]??g.title}</h3><p lang={t?'hi':'en'}>{t?.[1]??g.summary}</p><span>विस्तृत गाइड पढ़ें (English) →</span></a>})}</div></section>)}
+ <section class="service-disclosure"><h2>सामान्य आवेदन फ़ाइलें तैयार करें</h2><p>केवल उन्हीं सामान्य, हस्ताक्षर-रहित फ़ाइलों पर स्थानीय उपकरण इस्तेमाल करें जिनमें प्राप्त करने वाली संस्था बदलाव की अनुमति देती है। मूल फ़ाइल रखें और आउटपुट जाँचें। आधिकारिक रिकॉर्ड या डिजिटल हस्ताक्षर कभी न बदलें।</p><a href="/hi/tools/">मुफ़्त दस्तावेज़ उपकरण देखें</a></section></div>
+</Base>
