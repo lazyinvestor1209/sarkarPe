@@ -1,0 +1,79 @@
+name: Public SHAR notice review
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-shar-data
+  queue: max
+jobs:
+  review:
+    if: github.repository == 'lazyinvestor1209/sarkarPe' && github.ref == 'refs/heads/main' && vars.NOTICE_PUBLIC_SHAR_POLL_ARMED == 'true' && (github.event_name != 'workflow_dispatch' || github.actor_id == '360935507')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      NOTICE_PUBLIC_SHAR_POLL_ARMED: ${{ vars.NOTICE_PUBLIC_SHAR_POLL_ARMED }}
+      NOTICE_PUBLIC_SHAR_RELEASE_ARMED: ${{ vars.NOTICE_PUBLIC_SHAR_RELEASE_ARMED }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate exact branch and poll only public SHAR facts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          git fetch --no-tags origin refs/heads/shar-public-data:refs/remotes/origin/shar-public-data
+          git worktree add --detach "$RUNNER_TEMP/shar-data" refs/remotes/origin/shar-public-data
+          data="$RUNNER_TEMP/shar-data"
+          test "$(git -C "$data" ls-tree --name-only HEAD)" = "$(printf '%s\n' automated-notices.json public-shar-state.json release.json)"
+          for file in automated-notices.json public-shar-state.json release.json; do
+            test -f "$data/$file" && test ! -L "$data/$file"
+          done
+          node scripts/public-shar-release.mjs check "$data/public-shar-state.json" "$data/automated-notices.json" "$data/release.json"
+          python -m ingestion.public_shar --state "$data/public-shar-state.json" --output "$RUNNER_TEMP/new-shar-state.json"
+          node scripts/public-shar-release.mjs accept-poll "$data/public-shar-state.json" "$RUNNER_TEMP/new-shar-state.json"
+          git -C "$data" config user.name 'SarkarPe public SHAR notice review'
+          git -C "$data" config user.email 'github-actions[bot]@users.noreply.github.com'
+          git -C "$data" add -- public-shar-state.json
+          if ! git -C "$data" diff --cached --quiet; then
+            test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+            git -C "$data" commit -m 'Record validated public SHAR source health'
+            git -C "$data" push origin HEAD:refs/heads/shar-public-data
+          fi
+      - name: Validate public data and request capped existing Worker build
+        if: vars.NOTICE_PUBLIC_SHAR_RELEASE_ARMED == 'true'
+        env:
+          NOTICE_DEPLOY_HOOK_URL: ${{ secrets.NOTICE_PUBLIC_SHAR_DEPLOY_HOOK_URL }}
+          NOTICE_AUTO_RELEASE_ARMED: ${{ vars.NOTICE_PUBLIC_SHAR_RELEASE_ARMED }}
+        run: |
+          set -euo pipefail
+          data="$RUNNER_TEMP/shar-data"
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          test "$(git -C "$data" rev-parse HEAD)" = "$(git ls-remote origin refs/heads/shar-public-data | cut -f1)"
+          result="$(node scripts/public-shar-release.mjs prepare "$data/public-shar-state.json" "$data/automated-notices.json" "$data/release.json")"
+          git -C "$data" add -- automated-notices.json release.json
+          if ! git -C "$data" diff --cached --quiet; then
+            git -C "$data" commit -m 'Record validated public SHAR publication intent'
+            git -C "$data" push origin HEAD:refs/heads/shar-public-data
+          fi
+          if [ "$result" = intent ]; then
+            test "$(git -C "$data" rev-parse HEAD)" = "$(git ls-remote origin refs/heads/shar-public-data | cut -f1)"
+            test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+            node scripts/trigger-auto-publication.mjs "$data/release.json"
+            git -C "$data" add -- release.json
+            git -C "$data" commit -m 'Record public SHAR build request outcome'
+            git -C "$data" push origin HEAD:refs/heads/shar-public-data
+          else
+            echo "Public SHAR data status: $result"
+          fi
