@@ -5,7 +5,7 @@ export const PUBLIC_ROUTES = Object.freeze([
  '/', '/jobs/', '/results/', '/admit-cards/', '/schemes/', '/policy/',
  '/tools/', '/tools/age-calculator/', '/tools/deadline-planner/', '/tools/image-converter/', '/tools/resize-image/', '/tools/compress-image/', '/tools/signature/',
  '/tools/image-to-pdf/', '/tools/word-to-pdf/', '/tools/pdf-to-word/', '/tools/merge-pdf/', '/tools/split-pdf/',
- '/tools/compress-pdf/', '/tools/join-photo-signature/',
+ '/tools/compress-pdf/', '/tools/join-photo-signature/', '/tools/organize-pdf/',
  '/about/', '/contact/', '/privacy/', '/terms/'
 ]);
 // Candidate guides are accessible by internal navigation, but intentionally excluded
