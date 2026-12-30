@@ -5,7 +5,7 @@ import {actionDetails,actionDetailEntries,actionDetailFor,actionDetailHref,valid
 import {indexableRoute,PUBLIC_ROUTES,responseHeaderText} from '../src/lib/index-policy.mjs';
 const byId=id=>actionNotices.find(n=>n.id===id);
 test('only manually reviewed original details generate exact routes; details stay noindex',()=>{
- const entries=actionDetailEntries(actionNotices);assert.equal(entries.length,11);
+ const entries=actionDetailEntries(actionNotices);assert.equal(entries.length,12);
  assert.doesNotThrow(()=>validateActionDetails(actionDetails));
  const live={SITE_INDEXABLE:'true',WORKERS_CI:'1',WORKERS_CI_BRANCH:'main'};
  for(const {notice,detail} of entries){assert.equal(actionDetailFor(notice),detail);const route=actionDetailHref(notice);assert.equal(route,'/updates/'+notice.id+'/');assert.ok(!PUBLIC_ROUTES.includes(route));assert.equal(indexableRoute(route,live),false);assert.doesNotMatch(responseHeaderText('/*\n  X-Test: yes\n',live),new RegExp('/updates/'+notice.id+'/')); }
@@ -21,9 +21,9 @@ test('routine source rechecks do not invalidate details; substantive edits suppr
  assert.equal(actionDetailFor({...n,checkedAt:'2026-12-29'}),undefined);
  for(const delta of [{deadline:'2027-02-05'},{cutoffTime:'18:30'},{sourceUrl:'https://www.upsc.gov.in/'},{eligibility:'Changed'},{fee:'Changed'},{summary:'Changed'},{title:'Changed'},{windowLabel:'Changed'},{vacancy:'Changed'}]){
   const changed={...refreshed,...delta};assert.notEqual(actionDetailSourceStamp(changed),actionDetailSourceStamp(n));assert.equal(actionDetailFor(changed),undefined);assert.equal(actionDetailHref(changed),undefined);
-  const entries=actionDetailEntries(actionNotices.map(x=>x.id===n.id?changed:x));assert.equal(entries.length,10);assert.ok(!entries.some(x=>x.notice.id===n.id));
+  const entries=actionDetailEntries(actionNotices.map(x=>x.id===n.id?changed:x));assert.equal(entries.length,11);assert.ok(!entries.some(x=>x.notice.id===n.id));
  }
- const remaining=actionDetailEntries(actionNotices.filter(x=>x.id!==n.id));assert.equal(remaining.length,10);
+ const remaining=actionDetailEntries(actionNotices.filter(x=>x.id!==n.id));assert.equal(remaining.length,11);
 });
 test('verified particular details and separate phases remain exact',()=>{
  const upsc=actionDetailFor(byId('upsc-16-2026')),cuet=actionDetailFor(byId('cuet-pg-2027-application')),key=actionDetailFor(byId('ugc-net-2026-dec-provisional-key')),cbi=actionDetailFor(byId('upsc-cbi-dsp-ldce-2027'));
@@ -75,4 +75,18 @@ test('CMAT signed correction notice contains actual permitted and locked fields,
  assert.match(cuet.get('One application per candidate'),/one form only.*strict action.*disqualification.*good-faith/);
  assert.match(cuet.get('Late submission and fee (announced schedule)'),/15 January 2027.*11:50 pm/);
  assert.match(cuet.get('Correction (announced schedule)'),/18 January 2027.*11:50 pm/);
+});
+
+
+test('GSSC CBT-II details distinguish existing post totals and future exam from new applications',()=>{
+ const notice=byId('goa-gssc-2027-jan-cbt2'),detail=actionDetailFor(notice);
+ assert.ok(detail);assert.equal(notice.kind,'exam-date');assert.equal(notice.deadline,'2027-01-03');assert.equal(notice.timing,'released');
+ assert.match(JSON.stringify(detail.facts),/Assistant Chemist: 3/);assert.match(JSON.stringify(detail.facts),/Range Forest Officer: 13/);
+ assert.match(JSON.stringify(detail.facts),/Desktop Publishing Operator 3; Lower Division Clerk\/Recovery Clerk 203; Data Entry Operator 2; Junior Assistant 13/);
+ assert.match(JSON.stringify(detail.facts),/237 originally advertised positions/);
+ assert.match(JSON.stringify(detail.facts),/after 24 December 2026/);
+ assert.match(detail.limitations,/not announce a new application window/);assert.match(detail.limitations,/not that every candidate has already received one/);
+ assert.equal(actionDetailHref(notice),'/updates/goa-gssc-2027-jan-cbt2/');
+ const upsc=byId('upsc-16-2026');assert.match(upsc.vacancy,/17 posts: 3.*14/);assert.match(upsc.qualification,/Psychology master’s/);assert.match(upsc.age,/UR 30.*35.*40/);assert.match(upsc.fee,/₹25/);
+ const cbi=actionDetailFor(byId('upsc-cbi-dsp-ldce-2027'));assert.match(JSON.stringify(cbi.facts),/one update to the registration profile/);assert.match(JSON.stringify(cbi.facts),/011-24041001/);
 });

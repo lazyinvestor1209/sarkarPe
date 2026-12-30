@@ -199,7 +199,7 @@ export const actionDetails:Readonly<Record<string,NoticeDetail>>={
       ],
       [
         "JSO essential qualifications",
-        "Master’s in Psychology or equivalent and two years of the relevant practical experience specified in the advertisement."
+        "Master’s in Psychology or equivalent plus two years of relevant practical experience. The notice includes psychology, aptitude/personality testing, occupational counselling and candidate selection work in the specified institutions."
       ],
       [
         "Veterinary Officer",
@@ -224,18 +224,34 @@ export const actionDetails:Readonly<Record<string,NoticeDetail>>={
       [
         "Eligibility date",
         "Check each condition by the 3 February application closing date."
+      ],
+      [
+        "Reservation breakdown",
+        "JSO: 3 UR posts (one horizontal PwBD reservation for eligible deaf or hard-of-hearing applicants). Veterinary Officer: 9 UR, 2 EWS and 3 SC posts."
+      ],
+      [
+        "Work location and probation",
+        "JSO: New Delhi headquarters with possible posting elsewhere in India; two years’ probation. Veterinary Officer: Delhi, one year’s probation; private veterinary practice is not allowed."
+      ],
+      [
+        "Application numbers",
+        "A shared Universal Registration Number (URN) is used for UPSC recruitment. Each vacancy application has its own application number; keep both privately."
+      ],
+      [
+        "Printout and documents",
+        "Keep the submitted form and relevant qualification, experience and registration records for any interview. Do not mail a printout of this direct recruitment application to UPSC."
       ]
     ],
-    "context": "The two jobs have different qualification and experience conditions. Meeting a general age threshold does not establish eligibility for either job. The Commission assesses eligibility against the stated closing date, and each vacancy has more detailed reservation, relaxation, equivalence and disability-suitability provisions. Use the role’s precise vacancy number, not just its title.",
+    "context": "These are two different jobs. A Psychology postgraduate should check the JSO experience condition; a Veterinary Officer applicant needs a recognized veterinary qualification and registration. Age relaxations and disability suitability depend on the specific vacancy and category. All eligibility requirements are assessed on 3 February 2027, the application closing date.",
     "checklist": [
-      "Identify the vacancy number and read the essential conditions for that specific role before preparing an application.",
-      "Compare your qualification, experience and relevant category documentation with the official clauses and eligibility date.",
-      "Complete the account and common form steps through the Commission’s own portal, and use the notified period for the vacancy-specific form.",
-      "Confirm the submission reference, required fee or exemption and retain the official confirmation privately. Check corrigenda before relying on any saved advertisement."
+      "Choose the correct vacancy number: 26121601426 for Junior Scientific Officer or 26121602126 for Veterinary Officer.",
+      "Prepare the degree, qualifying experience or veterinary registration proof required for that job. Check any reservation or age relaxation evidence you need.",
+      "Create or use your UPSC account, complete the common registration and application sections, then fill the job-specific form within the announced dates.",
+      "Pay ₹25 if required; women, SC/ST and eligible PwBD applicants are exempt. Keep the submission number and printout. Bring it and required documents if called for interview, rather than mailing it now."
     ],
-    "limitations": "No take-home salary, fixed recruitment-test date or post-specific test syllabus is specified here. The reservation and disability suitability tables, experience alternatives and concessions in the full advertisement control eligibility.",
-    "reference": "UPSC Advertisement 16/2026, pp.1–5 vacancy, pay and qualifications; application dates and selection provisions in pp.7–10; fee and application instructions in pp.16–17.",
-    "reviewedSource": "[[\"agency\",\"Union Public Service Commission\"],[\"cutoffTime\",\"18:00\"],[\"deadline\",\"2027-02-03\"],[\"deadlineText\",\"3 February 2027, 6 pm IST\"],[\"eligibility\",\"Post-specific qualifications, age, experience and reservation requirements; read the vacancy number in the advertisement.\"],[\"id\",\"upsc-16-2026\"],[\"kind\",\"job\"],[\"nextStep\",\"Select the relevant post, read its essential criteria and apply through the Commission’s portal during the stated application window. Check corrigenda first.\"],[\"publishedAt\",\"2026-12-26\"],[\"scope\",\"central\"],[\"sourceUrl\",\"https://www.upsc.gov.in/uploads/2026/12/AdvtNo-16-2026-Engl-241226.pdf#page=1\"],[\"startDate\",\"2027-01-14\"],[\"summary\",\"The Commission published direct recruitment posts on 26 December. The application window is scheduled to begin on 14 January, including Junior Scientific Officer (Psychology) in Railway Board.\"],[\"timing\",\"window\"],[\"title\",\"UPSC recruitment advertisement 16/2026\"],[\"windowLabel\",\"Application period\"]]",
+    "limitations": "The notice does not give a fixed recruitment-test date, role-specific test syllabus or take-home salary. UPSC may use shortlisting or a recruitment test and interview. Exact category and qualification conditions control eligibility.",
+    "reference": "UPSC Advertisement 16/2026, pp.1–6 (posts, pay, eligibility, probation), pp.7–10 (registration, dates and selection), pp.14–17 (documents, fee).",
+    "reviewedSource": "[[\"age\",\"JSO: UR 30 years. Veterinary Officer: UR/EWS 35, SC 40 years. Official age relaxations apply.\"],[\"agency\",\"Union Public Service Commission\"],[\"cutoffTime\",\"18:00\"],[\"deadline\",\"2027-02-03\"],[\"deadlineText\",\"3 February 2027, 6 pm IST\"],[\"eligibility\",\"Junior Scientific Officer needs a Psychology master’s (or equivalent) and two years of specified relevant experience. Veterinary Officer needs a recognized veterinary qualification and council registration.\"],[\"fee\",\"₹25; women, SC/ST and eligible PwBD applicants exempt.\"],[\"id\",\"upsc-16-2026\"],[\"kind\",\"job\"],[\"nextStep\",\"Select the relevant post, read its essential criteria and apply through the Commission’s portal during the stated application window. Check corrigenda first.\"],[\"publishedAt\",\"2026-12-26\"],[\"qualification\",\"JSO: Psychology master’s or equivalent + two years of qualifying experience. Veterinary Officer: recognized veterinary qualification + council registration.\"],[\"scope\",\"central\"],[\"sourceUrl\",\"https://www.upsc.gov.in/uploads/2026/12/AdvtNo-16-2026-Engl-241226.pdf#page=1\"],[\"startDate\",\"2027-01-14\"],[\"summary\",\"The Commission published direct recruitment posts on 26 December. The application window is scheduled to begin on 14 January, including Junior Scientific Officer (Psychology) in Railway Board.\"],[\"timing\",\"window\"],[\"title\",\"UPSC recruitment advertisement 16/2026\"],[\"vacancy\",\"17 posts: 3 Junior Scientific Officer (Psychology) and 14 Veterinary Officer.\"],[\"windowLabel\",\"Application period\"]]",
     "detailReviewedAt": "2026-12-30"
   },
   "cuet-pg-2027-application": {
@@ -340,17 +356,37 @@ export const actionDetails:Readonly<Record<string,NoticeDetail>>={
       [
         "Selection and syllabus",
         "The notice refers eligible departmental candidates to the Department of Personnel and Training examination rules in the Gazette of India dated 16 December 2026 for the scheme, syllabus, qualifying service and physical standards."
+      ],
+      [
+        "Photo ID and records",
+        "Keep one official photo ID and documents supporting your age and qualification. The notice asks you to enter the ID details during registration and carry that same ID to the exam."
+      ],
+      [
+        "Photo and signature",
+        "The common application requires an uploaded photo and a live photo. Follow the portal instructions for three clear signatures, one below the other, in black ink on white paper."
+      ],
+      [
+        "Editing registration",
+        "UPSC allows one update to the registration profile; changes do not alter an application already submitted."
+      ],
+      [
+        "Admit card",
+        "Eligible candidates are to receive an online admit card on the last working day of the week before the exam. No postal card; issuance does not prove final eligibility."
+      ],
+      [
+        "Help during the application",
+        "UPSC helpline 011-24041001 or 011-40303444, 9 am–8 pm on working days during the application window; email upscsoap@nic.in."
       ]
     ],
-    "context": "The limited departmental examination is for the eligible employees covered by its rules. The online submission and departmental hard-copy routing are two different requirements. An online confirmation by itself does not establish eligibility or confirm that departmental forwarding has been completed. Check the official rules for qualifying service, required certification, standards and other eligibility conditions.",
+    "context": "This exam is only for eligible CBI department employees, not general applicants. There are two separate deadlines: submit online by 5 January and have the certified paper copy received by CBI headquarters by 20 January. CBI then forwards it to UPSC by 11 February. An online confirmation does not mean your department has forwarded the certified copy.",
     "checklist": [
-      "Read the CBI DSP 2027 examination notice and accompanying departmental rules rather than a generic recruitment listing.",
-      "Confirm your cadre and service eligibility with the prescribed official instructions before filling the examination-specific form.",
-      "Submit the official online application in time, then follow the notice’s departmental certification and hard-copy routing instructions and dates.",
-      "Retain the submission confirmation privately and check subsequent admission instructions. The issuing authority determines final eligibility."
+      "Check that your current CBI service category qualifies under the departmental rules dated 16 December 2026.",
+      "Keep the required identity, age and qualification proof ready. Complete the common form, live photo and exam-specific application on the official portal.",
+      "Submit by 6 pm on 5 January. Have the appropriate authority certify and route the printed copy so it reaches CBI headquarters by 20 January, for forwarding to UPSC by 11 February.",
+      "Keep the confirmation privately. Check the official portal for the electronic admit card before the 27–28 February examination in New Delhi; bring the official ID and documents listed on the card."
     ],
     "limitations": "The detailed service-length and age eligibility, fee, pay, syllabus and physical standards must be checked in the applicable departmental rules. The public notice is not a general recruitment invitation.",
-    "reference": "UPSC CBI DSP LDCE examination notice dated 16 December 2026, pp.1, 3–4; departmental examination rules of 16 December referenced within the notice.",
+    "reference": "UPSC CBI DSP LDCE notice dated 16 December 2026, pp.1–5 (registration, scope, vacancies, dates, card, helpdesk); cited departmental Gazette rules.",
     "reviewedSource": "[[\"agency\",\"Union Public Service Commission\"],[\"cutoffTime\",\"18:00\"],[\"deadline\",\"2027-01-05\"],[\"deadlineText\",\"5 January 2027, 6 pm IST\"],[\"eligibility\",\"Only the departmental CBI candidates specified by the rules, not general applicants.\"],[\"id\",\"upsc-cbi-dsp-ldce-2027\"],[\"kind\",\"job\"],[\"nextStep\",\"Eligible departmental candidates should check the 16 December notice and route the required application through the prescribed official channel.\"],[\"publishedAt\",\"2026-12-16\"],[\"scope\",\"departmental\"],[\"sourceUrl\",\"https://www.upsc.gov.in/active-examinations/cbi-dsp-ldce-3/\"],[\"startDate\",\"2026-12-16\"],[\"summary\",\"The limited departmental competitive examination concerns CBI Deputy Superintendent of Police vacancies. It is not a general public recruitment opening.\"],[\"supportingUrl\",\"https://www.upsc.gov.in/uploads/2026/11/Notif-CBI-DSP-LDCE-2027-Engl-161226.pdf#page=1\"],[\"timing\",\"window\"],[\"title\",\"CBI DSP departmental examination 2027\"],[\"vacancy\",\"14 tentative vacancies stated in the 16 December examination notice; departmental rules apply.\"],[\"windowLabel\",\"Online application period\"]]",
     "detailReviewedAt": "2026-12-30"
   },
@@ -604,6 +640,54 @@ export const actionDetails:Readonly<Record<string,NoticeDetail>>={
     "limitations": "Detailed subject-specific topics beyond the stated Recruitment Rules category must be confirmed using the original official syllabus. No exam date, final selection, take-home pay or corrected deadline is inferred.",
     "reference": "GSSC detailed 06/2026 pp.2–3 (qualifications, pay, date/fee), pp.4–6 (scheme, CPT and selection); official advertisements listing regarding brief discrepancy.",
     "reviewedSource": "[[\"age\",\"Maximum 45 years, with applicable official relaxations.\"],[\"agency\",\"Goa Staff Selection Commission\"],[\"deadline\",\"2027-01-05\"],[\"deadlineText\",\"5 January 2027 in detailed notice; brief year differs, confirm official portal\"],[\"educationTags\",[\"class12\",\"diploma\"]],[\"eligibility\",\"Applicants meeting the specified school/diploma qualification, stock assistant training, Konkani knowledge and advertised Goa residence/document requirements.\"],[\"fee\",\"Level 4+: ₹400 UR; ₹100 SC/ST; ₹200 OBC/EWS; PwD exempt.\"],[\"id\",\"goa-gssc-06-2026-veterinary-assistant\"],[\"kind\",\"job\"],[\"nextStep\",\"Read item 2 and the general conditions. Confirm qualification equivalence and the actual closing date with the Commission; use its online application portal only.\"],[\"publishedAt\",\"2026-12-15\"],[\"qualification\",\"HSSC/Class 12 or eligible technical diploma/equivalent, recognized Stock Assistant/Stockmen training and Konkani.\"],[\"region\",\"Goa\"],[\"scope\",\"state\"],[\"sourceUrl\",\"https://gssc.goa.gov.in/docs/recruitment/candidates/advertisements/advt-no-6-year-2026-dated-15-12-2026.pdf#page=2\"],[\"summary\",\"Item 2 in the detailed advertisement covers Veterinary Assistant posts. The detailed application deadline is 5 January 2027, but the brief shows a different year; verify the issuer's portal.\"],[\"supportingUrl\",\"https://gssc.goa.gov.in/recruitment/candidates/advertisements/\"],[\"timing\",\"window\"],[\"title\",\"Goa Veterinary Assistant recruitment • GSSC 06/2026\"],[\"vacancy\",\"27 advertised posts; vacancies are tentative.\"],[\"windowLabel\",\"Stated detailed-notice deadline\"]]",
+    "detailReviewedAt": "2026-12-30"
+  },
+  "goa-gssc-2027-jan-cbt2": {
+    "heading": "Goa GSSC CBT-II: exam date, posts and admit card",
+    "facts": [
+      [
+        "Exam date",
+        "Sunday, 3 January 2027; second-stage computer-based test (CBT-II)."
+      ],
+      [
+        "Advertisement 3/2025 of 5 December 2025",
+        "Assistant Chemist: 3 originally advertised positions."
+      ],
+      [
+        "Advertisement 2/2026 of 20 February 2026",
+        "Range Forest Officer: 13 originally advertised positions."
+      ],
+      [
+        "Advertisement 3/2026 of 11 September 2026",
+        "Desktop Publishing Operator 3; Lower Division Clerk/Recovery Clerk 203; Data Entry Operator 2; Junior Assistant 13."
+      ],
+      [
+        "Positions covered",
+        "237 originally advertised positions across the six post groups above. This is an exam notice, not an announcement of new vacancies."
+      ],
+      [
+        "Admit card",
+        "The notice says the e-admit card will be available in the candidate’s CBES portal account after 24 December 2026. Confirm availability in your own account."
+      ],
+      [
+        "Exam time and venue",
+        "The Commission will give these details through the website and candidate service. The notice does not give a common reporting time or venue for all candidates."
+      ],
+      [
+        "Change requests",
+        "The Commission says it will not accept requests to change the exam time or venue."
+      ]
+    ],
+    "context": "This is the second computer-based test for people already shortlisted in the listed recruitments. Check both your post and the original advertisement number. The post totals are from those earlier advertisements; they are not new jobs you can apply for now. Your own exam centre, time and instructions must come from your candidate account and the Commission’s notice.",
+    "checklist": [
+      "Match your registered post and advertisement number with the six groups above.",
+      "Sign in privately to the official CBES candidate service and check if your e-admit card is available. Download it and keep the copy for exam day.",
+      "Confirm your assigned venue, reporting time and required documents from the card and Commission instructions. Do not plan around a guessed common time.",
+      "If you cannot access the card, use the Commission’s official candidate help and grievance instructions. Do not share login details or submit a new recruitment form."
+    ],
+    "limitations": "The signed notice does not announce a new application window, a new fee, revised vacancy numbers, individual shortlisting results or a common exam venue. It states admit cards will be available after 24 December, not that every candidate has already received one.",
+    "reference": "Goa Staff Selection Commission notice 1/163/2026-GSSC/1209, dated 11 December 2026, p.1; all six post groups, counts, exam date and admit-card instructions.",
+    "reviewedSource": "[[\"agency\",\"Goa Staff Selection Commission\"],[\"deadline\",\"2027-01-03\"],[\"deadlineText\",\"3 January 2027 (exam date; not an application deadline)\"],[\"eligibility\",\"Only shortlisted candidates for the listed posts and prior advertisements; not a new application window.\"],[\"id\",\"goa-gssc-2027-jan-cbt2\"],[\"kind\",\"exam-date\"],[\"nextStep\",\"Check the post name and advertisement number in the notice, then sign in to the official candidate portal to confirm admit-card availability, venue and time.\"],[\"publishedAt\",\"2026-12-11\"],[\"region\",\"Goa\"],[\"scope\",\"state\"],[\"sourceUrl\",\"https://gssc.goa.gov.in/docs/whats-new/notice-reg-cbt-ii-on-03-01-2027-asst-chemist-range-forest-officer-dpo-ldc-recovery-clerk-deo-junior-asst.pdf#page=1\"],[\"summary\",\"The Commission scheduled second-tier computer tests for named posts under earlier advertisements and stated that e-admit cards would be available after 24 December.\"],[\"timing\",\"released\"],[\"title\",\"Goa GSSC CBT-II exam on 3 January 2027\"],[\"windowLabel\",\"Exam scheduled\"]]",
     "detailReviewedAt": "2026-12-30"
   }
 };
