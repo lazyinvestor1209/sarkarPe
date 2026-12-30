@@ -5,7 +5,7 @@ import JoinCropPanel from '../../components/JoinCropPanel.astro';
 import EditorialGuide from '../../components/EditorialGuide.astro';
 import {toolGuides} from '../../data/guides';
 import {tools} from '../../data/registry';
-export function getStaticPaths(){return tools.map(tool=>({params:{tool:tool.id},props:{tool}}))}
+export function getStaticPaths(){return tools.filter(tool=>tool.id!=='image-converter').map(tool=>({params:{tool:tool.id},props:{tool}}))}
 const {tool}=Astro.props;
 const image=tool.type==='image', signature=tool.id==='signature', compress=tool.id==='compress-image', convert=tool.id==='image-to-pdf', merge=tool.id==='merge-pdf', split=tool.id==='split-pdf', pdfCompress=tool.id==='compress-pdf', join=tool.id==='join-photo-signature', word=tool.id==='word-to-pdf';
 ---
