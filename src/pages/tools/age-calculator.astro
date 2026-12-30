@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import '../../styles/age-calculator.css';
+---
+<Base title="Free Age Calculator for Exam Cutoff Dates" description="Calculate years, months, days and total days between a date of birth and an examination cutoff date. Optional comparison with your own completed-year limits. Free, local and private.">
+ <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/tools/">Free document tools</a><span>/</span>Age calculator</div><div class="page-title"><span class="icon-tile"><Icon name="clock" size={26}/></span><div><span class="eyebrow">FREE · APPLICATION HELPER</span><h1>Age Calculator for Exam Cutoff Dates</h1><p>Find your calendar age as of the exact date in a recruitment or admission notice. No accounts, uploads or date records.</p></div></div></div></section>
+ <section class="wrap section tool-page age-tool">
+  <div class="workbench">
+   <h2>Calculate age</h2><p class="intro">Enter the date of birth from your official document and the cutoff date in the relevant notice. Dates use the Gregorian calendar.</p>
+   <noscript><p>JavaScript is necessary for local calculations. No information is sent to a server.</p></noscript>
+   <form id="age-form" autocomplete="off" novalidate>
+    <fieldset id="age-fields" disabled>
+     <legend class="sr-only">Dates and optional age limits</legend>
+     <div class="fields">
+      <div class="field"><label for="age-dob">Date of birth</label><input id="age-dob" type="date" min="1900-01-01" max="2100-12-31" required autocomplete="off" aria-describedby="age-date-help"/><small id="age-date-help">Enter a date from 1900 to today.</small></div>
+      <div class="field"><label for="age-cutoff">Age as of (cutoff date)</label><input id="age-cutoff" type="date" min="1900-01-01" max="2100-12-31" required autocomplete="off" aria-describedby="age-cutoff-help"/><small id="age-cutoff-help">Defaults to today. Change it to the official cutoff date.</small></div>
+     </div>
+     <h3>Optional age comparison</h3><p class="age-help">Enter the minimum and/or maximum completed years you want to compare. This is not an official eligibility check.</p>
+     <div class="fields">
+      <div class="field"><label for="age-min">Minimum completed years</label><input id="age-min" type="number" min="0" max="200" step="1" inputmode="numeric" placeholder="Optional" autocomplete="off"/></div>
+      <div class="field"><label for="age-max">Maximum completed years</label><input id="age-max" type="number" min="0" max="200" step="1" inputmode="numeric" placeholder="Optional" autocomplete="off"/></div>
+     </div>
+     <div class="tool-buttons"><button class="button primary" type="submit">Calculate age</button><button class="button secondary" type="reset">Clear</button></div>
+    </fieldset>
+   </form>
+   <p id="age-status" class="tool-status" role="status" aria-live="polite"></p>
+   <section class="tool-output" id="age-output" hidden aria-labelledby="age-result-title">
+    <h2 id="age-result-title">Your calendar age</h2>
+    <div class="age-values"><div><strong id="age-y"></strong><span>Years</span></div><div><strong id="age-m"></strong><span>Months</span></div><div><strong id="age-d"></strong><span>Days</span></div></div>
+    <p>Total elapsed days: <strong id="age-total"></strong></p><p id="age-range" hidden></p>
+    <p class="age-caution">Only calendar arithmetic and your entered completed-year limits are compared. Official age rules, permitted date-of-birth ranges and category relaxations may differ.</p>
+   </section>
+  </div>
+  <aside class="sidebar-card"><span class="icon-tile"><Icon name="shield" size={25}/></span><h2>Private by design</h2><ul><li>Dates are calculated on this device, not submitted.</li><li>No name, candidate number or identity details needed.</li><li>The tool does not save input or results. Leaving the page or pressing Clear removes them.</li></ul><a class="text-link" href="/privacy/">Privacy policy <Icon name="arrow" size={17}/></a></aside>
+  <article class="guide age-guide"><h2>How to calculate age for an examination</h2><ol><li>Check the relevant recruitment or admission notice for the actual age-reckoning date. It may be different from the application deadline or your exam date.</li><li>Enter the birth date from the required official document and the notice's cutoff date. Read the completed years, months and days.</li><li>Compare your result against the authority's exact date-of-birth interval or other published rules. If the notice provides age relaxations, follow the stated conditions rather than guessing.</li></ol><h3>Worked example (fictional)</h3><p>A person born on 15 July 2002 is 23 years, 5 months and 17 days old on 1 January 2026. If they enter a completed-year range of 18 to 25, the numeric comparison is within that range. That does not establish eligibility for any real exam.</p><h3>Leap days and month ends</h3><p>This calculator counts completed years from the birth date, then completed months from that year's anniversary, then remaining days. If the anniversary or monthly date does not exist (such as 29 February in a non-leap year), it uses the last day of that month. Official rules may use a different convention; always verify the actual notice. Total elapsed days exclude the birth date and count calendar-day boundaries without time zones.</p><h3>Which dates are allowed?</h3><p>Dates must be between 1900 and 2100. Birth date cannot be later than today; cutoff dates in the future are allowed, but cannot precede birth. The optional limits are whole completed years from 0 to 200, inclusive.</p><p><a href="/jobs/">Browse official recruitment sources</a> to check the relevant notice.</p></article>
+ </section>
+</Base>
+<script>
+ import {calendarAge,compareCompletedYears,localDateString} from '../../lib/calendar-age.mjs';
+ const form=document.querySelector<HTMLFormElement>('#age-form')!,fieldset=document.querySelector<HTMLFieldSetElement>('#age-fields')!;
+ const dob=document.querySelector<HTMLInputElement>('#age-dob')!,cutoff=document.querySelector<HTMLInputElement>('#age-cutoff')!,min=document.querySelector<HTMLInputElement>('#age-min')!,max=document.querySelector<HTMLInputElement>('#age-max')!;
+ const status=document.querySelector<HTMLElement>('#age-status')!,output=document.querySelector<HTMLElement>('#age-output')!,range=document.querySelector<HTMLElement>('#age-range')!;
+ const values=['y','m','d','total'].map(id=>document.querySelector<HTMLElement>('#age-'+id)!);
+ function clearOutput(){output.hidden=true;range.hidden=true;range.textContent='';for(const value of values)value.textContent='';status.textContent='';status.classList.remove('error')}
+ function resetFields(){for(const input of [dob,cutoff,min,max])input.value='';dob.max=localDateString();cutoff.value=localDateString();clearOutput()}
+ form.addEventListener('submit',event=>{
+  event.preventDefault();clearOutput();
+  try{
+   if([dob,cutoff,min,max].some(field=>field.validity.badInput))throw new Error('Enter complete dates and valid whole-year limits.');
+   const result=calendarAge(dob.value,cutoff.value);
+   const comparison=compareCompletedYears(result.years,min.value,max.value);
+   [result.years,result.months,result.days,result.totalDays].forEach((n,i)=>values[i].textContent=String(n));
+   if(comparison){range.hidden=false;range.textContent=comparison.within?'Within your entered completed-year limits.':'Outside your entered completed-year limits.'}
+   output.hidden=false;status.textContent='Age calculated: '+result.years+' years, '+result.months+' months, '+result.days+' days.';
+  }catch(error){status.classList.add('error');status.textContent=error instanceof Error?error.message:'Check the entered dates.'}
+ });
+ form.addEventListener('input',clearOutput);
+ form.addEventListener('reset',event=>{event.preventDefault();resetFields();dob.focus()});
+ window.addEventListener('pagehide',()=>{for(const input of [dob,cutoff,min,max])input.value='';clearOutput()});
+ window.addEventListener('pageshow',resetFields);
+ resetFields();fieldset.disabled=false;
+</script>
