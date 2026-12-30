@@ -25,7 +25,7 @@ jobs:
           # Deliberately misconfigured preview must still avoid private reads.
           NOTICE_DATA_ENABLED=true NOTICE_DATA_READ_TOKEN=synthetic-test-only WORKERS_CI=1 WORKERS_CI_BRANCH=feature/test node scripts/sync-auto-notices.mjs
           NOTICE_PUBLIC_SHAR_DATA_ENABLED=true WORKERS_CI=1 WORKERS_CI_BRANCH=feature/test node scripts/sync-auto-notices.mjs
-          node -e "const p=require('./public/notice-data-status.json');if(p.count!==0||p.version!==1)process.exit(1)"
+          node -e "const p=require('./public/notice-data-status.json');if(p.count!==0||p.version!==1||p.mode!=='disabled'||'sourceCommit' in p)process.exit(1)"
       - name: Build a synthetic record through the actual static site
         run: |
           set -euo pipefail
