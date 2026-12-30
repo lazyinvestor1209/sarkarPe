@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-const ids=['acc-cee-2027-admit-card','cmat-2027-correction','swayam-2026-imb26-city','ugc-net-2026-dec-provisional-key','upsc-16-2026','cuet-pg-2027-application','upsc-cbi-dsp-ldce-2027','upsc-15-2026-assistant-legislative-counsel','goa-gssc-05-2026-light-driver','goa-gssc-06-2026-food-safety-officer','goa-gssc-06-2026-veterinary-assistant'];
+const ids=['acc-cee-2027-admit-card','cmat-2027-correction','swayam-2026-imb26-city','ugc-net-2026-dec-provisional-key','upsc-16-2026','cuet-pg-2027-application','upsc-cbi-dsp-ldce-2027','upsc-15-2026-assistant-legislative-counsel','goa-gssc-05-2026-light-driver','goa-gssc-06-2026-food-safety-officer','goa-gssc-06-2026-veterinary-assistant','goa-gssc-2027-jan-cbt2'];
 for(const width of [320,390,1440])test('reviewed details have useful content, official links and noindex without overflow '+width,async({page})=>{
  await page.setViewportSize({width,height:900});
  for(const id of ids){
@@ -57,4 +57,14 @@ test('CMAT correction summary gives specific fields and places the original noti
  await expect(panel.getByRole('link',{name:'Supporting official reference'})).toHaveAttribute('href','https://www.nta.gov.in/exams/cmat/');
  expect(await page.locator('.notice-original-links').evaluate(el=>Boolean(document.querySelector('#next-steps').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
  await expect(page.locator('a[href^="https://cmat.nta.nic.in"]')).toHaveCount(0);
+});
+
+
+test('GSSC CBT-II detail is a useful exam notice, not a new recruitment opening',async({page})=>{
+ await page.goto('/updates/goa-gssc-2027-jan-cbt2/');
+ await expect(page.getByText(/237 originally advertised positions/)).toBeVisible();
+ await expect(page.getByText(/Lower Division Clerk\/Recovery Clerk 203/)).toBeVisible();
+ await expect(page.locator('.notice-facts').getByText(/after 24 December 2026/)).toBeVisible();
+ await expect(page.getByText(/does not announce a new application window/)).toBeVisible();
+ await expect(page.getByRole('link',{name:'Open official source'})).toHaveAttribute('href','https://gssc.goa.gov.in/docs/whats-new/notice-reg-cbt-ii-on-03-01-2027-asst-chemist-range-forest-officer-dpo-ldc-recovery-clerk-deo-junior-asst.pdf#page=1');
 });
