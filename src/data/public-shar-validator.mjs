@@ -9,7 +9,7 @@ function exact(o,fields){if(!obj(o)||Object.keys(o).length!==fields.length||fiel
 export function validatePublicSharArtifact(doc,registry,options={}){
  const valid=validateAutoArtifact(doc,registry,options);
  const spec=registry.sources.find(s=>s.id===SHAR_PUBLIC_ID);
- if(!spec||spec.mode!=='shar-html-v1'||spec.host!=='apps.shar.gov.in'||spec.feed!=='https://apps.shar.gov.in/Recruitment/main.jsp')throw Error('Missing exact SHAR source contract');
+ if(!spec||spec.publicOnly!==true||spec.mode!=='shar-html-v1'||spec.host!=='apps.shar.gov.in'||spec.feed!=='https://apps.shar.gov.in/Recruitment/main.jsp')throw Error('Missing exact SHAR source contract');
  if(valid.records.some(r=>r.sourceId!==SHAR_PUBLIC_ID)||valid.records.length&&spec?.publicSafeReviewed!==true)throw Error('Public SHAR approval required');
  return valid;
 }

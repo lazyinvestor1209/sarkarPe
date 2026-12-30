@@ -115,3 +115,10 @@ export function validateNewPublication(previous,next,registry,{now=new Date(),to
  const changes=next.records.filter(r=>canon(r)!==canon(old.get(r.notice.id)));
  return validateAutoArtifact({...next,records:changes,digest:recordDigest(changes)},registry,{stage:'publish',now,today});
 }
+
+// Public-only source approval is not permission to publish via the private data ref.
+export function validatePrivateAutoArtifact(doc,registry,options={}){
+ const valid=validateAutoArtifact(doc,registry,options),publicIds=new Set(registry.sources.filter(s=>s.publicOnly===true).map(s=>s.id));
+ if(valid.records.some(r=>publicIds.has(r.sourceId)))throw Error('Public-only source forbidden on private publication ref');
+ return valid;
+}

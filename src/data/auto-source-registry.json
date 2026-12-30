@@ -59,11 +59,11 @@
       "id": "sdsc-shar-recruitment",
       "label": "Satish Dhawan Space Centre SHAR",
       "mode": "shar-html-v1",
-      "publicSafeReviewed": false,
-      "automationApproved": false,
-      "publicationApproved": false,
-      "privacyReviewed": false,
-      "retentionApproved": false,
+      "publicSafeReviewed": true,
+      "automationApproved": true,
+      "publicationApproved": true,
+      "privacyReviewed": true,
+      "retentionApproved": true,
       "dataClassification": "aggregate-public-notice-v1",
       "host": "apps.shar.gov.in",
       "feed": "https://apps.shar.gov.in/Recruitment/main.jsp",
@@ -87,7 +87,8 @@
           "deadlineText"
         ]
       },
-      "reason": "Public listing, genuine same-host robots 404, explicit copyright reuse and no prior-link permission verified. Exact observed HTML adapter candidate; independent privacy, retention, schema and release approvals remain disabled pending review."
+      "reason": "SHAR-only public-fact permission, exact official HTML parser, live read-only audit and independent public-state review passed. Retention approved solely for seven document-level public facts and bounded health/lineage; no raw material, private owner records, candidate data or unrelated sources. Private ingestion is explicitly forbidden. Operational poll/release/build flags remain unset until separate setup.",
+      "publicOnly": true
     }
   ]
 }

@@ -51,10 +51,10 @@ def import_state(document):
     return state
 
 def poll(document,spec,now,fetch=engine.request):
-    if spec.get("publicSafeReviewed") is not True or spec.get("id")!=shar_html.ID:raise ValueError("public source not approved")
-    engine.approved_spec(spec,now)
+    if spec.get("publicOnly") is not True or spec.get("publicSafeReviewed") is not True or spec.get("id")!=shar_html.ID:raise ValueError("public source not approved")
+    engine.approved_spec(spec,now,public_only=True)
     state=import_state(document)
-    status=engine.poll_source(state,spec,now,fetch=fetch,interval=PUBLIC_INTERVAL,ignore_new_closed=True)
+    status=engine.poll_source(state,spec,now,fetch=fetch,interval=PUBLIC_INTERVAL,ignore_new_closed=True,public_only=True)
     h=state["sources"][shar_html.ID]
     # Only fixed status/timestamps/counts. Never persist upstream headers (even
     # ETags), arbitrary response text, opted-in model state or quarantine blobs.

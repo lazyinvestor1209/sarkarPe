@@ -4,14 +4,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {spawnSync} from 'node:child_process';
-import {validateAutoArtifact,validateReplacement,validateNewPublication,recordDigest,emptyAutoArtifact} from '../src/data/auto-notice-validator.mjs';
+import {validateAutoArtifact,validatePrivateAutoArtifact,validateReplacement,validateNewPublication,recordDigest,emptyAutoArtifact} from '../src/data/auto-notice-validator.mjs';
 const registry=JSON.parse(await fs.readFile(new URL('../src/data/auto-source-registry.json',import.meta.url),'utf8'));
 const asIso=d=>d.toISOString().replace(/\.\d{3}Z$/,'Z');
 const t0=new Date(),host='fixture.invalid.gov.in';
 const reviewed={id:'synthetic-official',mode:'structured-json-v1',appearance:'synthetic',publicationApproved:true,automationApproved:true,privacyReviewed:true,retentionApproved:true,dataClassification:'aggregate-public-notice-v1',host,noticePathPrefix:'/notices/',feed:'https://'+host+'/feed',robots:'https://'+host+'/robots.txt',policy:'https://'+host+'/policy',permissionEvidence:'https://'+host+'/permission',schemaEvidence:'https://'+host+'/schema',permissionReviewedAt:asIso(new Date(+t0-86400000)),permissionExpiresAt:asIso(new Date(+t0+86400000)),allowedFieldsByKind:{job:['title','agency','eligibility','qualification','vacancy','salary','age','fee','syllabus','howToApply','startDate','deadline','deadlineText','cutoffTime','region','educationTags']}};
 const approvedFixtureRegistry={version:1,sources:[reviewed]};
-test('default artifact is empty and no production source is enabled',()=>{
- assert.equal(registry.sources.filter(x=>x.automationApproved||x.publicationApproved).length,0);
+test('default artifact is empty and only exact public SHAR source is approved',()=>{
+ const approved=registry.sources.filter(x=>x.automationApproved||x.publicationApproved);
+ assert.deepEqual(approved.map(x=>x.id),['sdsc-shar-recruitment']);assert.equal(approved[0].publicOnly,true);
  assert.deepEqual(validateAutoArtifact(emptyAutoArtifact(),registry),emptyAutoArtifact());
  assert.match(emptyAutoArtifact().digest,/^[a-f0-9]{64}$/);
 });
@@ -80,14 +81,14 @@ test('private reader never reads on previews, local or unrecognized builds',()=>
  for(const env of [{},{NOTICE_DATA_ENABLED:'true'},{...live,WORKERS_CI_BRANCH:'feature/test'},{...live,WORKERS_CI_BRANCH:'refs/heads/main'},{...live,WORKERS_CI:'0'},{...live,NOTICE_DATA_ENABLED:'false'}])assert.equal(canReadPrivateNoticeData(env),false);
 });
 
-test('exact SHAR parser facts cross the independent static validator; fixture never publishes',()=>{
+test('exact SHAR parser facts cross the independent static validator; fixture never publishes',async()=>{
  const script=`import json,datetime as dt
 from ingestion import auto_notices as a
 from ingestion.test_shar_html import NOW,spec,html,transport
 st=a.blank_state("fixture")
-a.poll_source(st,spec(),NOW,transport(html()),interval=30)
+a.poll_source(st,spec(),NOW,transport(html()),interval=30,public_only=True)
 first=a.export_state(st)
-a.poll_source(st,spec(),NOW+dt.timedelta(days=2),transport(html(closed=True)),interval=30)
+a.poll_source(st,spec(),NOW+dt.timedelta(days=2),transport(html(closed=True)),interval=30,public_only=True)
 print(json.dumps([first,a.export_state(st)]))`;
  const run=spawnSync('python',['-c',script],{encoding:'utf8'});
  assert.equal(run.status,0,run.stderr);
@@ -99,7 +100,17 @@ print(json.dumps([first,a.export_state(st)]))`;
  const options={now:new Date('2027-01-02T12:30:00Z'),today:'2027-01-02'};
  const old={...before,mode:'live'},next={...after,mode:'live'};
  assert.doesNotThrow(()=>validateAutoArtifact(old,testRegistry,options));assert.doesNotThrow(()=>validateAutoArtifact(next,testRegistry,options));
- assert.throws(()=>validateAutoArtifact(old,registry));
+ assert.doesNotThrow(()=>validateAutoArtifact(old,registry,options));
+  assert.throws(()=>validatePrivateAutoArtifact(old,registry,options));
+  assert.throws(()=>validatePrivateAutoArtifact(next,registry,options));
+  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'sarkarpe-private-shar-guard-'));
+  try{
+   const candidate=path.join(temp,'candidate.json'),published=path.join(temp,'published.json'),marker=path.join(temp,'release.json');
+   await fs.writeFile(candidate,JSON.stringify(old));const empty=JSON.stringify(emptyAutoArtifact());await fs.writeFile(published,empty);
+   // Simulate private release gate, but the exact public-only record must be rejected before any readback or output write.
+   const denied=spawnSync('node',['scripts/prepare-auto-publication.mjs',candidate,published,marker],{encoding:'utf8',env:{...process.env,NOTICE_AUTO_RELEASE_ARMED:'true'}});
+   assert.notEqual(denied.status,0);assert.match(denied.stderr,/Public-only source forbidden/);assert.equal(await fs.readFile(published,'utf8'),empty);
+  }finally{await fs.rm(temp,{recursive:true,force:true})}
  assert.equal(next.records[0].notice.timing,'closed');assert.doesNotThrow(()=>validateReplacement(old,next));
  for(const change of [
   r=>{r.notice.sourceUrl='https://apps.shar.gov.in/Recruitment/css/images/Advt08_2026.pdf'},

@@ -12,7 +12,7 @@ def run(fetch=None,now=None):
     shar_html.contract(spec)
     # Temporary in-memory validation contract for a fixture-mode audit only.
     # This cannot change the checked-in approved flags or write a live artifact.
-    spec.update(automationApproved=True,publicationApproved=True,privacyReviewed=True,retentionApproved=True)
+    spec.update(automationApproved=True,publicationApproved=True,privacyReviewed=True,retentionApproved=True,publicSafeReviewed=True,publicOnly=True)
     state=engine.blank_state("fixture");observations=[]
     opener=urllib.request.build_opener(pib.NoRedirect())
     def observed(spec,url,headers):
@@ -20,7 +20,7 @@ def run(fetch=None,now=None):
         code,h,raw=result
         observations.append({"url":url,"status":code,"contentType":pib.header(h,"Content-Type"),"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest() if code==200 else None,"etagPresent":bool(pib.header(h,"ETag")),"lastModifiedPresent":bool(pib.header(h,"Last-Modified"))})
         return result
-    status=engine.poll_source(state,spec,now,observed,interval=30)
+    status=engine.poll_source(state,spec,now,observed,interval=30,public_only=True)
     # Preserve only the structured facts; fixture tests separately verify dedupe.
     report={"mode":"fixture","stage":"nonpublishing-proof","sourceId":shar_html.ID,"checkedAt":pib.iso(now),"status":status,"observations":observations,"artifact":engine.export_state(state)}
     return report
