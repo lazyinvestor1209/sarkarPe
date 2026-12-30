@@ -1,7 +1,7 @@
 name: Automatic notice fixture CI
 on:
   pull_request:
-    paths: ['ingestion/**','src/data/auto*','src/data/public-shar*','scripts/public-shar*','tests/public-shar.test.mjs','.github/workflows/public-shar-review.yml','scripts/*auto*','tests/auto-notices.test.mjs','.github/workflows/automatic-notice-fixture-ci.yml','.github/workflows/notice-review.yml']
+    paths: ['ingestion/**','src/data/auto*','src/data/public-shar*','scripts/public-shar*','tests/public-shar.test.mjs','.github/workflows/public-shar-review.yml','.github/workflows/public-shar-bootstrap.yml','scripts/*auto*','tests/auto-notices.test.mjs','.github/workflows/automatic-notice-fixture-ci.yml','.github/workflows/notice-review.yml']
 permissions:
   contents: read
 jobs:
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: python -m unittest ingestion.test_auto_notices ingestion.test_shar_html ingestion.test_public_shar -v
+      - run: python -m unittest ingestion.test_auto_notices ingestion.test_shar_html ingestion.test_public_shar ingestion.test_bootstrap_public_shar -v
       - run: node --test tests/auto-notices.test.mjs tests/public-shar.test.mjs
       - name: Disabled build integration
         run: |

@@ -63,7 +63,9 @@ def private_contract(spec):
         if not isinstance(allowed,list) or len(allowed)!=len(set(allowed)) or not REQUIRED<=set(allowed)<=FACTS or kind in ("job","exam-application","admission") and "howToApply" not in allowed:raise ValueError("invalid source field allowlist")
     return fields
 
-def approved_spec(spec,now):
+def approved_spec(spec,now,public_only=False):
+    if spec.get("publicOnly") is True and not public_only:raise ValueError("public-only source cannot enter private ingestion")
+    if public_only and (spec.get("publicOnly") is not True or spec.get("publicSafeReviewed") is not True or spec.get("id")!=shar_html.ID):raise ValueError("unapproved public-only source")
     if not ID.fullmatch(spec.get("id","")) or spec.get("mode") not in ("structured-json-v1",shar_html.MODE) or spec.get("automationApproved") is not True or spec.get("publicationApproved") is not True:
         raise ValueError("source not approved")
     for k in ("host","feed","robots","noticePathPrefix","policy","permissionReviewedAt","permissionExpiresAt","permissionEvidence","schemaEvidence"):
@@ -270,9 +272,9 @@ def reconcile_shar(normal,state):
         return dict(candidate,revision=old["revision"]+1,supersedes=old["factDigest"])
     return normal
 
-def poll_source(state,spec,now,fetch=request,chooser=None,interval=60,ignore_new_closed=False):
+def poll_source(state,spec,now,fetch=request,chooser=None,interval=60,ignore_new_closed=False,public_only=False):
     # Never call transport on a link-only or unreviewed source.
-    approved_spec(spec,now)
+    approved_spec(spec,now,public_only=public_only)
     health=state["sources"].setdefault(spec["id"],{"status":"never_checked"})
     if health.get("next_check_at") and pib.instant(health["next_check_at"])>now:return "backoff"
     if interval not in (30,60):raise ValueError("unreviewed cadence")
@@ -368,7 +370,7 @@ def main():
             if not scheduler.poll_window(now,interval):raise ValueError("outside scheduler window")
             chooser=gemini_chooser(state,now,os.getenv("NOTICE_GEMINI_KEY"),os.getenv("NOTICE_GEMINI_MODEL")) if os.getenv("NOTICE_GEMINI_ARMED")=="true" else None
             for spec in load_registry().values():
-                if spec.get("automationApproved") is not True or spec.get("publicationApproved") is not True:continue
+                if spec.get("publicOnly") is True or spec.get("automationApproved") is not True or spec.get("publicationApproved") is not True:continue
                 try:poll_source(state,spec,now,chooser=chooser,interval=interval)
                 except ValueError:
                     state["sources"].setdefault(spec["id"],{})["status"]="permission_blocked"

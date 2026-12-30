@@ -9,9 +9,11 @@ def registry_spec():
      "feed":"https://test.gov.in/feed","robots":"https://test.gov.in/robots.txt","policy":"https://test.gov.in/policy","permissionEvidence":"https://test.gov.in/permission","schemaEvidence":"https://test.gov.in/schema",
      "permissionReviewedAt":"2026-12-29T00:00:00+00:00","permissionExpiresAt":"2027-01-10T00:00:00+00:00"}
 class Tests(unittest.TestCase):
-    def test_all_real_sources_disabled(self):
+    def test_no_private_source_can_poll(self):
         specs=a.load_registry()
         self.assertEqual(set(specs),{"pib","nta","ssc","upsc","state-goa-gssc","state-meghalaya","sdsc-shar-recruitment"})
+        approved=[s for s in specs.values() if s.get("automationApproved") or s.get("publicationApproved")]
+        self.assertEqual([s['id'] for s in approved],['sdsc-shar-recruitment']);self.assertIs(approved[0]['publicOnly'],True)
         for spec in specs.values():
             with self.assertRaises(ValueError):a.poll_source(a.blank_state("live"),spec,NOW,lambda *x:self.fail("unapproved source contacted"))
     def test_facts_and_model_untrusted(self):

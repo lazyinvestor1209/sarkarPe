@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises';
-import {validateAutoArtifact,validateReplacement,validateNewPublication} from '../src/data/auto-notice-validator.mjs';
+import {validatePrivateAutoArtifact,validateReplacement,validateNewPublication} from '../src/data/auto-notice-validator.mjs';
 import {planRelease} from './auto-release-planner.mjs';
 const root=new URL('../',import.meta.url);
 const registry=JSON.parse(await fs.readFile(new URL('src/data/auto-source-registry.json',root),'utf8'));
@@ -11,8 +11,8 @@ async function readback(){try{const res=await fetch(url,{redirect:'error',signal
 const write=(file,obj)=>fs.writeFile(file,JSON.stringify(obj,null,2)+'\n');
 if(!candidateFile||!dataFile||!markerFile||process.env.NOTICE_AUTO_RELEASE_ARMED!=='true')throw Error('Automatic release disabled');
 // This script runs on the dedicated publication branch worktree, never main.
-const next=validateAutoArtifact(await read(candidateFile),registry);
-const previous=validateAutoArtifact(await read(dataFile),registry);
+const next=validatePrivateAutoArtifact(await read(candidateFile),registry);
+const previous=validatePrivateAutoArtifact(await read(dataFile),registry);
 validateReplacement(previous,next);
 validateNewPublication(previous,next,registry);
 const marker=await read(markerFile);

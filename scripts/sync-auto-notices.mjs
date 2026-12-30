@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import {readPublicSharData} from './public-shar-data.mjs';
 import {canReadPrivateNoticeData,canReadPublicSharData} from './auto-data-context.mjs';
-import {validateAutoArtifact,emptyAutoArtifact} from '../src/data/auto-notice-validator.mjs';
+import {validateAutoArtifact,validatePrivateAutoArtifact,emptyAutoArtifact} from '../src/data/auto-notice-validator.mjs';
 const root=new URL('../',import.meta.url);
 const registry=JSON.parse(await fs.readFile(new URL('src/data/auto-source-registry.json',root),'utf8'));
 const repo='lazyinvestor1209/sarkarPe',repoId=1516419686;
@@ -26,7 +26,7 @@ try{
   const ref=await gitread('/repos/'+repo+'/git/ref/heads/'+DATA_BRANCH,token);
   if(ref.ref!=='refs/heads/'+DATA_BRANCH||ref.object?.type!=='commit'||!/^[a-f0-9]{40}$/.test(ref.object.sha))throw Error('Unverified publication ref');
   sourceCommit=ref.object.sha;
-  doc=await gitread('/repos/'+repo+'/contents/automated-notices.json?ref='+sourceCommit,token,true);
+  doc=validatePrivateAutoArtifact(await gitread('/repos/'+repo+'/contents/automated-notices.json?ref='+sourceCommit,token,true),registry);
  }else if(publicSharRead){
   // Public, non-sensitive facts only. No read token, owner draft or private ref.
   ({doc,sourceCommit}=await readPublicSharData(gitread,registry));

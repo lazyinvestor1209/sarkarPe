@@ -4,6 +4,10 @@ from ingestion.test_shar_html import NOW,spec,html,transport
 def approved():return {**spec(),"publicSafeReviewed":True}
 class PublicSHARTests(unittest.TestCase):
     def test_disabled_and_private_gate_still_separate(self):
+        canonical=a.load_registry()[s.ID]
+        self.assertTrue(all(canonical.get(key) is True for key in ('publicOnly','publicSafeReviewed','automationApproved','publicationApproved','privacyReviewed','retentionApproved')))
+        with self.assertRaises(ValueError):a.poll_source(a.blank_state('live'),canonical,NOW,lambda *args:self.fail('private transport called'))
+        with self.assertRaises(ValueError):p.poll(p.empty(),{**canonical,'publicOnly':False},NOW,lambda *args:self.fail('nonpublic source contacted'))
         for review in (False,None):
             with self.assertRaises(ValueError):p.poll(p.empty(),{**approved(),"publicSafeReviewed":review},NOW,lambda *args:self.fail("unexpected fetch"))
         env={"GITHUB_REPOSITORY":p.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1","GITHUB_EVENT_NAME":"schedule"}

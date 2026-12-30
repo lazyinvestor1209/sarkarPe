@@ -22,8 +22,8 @@ def transport(body,code=200,robots=404,headers=None,calls=None):
         return code,{"Content-Type":"text/html","ETag":"test-etag",**(headers or {})},body
     return fetch
 class Tests(unittest.TestCase):
-    def test_one_source_and_disabled_registry(self):
-        with self.assertRaises(ValueError):a.poll_source(a.blank_state("live"),a.load_registry()[s.ID],NOW,lambda *x:self.fail("disabled source was contacted"))
+    def test_one_source_public_only_registry(self):
+        with self.assertRaises(ValueError):a.poll_source(a.blank_state("live"),a.load_registry()[s.ID],NOW,lambda *x:self.fail("public-only source was contacted through private path"))
         row=s.parse(html(),spec(),NOW)
         self.assertEqual(row["timing"],"window");self.assertEqual(row["reference"],"SDSC SHAR/RMT/09/2026")
         self.assertEqual(row["sourceUrl"],"https://apps.shar.gov.in/Recruitment/css/images/Advt09_2026.pdf")
@@ -39,21 +39,21 @@ class Tests(unittest.TestCase):
         for code in (200,301,401,403,429,503):
             with self.subTest(code=code):
                 calls=[];st=a.blank_state("fixture")
-                self.assertEqual(a.poll_source(st,spec(),NOW,transport(html(),robots=code,calls=calls),interval=30),"blocked_or_failed")
+                self.assertEqual(a.poll_source(st,spec(),NOW,transport(html(),robots=code,calls=calls),interval=30,public_only=True),"blocked_or_failed")
                 self.assertEqual(len(calls),1);self.assertFalse(a.export_state(st)["records"])
         st=a.blank_state("fixture");calls=[]
-        self.assertEqual(a.poll_source(st,spec(),NOW,transport(html(),calls=calls),interval=30),"ok")
+        self.assertEqual(a.poll_source(st,spec(),NOW,transport(html(),calls=calls),interval=30,public_only=True),"ok")
         one=a.export_state(st);self.assertEqual(len(one["records"]),1)
-        self.assertEqual(a.poll_source(st,spec(),NOW+dt.timedelta(minutes=29),transport(html(),calls=calls),interval=30),"backoff")
-        self.assertEqual(a.poll_source(st,spec(),NOW+dt.timedelta(minutes=30),transport(b"",304,calls=calls),interval=30),"ok")
+        self.assertEqual(a.poll_source(st,spec(),NOW+dt.timedelta(minutes=29),transport(html(),calls=calls),interval=30,public_only=True),"backoff")
+        self.assertEqual(a.poll_source(st,spec(),NOW+dt.timedelta(minutes=30),transport(b"",304,calls=calls),interval=30,public_only=True),"ok")
         self.assertEqual(calls[-1][1]["If-None-Match"],"test-etag")
         self.assertEqual(a.export_state(st),one)
         after=NOW+dt.timedelta(days=2)
-        self.assertEqual(a.poll_source(st,spec(),after,transport(html(closed=True)),interval=30),"ok")
+        self.assertEqual(a.poll_source(st,spec(),after,transport(html(closed=True)),interval=30,public_only=True),"ok")
         two=a.export_state(st);self.assertEqual(len(two["records"]),1);self.assertEqual(two["records"][0]["revision"],2);self.assertEqual(two["records"][0]["notice"]["timing"],"closed")
-        self.assertEqual(a.poll_source(st,spec(),after+dt.timedelta(minutes=30),transport(html(closed=True)),interval=30),"ok");self.assertEqual(a.export_state(st),two)
-        self.assertEqual(a.poll_source(st,spec(),after+dt.timedelta(minutes=60),transport(html(closed=True,end="30-12-2026")),interval=30),"ok");self.assertEqual(a.export_state(st),two);self.assertTrue(st["quarantine"])
-        self.assertEqual(a.poll_source(st,spec(),after+dt.timedelta(minutes=90),transport(html(closed=True,serial="10")),interval=30),"ok");self.assertEqual(len(a.export_state(st)["records"]),2)
+        self.assertEqual(a.poll_source(st,spec(),after+dt.timedelta(minutes=30),transport(html(closed=True)),interval=30,public_only=True),"ok");self.assertEqual(a.export_state(st),two)
+        self.assertEqual(a.poll_source(st,spec(),after+dt.timedelta(minutes=60),transport(html(closed=True,end="30-12-2026")),interval=30,public_only=True),"ok");self.assertEqual(a.export_state(st),two);self.assertTrue(st["quarantine"])
+        self.assertEqual(a.poll_source(st,spec(),after+dt.timedelta(minutes=90),transport(html(closed=True,serial="10")),interval=30,public_only=True),"ok");self.assertEqual(len(a.export_state(st)["records"]),2)
     def test_optional_primary_slot_and_default(self):
         self.assertEqual(scheduler.poll_interval({}),60)
         self.assertEqual(scheduler.poll_interval({"NOTICE_POLL_INTERVAL_MINUTES":"30"}),30)
