@@ -48,10 +48,10 @@ export async function readGitHubPublicJson(path,token,raw=false,{fetchImpl=fetch
    throw new PublicSharReadError(step,kind);
   }
   if(!response.ok){
-   const status=response.status,retryAfter=decimalHeader(response.headers,'retry-after',86400),resetAt=decimalHeader(response.headers,'x-ratelimit-reset',9_999_999_999);
+   const status=response.status,rawRetryAfter=response.headers.get('retry-after'),retryAfter=decimalHeader(response.headers,'retry-after',86400),resetAt=decimalHeader(response.headers,'x-ratelimit-reset',9_999_999_999);
    const rateLimited=status===429||status===403&&(response.headers.get('x-ratelimit-remaining')==='0'||retryAfter!==undefined);
    const shortWait=rateLimited&&retryAfter!==undefined&&retryAfter<=2;
-   const transientServer=[500,502,503,504].includes(status)&&!rateLimited&&(retryAfter===undefined||retryAfter<=2);
+   const transientServer=[500,502,503,504].includes(status)&&!rateLimited&&(rawRetryAfter===null||retryAfter!==undefined&&retryAfter<=2);
    const retry=attempt===0&&(shortWait||transientServer);
    await discard(response);
    if(retry){await sleep(retryAfter===undefined?350:Math.max(250,retryAfter*1000));continue;}
