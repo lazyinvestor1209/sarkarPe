@@ -20,3 +20,25 @@ test('public data registry fails closed on unverified URL, duplicate ID, forged 
  assert.throws(()=>validateOfficialEntries([{...resultSources[0],status:'verified'}]));
  assert.throws(()=>validateOfficialEntries([{...sample,sourceUrl:resultSources[0].sourceUrl}]));
 });
+import {actionNotices,validateActions,noticeStatus,deadlineNotices,istDate,istTime} from '../src/data/action-notices.ts';
+test('actionable source notices remain exact, dated, scoped and not a live feed',()=>{
+ assert.equal(actionNotices.length,7);
+ assert.doesNotThrow(()=>validateActions(actionNotices));
+ const upsc=actionNotices.find(n=>n.id==='upsc-16-2026');
+ assert.equal(noticeStatus(upsc,'2026-12-30'),'Upcoming window');
+ assert.equal(noticeStatus({...upsc,checkedAt:'2027-01-14'},'2027-01-14'),'Within stated dates — verify time');
+ assert.equal(noticeStatus(upsc,'2027-01-14'),'Recheck source');
+ assert.equal(noticeStatus(upsc,'2027-02-04'),'Past stated window');
+ const cbi=actionNotices.find(n=>n.id==='upsc-cbi-dsp-ldce-2027');
+ assert.match(cbi.eligibility,/Only the departmental/);
+ assert.equal(noticeStatus(cbi,'2026-12-30'),'Within stated dates — verify time');
+ assert.equal(noticeStatus(cbi,'2027-01-05','17:59'),'Within stated dates — verify time');
+ assert.equal(noticeStatus(cbi,'2027-01-05','18:00'),'Past stated window');
+ assert.ok(!deadlineNotices('2027-01-05','18:00').some(n=>n.id===cbi.id));
+ assert.equal(istTime(new Date('2026-12-30T12:30:00Z')),'18:00');
+ assert.equal(deadlineNotices('2026-12-30')[0].id,'cmat-2027-correction');
+ assert.equal(deadlineNotices('2027-02-04').length,0);
+ assert.equal(istDate(new Date('2026-12-29T19:00:00Z')),'2026-12-30');
+ for(const bad of [{...upsc,sourceUrl:'https://www.upsc.gov.in/unknown'},{...upsc,sourceUrl:'http://example.com'},{...upsc,deadline:'2026-02-30'},{...upsc,startDate:'2027-02-05'},{...upsc,checkedAt:'2026-12-01'}])assert.throws(()=>validateActions([bad]));
+ assert.throws(()=>validateActions([upsc,upsc]));
+});
