@@ -11,3 +11,7 @@ for(const relative of ['404.html','robots.txt','sitemap.xml']) {
  if(!stat.isFile() || !stat.size)throw new Error('Missing built public metadata or fallback: '+relative);
 }
 await fs.writeFile(new URL('_headers',output),responseHeaderText(await fs.readFile(source,'utf8')));
+
+// Include the complete third-party Apache-2.0 license from the pinned npm package.
+await fs.mkdir(new URL('_licenses/',output),{recursive:true});
+await fs.copyFile(new URL('../node_modules/pdfjs-dist/LICENSE',import.meta.url),new URL('_licenses/pdfjs-dist.txt',output));
