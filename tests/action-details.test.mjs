@@ -51,3 +51,28 @@ test('all six curated job records have complete reviewed detail; education stamp
  assert.match(JSON.stringify(actionDetailFor(byId('upsc-15-2026-assistant-legislative-counsel')).facts),/Level 11/);
  assert.match(byId('upsc-cbi-dsp-ldce-2027').supportingUrl,/Notif-CBI-DSP-LDCE-2027/);
 });
+
+test('CMAT signed correction notice contains actual permitted and locked fields, exception and fee rules',()=>{
+ const n=byId('cmat-2027-correction'),detail=actionDetailFor(n),facts=new Map(detail.facts);
+ assert.equal(n.sourceUrl,'https://nta.ac.in/Download/Notice/Notice_20261228183106.pdf#page=1');
+ assert.equal(n.supportingUrl,'https://www.nta.gov.in/exams/cmat/');
+ assert.match(facts.get('Locked fields'),/phone and email.*addresses.*emergency.*photo/);
+ assert.match(facts.get('Choose only one name field'),/not more than one/);
+ assert.match(facts.get('Other permitted changes'),/Class 10 and 12.*bachelor.*birth date.*signature/);
+ assert.match(facts.get('Disability subcategory'),/UDID verification/);
+ assert.match(facts.get('Exam location choices'),/All four.*addresses themselves remain locked/);
+ assert.match(facts.get('Hatti community provision'),/Trans-Giri.*ST certificate/);
+ assert.match(facts.get('Fee and payment'),/additional|extra amount.*UPI.*No refund/);
+ assert.match(facts.get('Final submission'),/One correction submission only/);
+ assert.match(facts.get('Correction dates and time'),/31 December/);
+ assert.match(facts.get('Previous dates'),/26–28 December/);
+ assert.match(facts.get('Exam date'),/11 February 2027/);
+ assert.match(actionDetailFor(byId('acc-cee-2027-admit-card')).facts[0][1],/noon–3 pm/);
+ assert.match(byId('swayam-2026-imb26-city').sourceUrl,/Notice_20261227220512/);
+ const cuet=new Map(actionDetailFor(byId('cuet-pg-2027-application')).facts);
+ assert.match(cuet.get('Ordinary fee: up to two papers'),/₹1,400.*₹7,000/);
+ assert.match(cuet.get('Paper selection'),/four test papers/);
+ assert.match(cuet.get('One application per candidate'),/one form only.*strict action.*disqualification.*good-faith/);
+ assert.match(cuet.get('Late submission and fee (announced schedule)'),/15 January 2027.*11:50 pm/);
+ assert.match(cuet.get('Correction (announced schedule)'),/18 January 2027.*11:50 pm/);
+});

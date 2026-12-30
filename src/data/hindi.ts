@@ -266,21 +266,21 @@ export const trustHindi: Record<string, {title:string;intro:string;blocks:string
 export const noticeHindi: Record<string, {enTitle:string;enSummary:string;title:string;summary:string}> = {
   "acc-cee-2027-admit-card": {
     "enTitle": "ACC CEE January 2027 admit card release",
-    "enSummary": "NTA announced admit cards for the Army Cadet College entrance examination for January 2027, with the examination scheduled on 4 January.",
+    "enSummary": "The 28 December NTA notice confirms admit cards for the January 2027 Army Cadet College entrance examination. The computer-based test is scheduled for 4 January, noon to 3 pm.",
     "title": "ACC CEE जनवरी 2027 प्रवेश पत्र",
-    "summary": "NTA ने जनवरी 2027 की Army Cadet College प्रवेश परीक्षा के प्रवेश पत्र की घोषणा की। परीक्षा 4 जनवरी को निर्धारित है।"
+    "summary": "NTA की 28 दिसंबर सूचना जनवरी 2027 आर्मी कैडेट कॉलेज प्रवेश परीक्षा के प्रवेश पत्रों की पुष्टि करती है। कंप्यूटर आधारित परीक्षा 4 जनवरी को दोपहर 12 से 3 बजे तक निर्धारित है।"
   },
   "cmat-2027-correction": {
     "enTitle": "CMAT 2027 application correction window",
-    "enSummary": "The 20 December extension set the 29–31 December correction dates. The NTA central notice list records the 28 December correction notice for CMAT 2027.",
+    "enSummary": "NTA’s 28 December notice sets a one-time CMAT correction window for 29–31 December, including permitted changes to educational details, category and examination city choices. The examination is scheduled for 11 February 2027.",
     "title": "CMAT 2027 आवेदन सुधार अवधि",
-    "summary": "20 दिसंबर के विस्तार नोटिस में 29–31 दिसंबर सुधार की तारीखें थीं। NTA की केंद्रीय सूची में 28 दिसंबर की CMAT 2027 सुधार सूचना है।"
+    "summary": "NTA की 28 दिसंबर सूचना CMAT में एक बार सुधार की अवधि 29–31 दिसंबर बताती है। अनुमति वाले बदलावों में शैक्षिक जानकारी, श्रेणी और परीक्षा शहर विकल्प शामिल हैं। परीक्षा 11 फरवरी 2027 को निर्धारित है।"
   },
   "swayam-2026-imb26-city": {
     "enTitle": "SWAYAM July 2026 exam city slip: IMB26_MG250",
-    "enSummary": "The city-intimation notice covers the named course code. The examination for this course is scheduled on 7–9 January 2027.",
+    "enSummary": "NTA’s 27 December notice says the advance city slip is available for course IMB26_MG250 only. The course examinations are scheduled for 7–9 January 2027; the separate admit card is not included.",
     "title": "SWAYAM जुलाई 2026 परीक्षा शहर पर्ची: IMB26_MG250",
-    "summary": "शहर की सूचना केवल बताए गए कोर्स कोड के लिए है। इस कोर्स की परीक्षा 7–9 जनवरी 2027 को निर्धारित है।"
+    "summary": "NTA की 27 दिसंबर सूचना कहती है कि अग्रिम परीक्षा शहर पर्ची केवल IMB26_MG250 पाठ्यक्रम के लिए उपलब्ध है। इसकी परीक्षाएँ 7–9 जनवरी 2027 निर्धारित हैं; अलग प्रवेश पत्र इसमें शामिल नहीं है।"
   },
   "ugc-net-2026-dec-provisional-key": {
     "enTitle": "UGC-NET December 2026 provisional answer keys",
@@ -464,8 +464,8 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
       "hi": "निर्धारित परीक्षा"
     },
     "nextStep": {
-      "en": "Locate the 28 December ACC admit card notice, use its official download instructions and check the printed centre and reporting time.",
-      "hi": "28 दिसंबर की ACC प्रवेश पत्र सूचना खोजें। उसके आधिकारिक डाउनलोड निर्देश मानें और छपे केंद्र तथा रिपोर्टिंग समय की पुष्टि करें।"
+      "en": "Use the ACC candidate service with your application number and password; preserve the downloaded card without altering any entry.",
+      "hi": "आवेदन संख्या और पासवर्ड से ACC उम्मीदवार सेवा खोलें। डाउनलोड किया प्रवेश पत्र सुरक्षित रखें और उसमें कोई जानकारी न बदलें।"
     },
     "agency": {
       "en": "National Testing Agency",
@@ -474,8 +474,8 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
   },
   "cmat-2027-correction": {
     "eligibility": {
-      "en": "Existing CMAT 2027 applicants; permitted changes are defined in the notice.",
-      "hi": "CMAT 2027 के मौजूदा आवेदक। कौन-से बदलाव हो सकते हैं, सूचना में बताया गया है।"
+      "en": "Registered CMAT 2027 candidates; only the fields in Annexure 1 may be corrected.",
+      "hi": "CMAT 2027 के पंजीकृत उम्मीदवार; केवल परिशिष्ट 1 में बताए फ़ील्ड सुधारे जा सकते हैं।"
     },
     "deadlineText": {
       "en": "31 December 2026, 11:50 pm IST",
@@ -486,8 +486,8 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
       "hi": "सुधार अवधि"
     },
     "nextStep": {
-      "en": "Read the 28 December correction notice and check the fields that may be edited. Review the final submitted form.",
-      "hi": "28 दिसंबर की सुधार सूचना पढ़ें और कौन-सी जानकारी बदली जा सकती है, देखें। अंतिम जमा फॉर्म की जाँच करें।"
+      "en": "Sign in to your existing account on the official CMAT candidate portal. Check the categories of permitted and locked fields below, pay any required difference and submit once.",
+      "hi": "आधिकारिक CMAT उम्मीदवार पोर्टल में अपने मौजूदा खाते से प्रवेश करें। अनुमति वाले और लॉक किए गए फ़ील्ड की श्रेणियाँ जाँचें, आवश्यक शुल्क का अंतर दें और केवल एक बार जमा करें।"
     },
     "agency": {
       "en": "National Testing Agency",
@@ -508,8 +508,8 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
       "hi": "निर्धारित परीक्षा"
     },
     "nextStep": {
-      "en": "Find the 27 December city notice. Confirm the applicable city and separately download the admit card when released; a city slip is not an admit card.",
-      "hi": "27 दिसंबर की शहर सूचना खोजें। संबंधित शहर की पुष्टि करें और प्रवेश पत्र जारी होने पर अलग से डाउनलोड करें। शहर पर्ची प्रवेश पत्र नहीं है।"
+      "en": "Sign in to the SWAYAM candidate service using your application number and password to download the allocated city slip. The admit card will be issued separately; a city slip is not an admit card.",
+      "hi": "आवंटित परीक्षा शहर पर्ची डाउनलोड करने के लिए आवेदन संख्या और पासवर्ड से SWAYAM उम्मीदवार सेवा में प्रवेश करें। प्रवेश पत्र अलग जारी होगा; शहर पर्ची प्रवेश पत्र नहीं है।"
     },
     "agency": {
       "en": "National Testing Agency",
@@ -574,8 +574,8 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
       "hi": "नियमित आवेदन अवधि"
     },
     "nextStep": {
-      "en": "Read the information bulletin, choose the correct test paper and verify your intended university’s eligibility. Submit on the official NTA portal; confirm any revised dates.",
-      "hi": "सूचना पुस्तिका पढ़ें, सही टेस्ट पेपर चुनें और जिस विश्वविद्यालय में जाना है उसकी पात्रता जाँचें। आधिकारिक NTA पोर्टल पर जमा करें; संशोधित तारीखों की पुष्टि करें।"
+      "en": "Select your institution and required test paper, sign in to My NTA and choose CUET PG 2027. Pay the applicable category fee and save the confirmation page.",
+      "hi": "अपना संस्थान और आवश्यक परीक्षा पेपर चुनें, My NTA में प्रवेश करके CUET PG 2027 चुनें। लागू श्रेणी शुल्क जमा करें और पुष्टि पेज सुरक्षित रखें।"
     },
     "agency": {
       "en": "National Testing Agency",

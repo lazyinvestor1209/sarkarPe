@@ -27,7 +27,7 @@ test('dated notice content and links exist without JavaScript',async({browser})=
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}});const page=await context.newPage();await page.goto('/');
  await expect(page.getByRole('heading',{name:'Latest reviewed updates'})).toBeVisible();
  await expect(page.locator('#action-upsc-16-2026')).toContainText('3 February 2027');
- await expect(page.locator('#action-cuet-pg-2027-application .source-action')).toHaveAttribute('rel','noopener noreferrer');
+ await expect(page.locator('#action-cuet-pg-2027-application .source-action').first()).toHaveAttribute('rel','noopener noreferrer');
  await expect(page.locator('#action-ugc-net-2026-dec-provisional-key')).toContainText('not a final result');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
  await context.close();
