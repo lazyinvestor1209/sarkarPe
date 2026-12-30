@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "notices": [
+    {
+      "reference": "FIXTURE-001",
+      "kind": "job",
+      "scope": "state",
+      "publishedAt": "2026-12-01",
+      "sourceUrl": "https://fixture.invalid/notices/test-001#page=1",
+      "revision": 1,
+      "timing": "window",
+      "facts": [
+        {
+          "field": "title",
+          "value": "Synthetic training position",
+          "locator": "Fixture page 1"
+        },
+        {
+          "field": "agency",
+          "value": "Synthetic agency",
+          "locator": "Fixture page 1"
+        },
+        {
+          "field": "eligibility",
+          "value": "Fictional certificate holders only",
+          "locator": "Fixture page 1"
+        },
+        {
+          "field": "qualification",
+          "value": "Synthetic certificate",
+          "locator": "Fixture page 1"
+        },
+        {
+          "field": "vacancy",
+          "value": "2 fictional positions",
+          "locator": "Fixture page 1"
+        },
+        {
+          "field": "salary",
+          "value": "Fictional pay 100 units",
+          "locator": "Fixture page 2"
+        },
+        {
+          "field": "age",
+          "value": "18 to 30 years in this fictional example",
+          "locator": "Fixture page 2"
+        },
+        {
+          "field": "fee",
+          "value": "10 fictional units",
+          "locator": "Fixture page 2"
+        },
+        {
+          "field": "syllabus",
+          "value": "Synthetic training subject",
+          "locator": "Fixture page 2"
+        },
+        {
+          "field": "howToApply",
+          "value": "Use the fictional process explained by the source",
+          "locator": "Fixture page 2"
+        },
+        {
+          "field": "startDate",
+          "value": "2026-12-15",
+          "locator": "Fixture page 1"
+        },
+        {
+          "field": "deadline",
+          "value": "2027-01-10",
+          "locator": "Fixture page 1"
+        },
+        {
+          "field": "deadlineText",
+          "value": "2027-01-10 at 17:00 IST",
+          "locator": "Fixture page 1"
+        },
+        {
+          "field": "cutoffTime",
+          "value": "17:00",
+          "locator": "Fixture page 1"
+        },
+        {
+          "field": "region",
+          "value": "Synthetic region",
+          "locator": "Fixture page 1"
+        },
+        {
+          "field": "educationTags",
+          "value": [
+            "certificate"
+          ],
+          "locator": "Fixture page 1"
+        }
+      ]
+    }
+  ]
+}

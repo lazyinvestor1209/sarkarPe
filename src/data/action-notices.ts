@@ -1,9 +1,11 @@
+import {automatedNotices} from './automated-notices.ts';
+export {istDate,istTime,noticeStatus,isClosingSoon} from './action-timing.ts';
 // Curated summaries of public issuer announcements. No scraping, candidate records or copied PDFs.
 // Each new item needs exact-source permission and independent review before release.
 export type ActionKind='job'|'exam-application'|'admit-card'|'city-slip'|'correction'|'answer-key'|'result'|'cutoff'|'scorecard'|'merit-list'|'exam-date'|'admission'|'counselling'|'scholarship'|'scheme'|'syllabus'|'certificate'|'policy';
 export type NoticeScope='central'|'state'|'bank'|'contract'|'departmental'|'exam'|'public-service';
 export const scopeLabels:Record<NoticeScope,string>={central:'Central recruitment',state:'State recruitment',bank:'Bank recruitment',contract:'Contract opportunity',departmental:'Departmental only',exam:'Examination or admission','public-service':'Public service'};
-export const educationTagLabels={class10:'Class 10',class12:'Class 12',iti:'ITI',diploma:'Diploma',certificate:'Specialized certificate',graduate:'Graduate',postgraduate:'Postgraduate'} as const;
+export const educationTagLabels={primary:'Primary school',class10:'Class 10',class12:'Class 12',iti:'ITI',diploma:'Diploma',certificate:'Specialized certificate',graduate:'Graduate',postgraduate:'Postgraduate'} as const;
 export type EducationTag=keyof typeof educationTagLabels;
 export type ActionNotice={id:string;kind:ActionKind;title:string;agency:string;publishedAt:string;checkedAt:string;sourceUrl:string;summary:string;eligibility:string;nextStep:string;windowLabel:string;startDate?:string;deadline?:string;deadlineText?:string;cutoffTime?:string;scope:NoticeScope;region?:string;qualification?:string;educationTags?:EducationTag[];vacancy?:string;fee?:string;age?:string;supportingUrl?:string;timing:'window'|'released'|'closed'|'announced'};
 export const actionKinds:Record<ActionKind,string>={'job':'Recruitment','exam-application':'Exam application','admit-card':'Admit card','city-slip':'Exam city slip','correction':'Correction window','answer-key':'Answer key','result':'Results','cutoff':'Cut-off','scorecard':'Scorecard','merit-list':'Merit list','exam-date':'Exam date','admission':'Admission','counselling':'Counselling','scholarship':'Scholarship','scheme':'Scheme','syllabus':'Syllabus','certificate':'Certificate service','policy':'Policy notice'};
@@ -27,7 +29,7 @@ const approvedUrls=new Set([
 'https://www.nta.gov.in/cms/uploads/Public_Notice_SWAYAM_Exam_Date_IMB_26_MG_250_05122026_c1e82a97a4.pdf#page=1',
 'https://nta.gov.in/cms/uploads/Display_of_provisional_answer_key_s_and_question_paper_with_recorded_responses_for_inviting_challenges_to_the_provisional_answer_key_s_of_UGC_NET_December_2026_Exam_27_12_2026_1_7c65286d4c.pdf#page=1'
 ]);
-export const actionNotices:ActionNotice[]=[
+export const curatedActionNotices:ActionNotice[]=[
 {id:'acc-cee-2027-admit-card',scope:'exam',kind:'admit-card',agency:'National Testing Agency',title:'ACC CEE January 2027 admit card release',publishedAt:'2026-12-28',checkedAt,sourceUrl:'https://examination.nta.gov.in/exams/acc-cee/',supportingUrl:'https://www.nta.gov.in/',summary:'NTA announced admit cards for the Army Cadet College entrance examination for January 2027, with the examination scheduled on 4 January.',eligibility:'Registered candidates for the named ACC CEE examination only.',nextStep:'Locate the 28 December ACC admit card notice, use its official download instructions and check the printed centre and reporting time.',windowLabel:'Exam scheduled',deadline:'2027-01-04',deadlineText:'4 January 2027 (exam date; not an application deadline)',timing:'released'},
 {id:'cmat-2027-correction',scope:'exam',kind:'correction',agency:'National Testing Agency',title:'CMAT 2027 application correction window',publishedAt:'2026-12-28',checkedAt,sourceUrl:'https://nta.gov.in/cms/uploads/Extension_of_last_date_for_submission_of_Online_Applications_for_Common_Management_Admission_Test_CMAT_2027_reg_1a24e3a6b3.pdf#page=1',supportingUrl:'https://www.nta.gov.in/',summary:'The 20 December extension set the 29–31 December correction dates. The NTA central notice list records the 28 December correction notice for CMAT 2027.',eligibility:'Existing CMAT 2027 applicants; permitted changes are defined in the notice.',nextStep:'Read the 28 December correction notice and check the fields that may be edited. Review the final submitted form.',windowLabel:'Correction period',startDate:'2026-12-29',deadline:'2026-12-31',deadlineText:'31 December 2026, 11:50 pm IST',cutoffTime:'23:50',timing:'window'},
 {id:'swayam-2026-imb26-city',scope:'exam',kind:'city-slip',agency:'National Testing Agency',title:'SWAYAM July 2026 exam city slip: IMB26_MG250',publishedAt:'2026-12-27',checkedAt,sourceUrl:'https://www.nta.gov.in/',supportingUrl:'https://www.nta.gov.in/cms/uploads/Public_Notice_SWAYAM_Exam_Date_IMB_26_MG_250_05122026_c1e82a97a4.pdf#page=1',summary:'The city-intimation notice covers the named course code. The examination for this course is scheduled on 7–9 January 2027.',eligibility:'Registered candidates for course IMB26_MG250, not all SWAYAM courses.',nextStep:'Find the 27 December city notice. Confirm the applicable city and separately download the admit card when released; a city slip is not an admit card.',windowLabel:'Exam scheduled',deadline:'2027-01-09',deadlineText:'7–9 January 2027 (exam days)',timing:'released'},
@@ -41,10 +43,16 @@ export const actionNotices:ActionNotice[]=[
 {"id":"goa-gssc-06-2026-veterinary-assistant","scope":"state","region":"Goa","kind":"job","agency":"Goa Staff Selection Commission","title":"Goa Veterinary Assistant recruitment • GSSC 06/2026","publishedAt":"2026-12-15","checkedAt":"2026-12-30","sourceUrl":"https://gssc.goa.gov.in/docs/recruitment/candidates/advertisements/advt-no-6-year-2026-dated-15-12-2026.pdf#page=2","supportingUrl":"https://gssc.goa.gov.in/recruitment/candidates/advertisements/","summary":"Item 2 in the detailed advertisement covers Veterinary Assistant posts. The detailed application deadline is 5 January 2027, but the brief shows a different year; verify the issuer's portal.","eligibility":"Applicants meeting the specified school/diploma qualification, stock assistant training, Konkani knowledge and advertised Goa residence/document requirements.","qualification":"HSSC/Class 12 or eligible technical diploma/equivalent, recognized Stock Assistant/Stockmen training and Konkani.","educationTags":["class12","diploma"],"vacancy":"27 advertised posts; vacancies are tentative.","age":"Maximum 45 years, with applicable official relaxations.","fee":"Level 4+: ₹400 UR; ₹100 SC/ST; ₹200 OBC/EWS; PwD exempt.","nextStep":"Read item 2 and the general conditions. Confirm qualification equivalence and the actual closing date with the Commission; use its online application portal only.","windowLabel":"Stated detailed-notice deadline","deadline":"2027-01-05","deadlineText":"5 January 2027 in detailed notice; brief year differs, confirm official portal","timing":"window"},
 {"id":"goa-gssc-2027-jan-cbt2","scope":"state","region":"Goa","kind":"exam-date","agency":"Goa Staff Selection Commission","title":"Goa GSSC CBT-II exam on 3 January 2027","publishedAt":"2026-12-11","checkedAt":"2026-12-30","sourceUrl":"https://gssc.goa.gov.in/docs/whats-new/notice-reg-cbt-ii-on-03-01-2027-asst-chemist-range-forest-officer-dpo-ldc-recovery-clerk-deo-junior-asst.pdf#page=1","summary":"The Commission scheduled second-tier computer tests for named posts under earlier advertisements and stated that e-admit cards would be available after 24 December.","eligibility":"Only shortlisted candidates for the listed posts and prior advertisements; not a new application window.","nextStep":"Check the post name and advertisement number in the notice, then sign in to the official candidate portal to confirm admit-card availability, venue and time.","windowLabel":"Exam scheduled","deadline":"2027-01-03","deadlineText":"3 January 2027 (exam date; not an application deadline)","timing":"released"}
 ];
+export const actionNotices:ActionNotice[]=[...curatedActionNotices,...automatedNotices];
+const automaticById=new Map(automatedNotices.map((n:any)=>[n.id,n]));
 const dateOk=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 export function validateActions(rows:readonly ActionNotice[]){
  const ids=new Set<string>();
  for(const n of rows){
+  if(n.id.startsWith('auto-')){
+   if(ids.has(n.id)||automaticById.get(n.id)!==n)throw Error('Unverified automatic notice identity');
+   ids.add(n.id);continue;
+  }
   if(!/^[a-z0-9-]+$/.test(n.id)||ids.has(n.id)||!Object.hasOwn(actionKinds,n.kind)||!Object.hasOwn(scopeLabels,n.scope)||!approvedUrls.has(n.sourceUrl)||n.supportingUrl&&!approvedUrls.has(n.supportingUrl))throw Error('Unverified action notice: '+n.id);
   ids.add(n.id);
   if(n.educationTags!==undefined&&(!Array.isArray(n.educationTags)||!n.educationTags.length||new Set(n.educationTags).size!==n.educationTags.length||n.educationTags.some(t=>!Object.hasOwn(educationTagLabels,t))))throw Error('Invalid education tags: '+n.id);
@@ -53,25 +61,7 @@ export function validateActions(rows:readonly ActionNotice[]){
   if(n.deadline&&!dateOk(n.deadline)||n.startDate&&!dateOk(n.startDate)||n.deadline&&n.deadline<n.publishedAt||n.startDate&&n.deadline&&n.startDate>n.deadline||n.deadline&&!n.deadlineText||n.cutoffTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(n.cutoffTime)||n.timing==='window'&&!n.deadline)throw Error('Invalid notice schedule: '+n.id);
  }
 }
-// Date in IST, not visitor time zone. A source check is not a real-time availability signal.
-export function istDate(now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)}
-export function istTime(now=new Date()){return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now)}
-export function noticeStatus(n:ActionNotice,today:string,time?:string){
- if(!dateOk(today)||today<n.checkedAt)return 'Verify source';
- if(n.timing==='closed'||n.deadline&&(today>n.deadline||today===n.deadline&&n.cutoffTime&&time&&time>=n.cutoffTime))return 'Past stated window';
- if(Date.parse(today)-Date.parse(n.checkedAt)>7*86400000)return 'Recheck source';
- if(n.timing==='announced')return 'Dates not verified';
- if(n.timing==='released')return 'Release announced';
- if(n.timing==='window'&&!n.startDate)return 'Deadline stated — verify opening';
- if(n.startDate&&today<n.startDate)return 'Upcoming window';
- return 'Within stated dates — verify time';
-}
 export function deadlineNotices(today:string,time?:string){
  return actionNotices.filter(n=>n.timing==='window'&&n.deadline&&today<=n.deadline&&!(today===n.deadline&&n.cutoffTime&&time&&time>=n.cutoffTime)).sort((a,b)=>a.deadline!.localeCompare(b.deadline!));
-}
-// A count of reviewed stated deadlines, NOT number of vacancies or live portal availability.
-export function isClosingSoon(n:ActionNotice,today:string,time?:string){
- const s=noticeStatus(n,today,time);
- return n.timing==='window'&&!!n.deadline&&['Within stated dates — verify time','Upcoming window','Deadline stated — verify opening'].includes(s)&&Date.parse(n.deadline)-Date.parse(today)>=0&&Date.parse(n.deadline)-Date.parse(today)<=7*86400000;
 }
 validateActions(actionNotices);

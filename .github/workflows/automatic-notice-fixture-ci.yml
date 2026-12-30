@@ -1,0 +1,53 @@
+name: Automatic notice fixture CI
+on:
+  pull_request:
+    paths: ['ingestion/**','src/data/auto*','scripts/*auto*','tests/auto-notices.test.mjs','.github/workflows/automatic-notice-fixture-ci.yml','.github/workflows/notice-review.yml']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m unittest ingestion.test_auto_notices -v
+      - run: node --test tests/auto-notices.test.mjs
+      - name: Disabled build integration
+        run: |
+          unset NOTICE_DATA_ENABLED NOTICE_DATA_READ_TOKEN
+          node scripts/sync-auto-notices.mjs
+          node -e "const p=require('./public/notice-data-status.json');if(p.count!==0||p.version!==1)process.exit(1)"
+      - name: Build a synthetic record through the actual static site
+        run: |
+          set -euo pipefail
+          npm ci
+          testdir="$(mktemp -d)"
+          python -m ingestion.auto_notices --fixture ingestion/fixtures/structured-notice-synthetic.json --state "$testdir/state.json" --output "$testdir/fixture.json"
+          # Deliberately simulated registry in this disposable CI checkout only.
+          # Never deploy this output; normal build reader rejects fixtures.
+          cp src/data/auto-source-registry.json "$testdir/registry.json"
+          cp src/data/automated-notices.json "$testdir/seed.json"
+          trap 'cp "$testdir/registry.json" src/data/auto-source-registry.json; cp "$testdir/seed.json" src/data/automated-notices.json; rm -rf "$testdir" dist' EXIT
+          node --input-type=module - "$testdir/fixture.json" <<'JS'
+          import fs from 'node:fs';
+          const simulated=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          if(simulated.mode!=='fixture'||simulated.records.length!==1)throw Error('Synthetic fixture required');
+          const registry={version:1,sources:[{id:'synthetic-official',mode:'structured-json-v1',publicationApproved:true,host:'fixture.invalid',noticePathPrefix:'/notices/'}]};
+          fs.writeFileSync('src/data/auto-source-registry.json',JSON.stringify(registry));
+          fs.writeFileSync('src/data/automated-notices.json',JSON.stringify({...simulated,mode:'live'}));
+          JS
+          npx --no-install astro build
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const n=JSON.parse(fs.readFileSync('src/data/automated-notices.json')).records[0].notice;
+          const home=fs.readFileSync('dist/index.html','utf8');
+          const detail=fs.readFileSync('dist/updates/'+n.id+'/index.html','utf8');
+          const manual=fs.readFileSync('dist/updates/acc-cee-2027-admit-card/index.html','utf8');
+          if(!home.includes('/updates/'+n.id+'/')||!home.includes('Latest source-checked updates')||!detail.includes('Synthetic training position')||!detail.includes('Fictional pay 100 units')||!detail.includes('Fixture page 2')||!detail.includes('automatically structured and validated source summary')||detail.includes('Detail reviewed')||!detail.includes('noindex,follow')||!manual.includes('Detail reviewed')||!manual.includes('Prepare for the scheduled exam'))throw Error('Actual static detail regression');
+          JS

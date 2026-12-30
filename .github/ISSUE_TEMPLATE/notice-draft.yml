@@ -1,0 +1,71 @@
+name: Owner notice draft
+description: Private reviewed source notice proposal; not a public submission form
+title: "[Notice draft] "
+body:
+  - type: markdown
+    attributes:
+      value: This records a private draft only. Do not include private records, credentials, candidate details or copied articles. All proposals still require independent review before publication.
+  - type: dropdown
+    attributes:
+      label: Action
+      options: [add, correct, retract]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Notice ID
+      description: For add enter none. For correction/retraction enter the existing notice ID.
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Kind
+      options: [result, job, admit-card, answer-key, scheme, policy]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Category
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Agency
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Official reference
+      description: Keep the same issuing agency, exact reference and kind for any revision.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Title
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Published date
+      description: Exact date of official publication in YYYY-MM-DD format.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Source URL
+      description: Specific approved official HTTPS link; no credentials, query or fragment.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Summary
+      description: Original factual wording only, no private data or copied text, maximum 500 characters.
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Review confirmation
+      options:
+        - I verified the official source and wrote an original summary without personal data.
+    validations:
+      required: true

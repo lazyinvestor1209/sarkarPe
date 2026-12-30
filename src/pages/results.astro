@@ -1,11 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import ActionBoard from '../components/ActionBoard.astro';
+import {automatedNotices} from '../data/automated-notices';
 import PublicNoticeCard from '../components/PublicNoticeCard.astro';
 import EditorialGuide from '../components/EditorialGuide.astro';
 import {sectionGuides} from '../data/guides';
 import {resultCategories,resultSources,resultNotices} from '../data/public-notices';
 import '../styles/results.css';
+const automatedResults=automatedNotices.filter(n=>['result','cutoff','scorecard','merit-list','answer-key'].includes(n.kind));
 const recent=resultNotices.filter(n=>n.status==='verified').sort((a,b)=>(b.publishedAt||'').localeCompare(a.publishedAt||''));
 const history=resultNotices.filter(n=>n.status==='archived').sort((a,b)=>(b.publishedAt||'').localeCompare(a.publishedAt||''));
 ---
@@ -13,6 +16,7 @@ const history=resultNotices.filter(n=>n.status==='archived').sort((a,b)=>(b.publ
  <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span>Results</div><div class="page-title"><span class="icon-tile"><Icon name="list" size={26}/></span><div><span class="eyebrow">EXAM RESULTS · OFFICIAL SOURCES</span><h1>Exam results &amp; notices</h1><p>Find the right result portal. Review dated official announcements and check your own examination on the issuing authority’s website.</p></div></div></div></section>
  <div class="wrap results-page">
   <section class="notice-strip inner" aria-label="Important result information"><Icon name="shield" size={21}/><p><strong>Check the original source.</strong> SarkarPe is an independent directory, not a results authority. Enter your roll number, date of birth or login details only on the official website.</p></section>
+  {automatedResults.length>0&&<div class="category-actions"><ActionBoard mode="results" rows={automatedResults}/></div>}
   <section aria-labelledby="result-categories"><div class="section-heading"><div><span class="eyebrow">BROWSE BY EXAM</span><h2 id="result-categories">Choose your examination</h2><p>Open a category to find reviewed links and notices. We only show links when provenance and publication conditions are checked.</p></div></div>
    <div class="results-category-grid">{resultCategories.map(category=><a class="result-category category-card" href={`#${resultSources.find(s=>s.category===category.id)?.id||'result-directory-title'}`} data-category-choice={category.id}><span class="icon-tile"><Icon name={category.symbol} size={22}/></span><div><h3>{category.label}</h3><p>{category.detail}</p></div><Icon name="arrow" size={18}/></a>)}</div>
   </section>

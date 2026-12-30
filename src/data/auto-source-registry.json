@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "pib",
+      "label": "Press Information Bureau",
+      "mode": "metadata_only",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "feed": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1",
+      "robots": "https://pib.gov.in/robots.txt",
+      "reason": "Official feed discovery only; robots endpoint redirects/returns unavailable HTML. No structured detailed notices or machine permission verified."
+    },
+    {
+      "id": "upsc",
+      "label": "Union Public Service Commission",
+      "mode": "link_only",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "policy": "https://cms.upsc.gov.in/website-policies/",
+      "reason": "Human link policy verified; machine retrieval and fixed structured feed unverified."
+    },
+    {
+      "id": "nta",
+      "label": "National Testing Agency",
+      "mode": "link_only",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "policy": "https://www.nta.gov.in/policies/hyperlinking/",
+      "reason": "Central link policy verified; no machine access or stable structured feed approved."
+    },
+    {
+      "id": "ssc",
+      "label": "Staff Selection Commission",
+      "mode": "link_only",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "reason": "Official notice board; machine permission and schema not verified."
+    },
+    {
+      "id": "state-goa-gssc",
+      "label": "Goa Staff Selection Commission",
+      "mode": "link_only",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "policy": "https://gssc.goa.gov.in/policies-and-disclosures/hyperlinking-policy/",
+      "reason": "Deep linking permitted; reproduction and machine extraction not authorized."
+    },
+    {
+      "id": "state-meghalaya",
+      "label": "Meghalaya State Portal",
+      "mode": "link_only",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "policy": "https://www.meghalaya.gov.in/termsofuse",
+      "reason": "Human central portal hyperlink policy verified; no authenticated or automated source interface approved."
+    }
+  ]
+}

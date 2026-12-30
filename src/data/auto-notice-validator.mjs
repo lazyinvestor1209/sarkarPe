@@ -1,0 +1,73 @@
+import {createHash} from 'node:crypto';
+const KINDS=new Set(['job','exam-application','admit-card','city-slip','correction','answer-key','result','cutoff','scorecard','merit-list','exam-date','admission','counselling','scholarship','scheme','syllabus','certificate','policy']);
+const SCOPES=new Set(['central','state','bank','contract','departmental','exam','public-service']);
+const EDUCATION=new Set(['primary','class10','class12','iti','diploma','certificate','graduate','postgraduate']);
+const DETAIL_FIELDS=new Set(['title','agency','vacancy','qualification','age','salary','fee','eligibility','syllabus','howToApply','startDate','deadline','cutoffTime','deadlineText','region','educationTags']);
+const requiredNotice=['id','kind','scope','agency','title','summary','eligibility','nextStep','windowLabel','timing','publishedAt','checkedAt','sourceUrl'];
+const optionalNotice=['region','qualification','vacancy','fee','age','startDate','deadline','cutoffTime','deadlineText','educationTags'];
+const own=(o,k)=>Object.hasOwn(o,k);
+const obj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+function keys(o,required,optional=[]){if(!obj(o)||required.some(k=>!own(o,k))||Object.keys(o).some(k=>!required.includes(k)&&!optional.includes(k)))throw Error('Unexpected automatic notice schema')}
+function canon(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(canon).join(',')+']';return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}'}
+export const recordDigest=rows=>createHash('sha256').update(canon(rows),'utf8').digest('hex');
+export const emptyAutoArtifact=()=>({version:1,mode:'live',records:[],digest:recordDigest([])});
+const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+function plain(v,max=1000){if(typeof v!=='string'||v.trim()!==v||v.length<1||v.length>max||/[\x00-\x1f<>\[\]@]|https?:\/\/|www\.|(?:\p{Nd}[ -]?){10,}|\b(?:roll|registration|aadhaar|phone|mobile)\s*(?:no\.?|number|#|:)\s*\p{Nd}/iu.test(v))throw Error('Unsafe auto-notice text')}
+function tags(v){if(!Array.isArray(v)||!v.length||v.length>7||new Set(v).size!==v.length||v.some(t=>!EDUCATION.has(t)))throw Error('Invalid auto education tags')}
+function allowedUrl(v,spec){const u=new URL(v);if(u.protocol!=='https:'||u.host!==spec.host||u.username||u.password||u.search||!u.pathname.startsWith(spec.noticePathPrefix)||u.pathname.includes('%')||u.pathname.includes('//')||v.includes('/../')||!/^\/[A-Za-z0-9_./-]+$/.test(u.pathname)||u.hash&&!/^#page=[1-9]\d{0,3}$/.test(u.hash)||u.href!==v)throw Error('Unapproved automatic URL')}
+export function validateAutoArtifact(doc,registry,{today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}={}){
+ keys(doc,['version','mode','records','digest']);
+ if(doc.version!==1||doc.mode!=='live'||!Array.isArray(doc.records)||doc.records.length>400||doc.digest!==recordDigest(doc.records))throw Error('Automatic data artifact invalid');
+ if(!obj(registry)||registry.version!==1||!Array.isArray(registry.sources))throw Error('Invalid source registry');
+ const specs=new Map(registry.sources.map(s=>[s.id,s])),ids=new Set();
+ if(specs.size!==registry.sources.length)throw Error('Duplicate source identity');
+ for(const r of doc.records){
+  keys(r,['notice','detail','sourceId','reference','revision','factDigest'],['supersedes']);
+  const spec=specs.get(r.sourceId),n=r.notice,d=r.detail;
+  if(!spec||spec.mode!=='structured-json-v1'||spec.publicationApproved!==true||!spec.host||!spec.noticePathPrefix||spec.noticePathPrefix==='/')throw Error('Source is not publication-approved');
+  plain(r.reference,100);if(!/^[\x20-\x7e]+$/.test(r.reference)||r.reference.includes('|'))throw Error('Unverified official reference');
+  if(!Number.isSafeInteger(r.revision)||r.revision<1||r.revision>30||!/^[a-f0-9]{64}$/.test(r.factDigest)||r.revision===1&&own(r,'supersedes')||r.revision>1&&!/^[a-f0-9]{64}$/.test(r.supersedes))throw Error('Invalid revision');
+  keys(n,requiredNotice,optionalNotice);
+  if(!/^auto-[a-f0-9]{24}$/.test(n.id)||ids.has(n.id)||!KINDS.has(n.kind)||!SCOPES.has(n.scope)||!['window','released','closed','announced'].includes(n.timing))throw Error('Invalid automatic notice');
+  ids.add(n.id);
+  for(const field of ['agency','title','summary','eligibility','nextStep','windowLabel'])plain(n[field]);
+  for(const field of ['region','qualification','vacancy','fee','age','deadlineText'])if(own(n,field))plain(n[field]);
+  if(own(n,'educationTags'))tags(n.educationTags);
+  const expectedSummary=[n.agency+' issued a notice for '+n.title+'. Check the official announcement and any later changes before acting.','Review the documented requirements, dates and next steps for '+n.title+' in the '+n.agency+' notice.'];
+  if(!expectedSummary.includes(n.summary))throw Error('Unsupported summary text');
+  const windowLabels={window:'Stated application or action deadline',released:'Stated examination or notice date',closed:'Past stated deadline',announced:'Dates to verify'};if(n.windowLabel!==windowLabels[n.timing])throw Error('Unsupported timing label');
+  if(n.deadline&&n.deadlineText!==n.deadline+(n.cutoffTime?' at '+n.cutoffTime+' IST':' (exact time not verified)'))throw Error('Inconsistent display deadline');
+  if(!validDate(n.publishedAt)||!validDate(n.checkedAt)||n.publishedAt>n.checkedAt||n.checkedAt>today)throw Error('Invalid automatic notice dates');
+  for(const field of ['startDate','deadline'])if(own(n,field)&&!validDate(n[field]))throw Error('Invalid automatic schedule');
+  if(n.deadline&&(!n.deadlineText||n.deadline<n.publishedAt)||n.startDate&&n.deadline&&n.startDate>n.deadline||n.timing==='window'&&!n.deadline||n.cutoffTime&&(!n.deadline||!/^([01]\d|2[0-3]):[0-5]\d$/.test(n.cutoffTime)))throw Error('Invalid automatic window');
+  allowedUrl(n.sourceUrl,spec);
+  keys(d,['reviewedAt','intro','sections','sourceUrl']);
+  if(!validDate(d.reviewedAt)||d.reviewedAt<n.publishedAt||d.reviewedAt>n.checkedAt||d.sourceUrl!==n.sourceUrl||d.intro!==n.summary||!Array.isArray(d.sections)||!d.sections.length||d.sections.length>DETAIL_FIELDS.size)throw Error('Invalid automatic detail');
+  const fields=new Set();
+  for(const s of d.sections){
+   keys(s,['field','value','locator']);if(!DETAIL_FIELDS.has(s.field)||fields.has(s.field))throw Error('Invalid auto detail field');
+   fields.add(s.field);plain(s.locator,80);
+   if(s.field==='educationTags')tags(s.value);else plain(s.value,600);
+   const target=s.field==='howToApply'?'nextStep':s.field;
+   if(own(n,target)&&canon(n[target])!==canon(s.value))throw Error('Detail factual mismatch');
+  }
+  if(!fields.has('howToApply')&&n.nextStep!=='Open the official announcement and follow its instructions.')throw Error('Unsupported next step');
+  if(['job','exam-application','admission'].includes(n.kind)&&!fields.has('howToApply'))throw Error('Missing application procedure');
+  for(const f of ['title','agency','eligibility','region','qualification','vacancy','fee','age','startDate','deadline','cutoffTime','deadlineText','educationTags'])if(own(n,f)&&!fields.has(f))throw Error('Missing fact locator');
+  const normalized={id:n.id,sourceId:r.sourceId,reference:r.reference,kind:n.kind,scope:n.scope,publishedAt:n.publishedAt,sourceUrl:n.sourceUrl,revision:r.revision,timing:n.timing,facts:Object.fromEntries(d.sections.map(s=>[s.field,{value:s.value,locator:s.locator}]))};
+  if(r.revision>1)normalized.supersedes=r.supersedes;
+  if(n.id!=='auto-'+recordDigest([r.sourceId,r.reference.toLowerCase(),n.kind]).slice(0,24)||r.factDigest!==recordDigest(normalized))throw Error('Verified fact digest or identity mismatch');
+ }
+ return doc;
+}
+export function validateReplacement(previous,next){
+ if(previous.mode!=='live'||next.mode!=='live')throw Error('Fixture data cannot publish');
+ const rows=new Map(next.records.map(r=>[r.notice.id,r]));
+ for(const old of previous.records){
+  const n=rows.get(old.notice.id);if(!n||n.sourceId!==old.sourceId||n.reference!==old.reference||n.revision<old.revision)throw Error('Cannot silently delete or regress a published notice');
+  if(n.revision>old.revision&&(n.revision!==old.revision+1||n.supersedes!==old.factDigest))throw Error('Unconfirmed publication lineage');
+  if(n.revision===old.revision){
+   if(n.factDigest!==old.factDigest||canon({...n.notice,checkedAt:old.notice.checkedAt})!==canon(old.notice)||canon(n.detail)!==canon(old.detail)||n.notice.checkedAt<old.notice.checkedAt)throw Error('Unexpected same-revision mutation');
+  }
+ }
+}
