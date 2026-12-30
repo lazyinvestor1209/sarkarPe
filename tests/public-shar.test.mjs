@@ -6,6 +6,7 @@ import {recordDigest,validatePrivateAutoArtifact} from '../src/data/auto-notice-
 import {validatePublicSharArtifact,validatePublicSharState,validatePublicSharChange,selectPublicSharRecords,validatePublicSharMarker,pendingPublicSharMatches,SHAR_PUBLIC_ID} from '../src/data/public-shar-validator.mjs';
 import {canReadPrivateNoticeData,canReadPublicSharData,noticeDataStatus} from '../scripts/auto-data-context.mjs';
 import {readPublicSharData} from '../scripts/public-shar-data.mjs';
+import {readGitHubPublicJson,formatPublicSharFailure,PublicSharReadError} from '../scripts/public-shar-http.mjs';
 import {planRelease,allowedHook} from '../scripts/auto-release-planner.mjs';
 const registry=JSON.parse(await fs.readFile(new URL('../src/data/auto-source-registry.json',import.meta.url),'utf8'));
 const approved=structuredClone(registry);Object.assign(approved.sources.find(s=>s.id===SHAR_PUBLIC_ID),{publicSafeReviewed:true,automationApproved:true,publicationApproved:true,privacyReviewed:true,retentionApproved:true});
@@ -92,8 +93,9 @@ test('public reader only exact main production config, exact repo/ref and no cre
  assert.deepEqual(noticeDataStatus(seed.candidate,'private',sha),{version:1,digest:seed.candidate.digest,count:0,mode:'private'});
  assert.throws(()=>noticeDataStatus(seed.candidate,'public-shar',null));
  assert.throws(()=>noticeDataStatus(seed.candidate,'disabled',sha));
- await assert.rejects(()=>readPublicSharData(async()=>({...repo,private:true}),registry));
- await assert.rejects(()=>readPublicSharData(async(path)=>path.endsWith('sarkarPe')?repo:{...ref,ref:'refs/heads/notice-ingestion-state'},registry));
+ await assert.rejects(()=>readPublicSharData(async()=>({...repo,private:true}),registry),err=>formatPublicSharFailure(err)==='step=metadata kind=identity');
+ await assert.rejects(()=>readPublicSharData(async(path)=>path.endsWith('sarkarPe')?repo:{...ref,ref:'refs/heads/notice-ingestion-state'},registry),err=>formatPublicSharFailure(err)==='step=ref kind=identity');
+ await assert.rejects(()=>readPublicSharData(async(path)=>path.endsWith('sarkarPe')?repo:path.includes('/git/ref/')?ref:{...seed.candidate,digest:'bad'},registry),err=>formatPublicSharFailure(err)==='step=artifact kind=validation');
 });
 test('existing capped release planner and hook allowlist retained for public state',()=>{
  const day='2027-01-02',now=new Date(day+'T12:30:00Z'),next={...seed.candidate,digest:'b'.repeat(64),records:[{}]};
@@ -102,4 +104,38 @@ test('existing capped release planner and hook allowlist retained for public sta
  assert.equal(planRelease(next,next,first.marker,new Date(+now+60000),null).status,'waiting');
  assert.equal(planRelease(next,next,{...first.marker,dailyAttempts:4},new Date(+now+2*3600000),null).status,'waiting');
  assert.equal(allowedHook('https://example.com'),false);assert.equal(allowedHook('https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/anonymous-fixture-abcdefghijklmnop'),true);
+});
+
+test('public HTTP reader bounds retries and logs only fixed diagnostics, not upstream secrets or URLs',async()=>{
+ const base='/repos/lazyinvestor1209/sarkarPe',artifact=base+'/contents/automated-notices.json?ref='+'a'.repeat(40);
+ const healthy=()=>new Response(JSON.stringify(seed.candidate),{status:200});
+ const err=(status,headers={})=>new Response('raw-body-with-secret https://example.test/secret',{status,headers});
+ const simulate=responses=>{
+  let calls=0;const waits=[];
+  return {get calls(){return calls},waits,options:{sleep:async ms=>{waits.push(ms)},fetchImpl:async(url,opts)=>{
+   assert.ok(url.startsWith('https://api.github.com'+base));assert.equal(opts.redirect,'error');assert.equal(opts.headers.Authorization,undefined);assert.ok(opts.signal instanceof AbortSignal);
+   const value=responses[calls++];if(value instanceof Error)throw value;return value;
+  }}};
+ };
+ for(const status of [403,429]){
+  const transient=simulate([err(status,{'retry-after':'1'}),healthy()]);
+  assert.deepEqual(await readGitHubPublicJson(artifact,null,true,transient.options),seed.candidate);
+  assert.equal(transient.calls,2);assert.deepEqual(transient.waits,[1000]);
+  const limited=simulate([err(status,{'retry-after':'300','x-ratelimit-remaining':'0','x-ratelimit-reset':'1798620000'})]);
+  await assert.rejects(()=>readGitHubPublicJson(artifact,null,true,limited.options),e=>formatPublicSharFailure(e)==='step=artifact kind=http http='+status+' rate-limited=true retry-after-seconds=300 rate-reset-epoch=1798620000');
+  assert.equal(limited.calls,1);assert.deepEqual(limited.waits,[]);
+ }
+ const forbidden=simulate([err(403)]);await assert.rejects(()=>readGitHubPublicJson(base,null,false,forbidden.options),e=>formatPublicSharFailure(e)==='step=metadata kind=http http=403');assert.equal(forbidden.calls,1);
+ const absent=simulate([err(404)]);await assert.rejects(()=>readGitHubPublicJson(base+'/git/ref/heads/shar-public-data',null,false,absent.options),e=>formatPublicSharFailure(e)==='step=ref kind=http http=404');assert.equal(absent.calls,1);
+ const noWait=simulate([err(429)]);await assert.rejects(()=>readGitHubPublicJson(artifact,null,true,noWait.options),e=>formatPublicSharFailure(e)==='step=artifact kind=http http=429 rate-limited=true');assert.equal(noWait.calls,1);
+ const server=simulate([err(503),healthy()]);assert.deepEqual(await readGitHubPublicJson(artifact,null,true,server.options),seed.candidate);assert.equal(server.calls,2);
+ const deferred=simulate([err(503,{'retry-after':'120'})]);await assert.rejects(()=>readGitHubPublicJson(artifact,null,true,deferred.options),e=>formatPublicSharFailure(e)==='step=artifact kind=http http=503 retry-after-seconds=120');assert.equal(deferred.calls,1);
+ const timeout=()=>new DOMException('raw timeout URL secret','TimeoutError');
+ const recovery=simulate([timeout(),healthy()]);assert.deepEqual(await readGitHubPublicJson(artifact,null,true,recovery.options),seed.candidate);assert.equal(recovery.calls,2);
+ const blocked=simulate([timeout(),timeout()]);await assert.rejects(()=>readGitHubPublicJson(artifact,null,true,blocked.options),e=>formatPublicSharFailure(e)==='step=artifact kind=timeout');assert.equal(blocked.calls,2);
+ const malformed=simulate([new Response('not JSON secret')]);await assert.rejects(()=>readGitHubPublicJson(artifact,null,true,malformed.options),e=>formatPublicSharFailure(e)==='step=artifact kind=json');assert.equal(malformed.calls,1);
+ const large=simulate([new Response('secret',{headers:{'content-length':'2000001'}})]);await assert.rejects(()=>readGitHubPublicJson(artifact,null,true,large.options),e=>formatPublicSharFailure(e)==='step=artifact kind=size');assert.equal(large.calls,1);
+ const healthyOnly=simulate([healthy()]);assert.deepEqual(await readGitHubPublicJson(artifact,null,true,healthyOnly.options),seed.candidate);assert.equal(healthyOnly.calls,1);
+ const denied=simulate([]);await assert.rejects(()=>readGitHubPublicJson(artifact,'synthetic-secret',true,denied.options),e=>formatPublicSharFailure(e)==='step=context kind=path');await assert.rejects(()=>readGitHubPublicJson(base+'/contents/owner-private.json?ref='+'a'.repeat(40),null,true,denied.options),e=>formatPublicSharFailure(e)==='step=context kind=path');assert.equal(denied.calls,0);
+ assert.equal(formatPublicSharFailure(new Error('secret raw error https://example.test')),'step=output kind=unexpected');
 });

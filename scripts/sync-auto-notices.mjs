@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import {readPublicSharData} from './public-shar-data.mjs';
+import {readGitHubPublicJson,PublicSharReadError,formatPublicSharFailure} from './public-shar-http.mjs';
 import {canReadPrivateNoticeData,canReadPublicSharData,noticeDataStatus} from './auto-data-context.mjs';
 import {validateAutoArtifact,validatePrivateAutoArtifact,emptyAutoArtifact} from '../src/data/auto-notice-validator.mjs';
 const root=new URL('../',import.meta.url);
@@ -15,10 +16,11 @@ async function gitread(path,token,raw=false){
  while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>MAX){await reader.cancel();throw Error('Automatic data too large')}out+=decoder.decode(value,{stream:true})}
  return JSON.parse(out+decoder.decode());
 }
-let doc=emptyAutoArtifact(),sourceCommit=null,mode='disabled';
+let doc=emptyAutoArtifact(),sourceCommit=null,mode='disabled',publicAttempt=false;
 try{
  const privateRead=canReadPrivateNoticeData(process.env),publicSharRead=canReadPublicSharData(process.env);
- if(privateRead&&publicSharRead)throw Error('Conflicting data routes');
+ publicAttempt=publicSharRead;
+ if(privateRead&&publicSharRead)throw new PublicSharReadError('context','conflicting-flags');
  if(privateRead){
   const token=process.env.NOTICE_DATA_READ_TOKEN;if(!token)throw Error('Read-only data credential missing');
   const metadata=await gitread('/repos/'+repo,token);
@@ -30,13 +32,13 @@ try{
   mode='private';
  }else if(publicSharRead){
   // Public, non-sensitive facts only. No read token, owner draft or private ref.
-  ({doc,sourceCommit}=await readPublicSharData(gitread,registry));
+  ({doc,sourceCommit}=await readPublicSharData(readGitHubPublicJson,registry));
   mode='public-shar';
  }
- validateAutoArtifact(doc,registry);
+ try{validateAutoArtifact(doc,registry);}catch(error){if(mode==='public-shar')throw new PublicSharReadError('artifact','validation');throw error;}
  const status=noticeDataStatus(doc,mode,sourceCommit);
  // Failure before write stops the build and leaves existing production untouched.
  await fs.writeFile(new URL('src/data/automated-notices.json',root),JSON.stringify(doc,null,2)+'\n');
  await fs.writeFile(new URL('public/notice-data-status.json',root),JSON.stringify(status)+'\n');
  console.log('Automatic notice data validated: '+doc.records.length+' source-checked records'+(sourceCommit?' from pinned publication commit':' (disabled)'));
-}catch{console.error('Automatic notice data blocked; previous deployment retained. Check the read-only publication branch, permissions and validation.');process.exitCode=1}
+}catch(error){if(publicAttempt)console.error('Public SHAR diagnostic: '+formatPublicSharFailure(error));console.error('Automatic notice data blocked; previous deployment retained. Check the read-only publication branch, permissions and validation.');process.exitCode=1}
