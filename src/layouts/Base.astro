@@ -1,14 +1,19 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import LanguageSelector from '../components/LanguageSelector.astro';
+import {isHindi,hindiPath} from '../lib/locale.mjs';
 import {indexableRoute} from '../lib/index-policy.mjs';
 const { title, description, noindex=false } = Astro.props;
-const indexable = indexableRoute(Astro.url.pathname) && !noindex;
+const hi=isHindi(Astro.url.pathname),lang=hi?'hi':'en';
+const href=(path:string)=>hi?(hindiPath(path)??path):path;
+const choose=(en:string,hindi:string)=>hi?hindi:en;
+const indexable = indexableRoute(Astro.url.pathname) && !noindex && !hi;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const nav = [['/jobs/','Jobs'],['/results/','Results'],['/admit-cards/','Admit cards'],['/schemes/','Schemes'],['/policy/','Policy'],['/government-services/','Government services'],['/tools/','Free Document Tools']];
+const nav = [['/jobs/','Jobs','नौकरियाँ'],['/results/','Results','परिणाम'],['/admit-cards/','Admit cards','प्रवेश पत्र'],['/schemes/','Schemes','योजनाएँ'],['/policy/','Policy','नीति'],['/government-services/','Government services','सरकारी सेवाएँ'],['/tools/','Free Document Tools','मुफ़्त उपकरण']];
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 <head>
  <meta charset="utf-8"/>
  <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -24,18 +29,18 @@ const nav = [['/jobs/','Jobs'],['/results/','Results'],['/admit-cards/','Admit c
  <meta property="og:url" content={canonical}/>
 </head>
 <body>
- <a class="skip" href="#main">Skip to content</a>
- <div class="utility"><div class="wrap utility-inner"><span><span class="status-dot"></span> Independent public-information portal</span><span>Not affiliated with the Government of India</span></div></div>
+ <a class="skip" href="#main">{choose("Skip to content","मुख्य सामग्री पर जाएँ")}</a>
+ <div class="utility"><div class="wrap utility-inner"><span><span class="status-dot"></span> {choose("Independent public-information portal","स्वतंत्र सार्वजनिक सूचना पोर्टल")}</span><span>{choose("Not affiliated with the Government of India","भारत सरकार से संबद्ध नहीं")}</span></div></div>
  <header class="masthead"><div class="wrap head-inner">
-  <a class="brand" href="/" aria-label="SarkarPe home"><img src="/favicon.svg" alt="" width="46" height="46"/><span><b>Sarkar<span class="brand-accent">Pe</span></b><small>PUBLIC SERVICES &amp; APPLICATION TOOLS</small></span></a>
-  <a class="top-link" href="/tools/"><Icon name="lock" size={16}/> Free Document Tools</a>
+  <a class="brand" href={href("/")} aria-label={choose("SarkarPe home","SarkarPe होम")}><img src="/favicon.svg" alt="" width="46" height="46"/><span><b>Sarkar<span class="brand-accent">Pe</span></b><small>{choose("PUBLIC SERVICES & APPLICATION TOOLS","सार्वजनिक सेवाएँ और आवेदन उपकरण")}</small></span></a>
+  <div class="locale-head-actions"><a class="top-link" href={href("/tools/")}><Icon name="lock" size={16}/> {choose("Free Document Tools","मुफ़्त दस्तावेज़ उपकरण")}</a><LanguageSelector lang={lang}/></div>
  </div></header>
- <nav class="main-nav" aria-label="Main navigation"><div class="wrap nav-inner"><a class:list={[Astro.url.pathname==='/' && 'active']} href="/" aria-current={Astro.url.pathname==='/'?'page':undefined}>Home</a>{nav.map(([href,label])=><a class:list={[Astro.url.pathname.startsWith(href) && 'active']} href={href} aria-current={Astro.url.pathname===href?'page':undefined}>{label}</a>)}</div></nav>
+ <nav class="main-nav" aria-label={choose("Main navigation","मुख्य नेविगेशन")}><div class="wrap nav-inner"><a class:list={[Astro.url.pathname===href('/') && 'active']} href={href('/')} aria-current={Astro.url.pathname===href('/')?'page':undefined}>{choose("Home","होम")}</a>{nav.map(([path,en,hn])=><a class:list={[Astro.url.pathname.startsWith(href(path)) && 'active']} href={href(path)} aria-current={Astro.url.pathname===href(path)?'page':undefined}>{choose(en,hn)}</a>)}</div></nav>
  <main id="main"><slot/></main>
  <footer class="footer"><div class="wrap footer-grid">
-   <div><a class="brand footer-brand" href="/"><img src="/favicon.svg" alt="" width="42" height="42"/><span><b>Sarkar<span class="brand-accent">Pe</span></b><small>INDEPENDENT PUBLIC INFORMATION</small></span></a><p>Find official sources. Prepare your documents locally. Always verify rules and dates on the actual government website.</p></div>
-   <nav aria-label="Website information"><h2>Information</h2><a href="/about/">About us</a><a href="/contact/">Contact &amp; corrections</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms &amp; disclaimer</a></nav>
-   <nav aria-label="Services"><h2>Browse</h2><a href="/jobs/">Government jobs</a><a href="/schemes/">Government schemes</a><a href="/tools/">Free Document Tools</a><a href="/policy/">Policy sources</a><a href="/government-services/">Government service guides</a></nav>
- </div><div class="wrap footer-bottom"><span>© {new Date().getFullYear()} SarkarPe. Independent educational and information resource.</span><span>No government affiliation · No application handling</span></div></footer>
+   <div><a class="brand footer-brand" href={href("/")}><img src="/favicon.svg" alt="" width="42" height="42"/><span><b>Sarkar<span class="brand-accent">Pe</span></b><small>{choose("INDEPENDENT PUBLIC INFORMATION","स्वतंत्र सार्वजनिक जानकारी")}</small></span></a><p>{choose("Find official sources. Prepare your documents locally. Always verify rules and dates on the actual government website.","आधिकारिक स्रोत खोजें। अपने दस्तावेज़ स्थानीय रूप से तैयार करें। नियम और तारीख हमेशा मूल सरकारी वेबसाइट पर जाँचें।")}</p></div>
+   <nav aria-label={choose("Website information","वेबसाइट जानकारी")}><h2>{choose("Information","जानकारी")}</h2><a href={href("/about/")}>{choose("About us","हमारे बारे में")}</a><a href={href("/contact/")}>{choose("Contact & corrections","संपर्क और सुधार")}</a><a href={href("/privacy/")}>{choose("Privacy policy","गोपनीयता नीति")}</a><a href={href("/terms/")}>{choose("Terms & disclaimer","शर्तें और अस्वीकरण")}</a></nav>
+   <nav aria-label={choose("Services","सेवाएँ")}><h2>{choose("Browse","देखें")}</h2><a href={href("/jobs/")}>{choose("Government jobs","सरकारी नौकरियाँ")}</a><a href={href("/schemes/")}>{choose("Government schemes","सरकारी योजनाएँ")}</a><a href={href("/tools/")}>{choose("Free Document Tools","मुफ़्त दस्तावेज़ उपकरण")}</a><a href={href("/policy/")}>{choose("Policy sources","नीति स्रोत")}</a><a href={href("/government-services/")}>{choose("Government service guides","सरकारी सेवा गाइड")}</a></nav>
+ </div><div class="wrap footer-bottom"><span>© {new Date().getFullYear()} SarkarPe. {choose("Independent educational and information resource.","स्वतंत्र शैक्षिक और सूचना स्रोत।")}</span><span>{choose("No government affiliation · No application handling","सरकारी संबद्धता नहीं · आवेदन नहीं संभालते")}</span></div></footer>
 </body>
 </html>

@@ -72,7 +72,7 @@ for(const width of [320,390,1440]){
   await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
   await expect(page.locator('#qr-value')).toHaveValue('');await page.waitForTimeout(1000);await expect(page.locator('#qr-output')).toBeHidden();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-  expect(await page.evaluate(()=>localStorage.length+sessionStorage.length)).toBe(0);
+  expect(await page.evaluate(()=>[Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])),sessionStorage.length])).toEqual([{'sarkarpe-language-v1':'en'},0]);
   expect(external).toEqual([]);expect(unsafe).toEqual([]);
  });
 }

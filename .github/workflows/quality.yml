@@ -21,12 +21,16 @@ jobs:
       - name: Offline registry and range tests
         run: |
           npm test
-          node --test tests/index-policy.test.mjs tests/join-crop.test.mjs
+          node --test tests/index-policy.test.mjs tests/join-crop.test.mjs tests/locale.test.mjs
       - name: Static site build
         run: npm run build
       - name: Check static output and candidate indexing guard
         run: |
           test -s dist/index.html
+          test -s dist/hi/index.html
+          grep -Fq 'lang="hi"' dist/hi/index.html
+          grep -Fq 'name="robots" content="noindex,follow"' dist/hi/index.html
+          if grep -Fq '/hi/' dist/sitemap.xml; then exit 1; fi
           test -s dist/tools/merge-pdf/index.html
           test -s dist/tools/word-to-pdf/index.html
           test -s dist/tools/organize-pdf/index.html
