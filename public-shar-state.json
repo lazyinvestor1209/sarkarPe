@@ -1,13 +1,19 @@
 {
-  "version": 1,
-  "sourceId": "sdsc-shar-recruitment",
-  "health": {
-    "status": "never_checked"
-  },
   "candidate": {
-    "version": 1,
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "mode": "live",
     "records": [],
-    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-  }
+    "version": 1
+  },
+  "health": {
+    "failures": 0,
+    "last_attempt_at": "2026-12-30T19:29:36.352280+00:00",
+    "last_observation": "historical_closed_ignored",
+    "last_observed_id": "auto-17c3ce68e80448c2e714d2da",
+    "last_success_at": "2026-12-30T19:29:36.352280+00:00",
+    "next_check_at": "2026-12-30T20:29:36.352280+00:00",
+    "status": "ok"
+  },
+  "sourceId": "sdsc-shar-recruitment",
+  "version": 1
 }
