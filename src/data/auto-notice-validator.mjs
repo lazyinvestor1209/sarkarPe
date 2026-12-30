@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 const KINDS=new Set(['job','exam-application','admit-card','city-slip','correction','answer-key','result','cutoff','scorecard','merit-list','exam-date','admission','counselling','scholarship','scheme','syllabus','certificate','policy']);
 const AUTO_KINDS=new Set([...KINDS].filter(k=>!['result','scorecard','merit-list','cutoff'].includes(k)));
-const IDENTITY=/\b[A-Z]{5}[0-9]{4}[A-Z]\b|\b[A-Z]{3}[0-9]{7}\b|\b[A-Z][0-9]{7}\b|\b(?:pan|passport|voter|epic|aadhaar|aadhar|roll|registration|application|candidate|student)\s*(?:id\b|no\.?\b|number\b|#|:)\s*[\p{L}\p{Nd}_-]+|\b(?:candidate|student|applicant)\s+(?:name|details|list|record|marks|score|rank|selected|[A-Z][a-z]+\s+[A-Z][a-z]+)\b|\b(?:selected|shortlisted|qualified)\s+candidate(?:s)?\s+(?:list|name|roll)\b/iu;
+const IDENTITY=/\b[A-Z]{5}[0-9]{4}[A-Z]\b|\b[A-Z]{3}[0-9]{7}\b|\b[A-Z][0-9]{7}\b|\b(?:pan|passport|voter|epic|aadhaar|aadhar|roll|registration|application|candidate|student)\s*(?:id\b|no\.?\b|number\b|#|:)\s*[:#]?\s*[\p{L}\p{Nd}_-]+|\b(?:candidate|student|applicant)\s+(?:name|details|list|record|marks|score|rank|selected|[A-Z][a-z]+\s+[A-Z][a-z]+)\b|\b(?:selected|shortlisted|qualified)\s+candidate(?:s)?\s+(?:list|name|roll)\b/iu;
 const SCOPES=new Set(['central','state','bank','contract','departmental','exam','public-service']);
 const EDUCATION=new Set(['primary','class10','class12','iti','diploma','certificate','graduate','postgraduate']);
 const DETAIL_FIELDS=new Set(['title','agency','vacancy','qualification','age','salary','fee','eligibility','syllabus','howToApply','startDate','deadline','cutoffTime','deadlineText','region','educationTags']);

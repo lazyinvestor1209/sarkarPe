@@ -24,7 +24,7 @@ EDUCATION={"class10","class12","iti","diploma","certificate","graduate","postgra
 # Individual-candidate result, scorecard, merit-list and cutoff effects stay
 # links-only. This adapter accepts document-level aggregate notices only.
 AUTO_KINDS=KINDS-{"result","scorecard","merit-list","cutoff"}
-IDENTITY_RE=re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b|\b[A-Z]{3}[0-9]{7}\b|\b[A-Z][0-9]{7}\b|\b(?:pan|passport|voter|epic|aadhaar|aadhar|roll|registration|application|candidate|student)\s*(?:id\b|no\.?\b|number\b|#|:)\s*[\w-]+|\b(?:candidate|student|applicant)\s+(?:name|details|list|record|marks|score|rank|selected|[A-Z][a-z]+\s+[A-Z][a-z]+)\b|\b(?:selected|shortlisted|qualified)\s+candidate(?:s)?\s+(?:list|name|roll)\b",re.I)
+IDENTITY_RE=re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b|\b[A-Z]{3}[0-9]{7}\b|\b[A-Z][0-9]{7}\b|\b(?:pan|passport|voter|epic|aadhaar|aadhar|roll|registration|application|candidate|student)\s*(?:id\b|no\.?\b|number\b|#|:)\s*[:#]?\s*[\w-]+|\b(?:candidate|student|applicant)\s+(?:name|details|list|record|marks|score|rank|selected|[A-Z][a-z]+\s+[A-Z][a-z]+)\b|\b(?:selected|shortlisted|qualified)\s+candidate(?:s)?\s+(?:list|name|roll)\b",re.I)
 REQUIRED={"title","agency","eligibility"}
 STYLES={"direct","checklist"}
 SECTION_FIELDS=["title","agency","vacancy","qualification","age","salary","fee","eligibility","syllabus","howToApply","startDate","deadline","cutoffTime","deadlineText","region","educationTags"]

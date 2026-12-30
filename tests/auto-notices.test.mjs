@@ -42,6 +42,7 @@ test('Python entry point and static validator agree; fixture data cannot be cons
     d=>{d.records[0].notice.nextStep='Candidate roll number: 1234567890'},
     d=>{d.records[0].notice.eligibility='Candidate Jane Example, PAN ABCDE1234F selected'},
     d=>{d.records[0].detail.sections[0].locator='Passport A1234567'},
+    d=>{d.records[0].notice.nextStep='registration number: CND-42'},
     d=>{d.records[0].notice.sourceUrl='https://fixture.invalid.gov.in/notices/123456789012.pdf'},
     d=>{d.records[0].notice.kind='scorecard'},
     d=>{d.records[0].factDigest='a'.repeat(64)}

@@ -30,7 +30,8 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):normalize(dict(FIXTURE["notices"][0],**update))
         for value in ("<script>bad</script>","roll number: 1234567890","candidate@host","https://other.invalid/","Candidate Jane Example, PAN ABCDE1234F selected","Passport A1234567","EPIC ABC1234567","candidate name list","registration number: CND-42"):
             row=copy.deepcopy(FIXTURE["notices"][0]);row["facts"][0]["value"]=value
-            with self.assertRaises(ValueError):normalize(row)
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):normalize(row)
         with self.assertRaises(ValueError):a.parse_feed(b'{"version":1,"version":2,"notices":[]}',SPEC,NOW)
     def test_aggregate_contract_and_privacy(self):
         for kind in ("result","scorecard","merit-list","cutoff"):
