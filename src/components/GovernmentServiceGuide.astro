@@ -1,0 +1,29 @@
+---
+import {governmentServices,type ServiceGuide} from '../data/government-services';
+import {tools} from '../data/registry';
+import {serviceHindi,toolHindi} from '../data/hindi';
+import {hindiGuide} from '../data/hindi-service-guides';
+import '../styles/government-services.css';
+const {g,hi=false}=Astro.props as {g:ServiceGuide;hi?:boolean};
+const translated=hi?hindiGuide(g):null,body=translated||g,ready=!hi||!!translated;
+const tr=(en:string,hindi:string)=>hi?hindi:en;
+const related=governmentServices.filter(x=>x.category===g.category&&x.id!==g.id);
+const categories:Record<string,string>={'Aadhaar':'आधार','PAN and identity':'PAN और पहचान','Land and property':'भूमि और संपत्ति','Travel and identity':'यात्रा और पहचान'};
+---
+<div class="wrap service-article">
+ <nav aria-label={tr('Breadcrumb','पृष्ठ क्रम')}><a href={hi?'/hi/':'/'}>{tr('Home','मुख्य पृष्ठ')}</a> / <a href={hi?'/hi/government-services/':'/government-services/'}>{tr('Government services','सरकारी सेवाएँ')}</a></nav>
+ <article>
+  {hi&&!ready&&<p class="locale-alert">इस गाइड की मूल जानकारी बदल गई है। नया हिन्दी अनुवाद अभी जाँचा नहीं गया है। नीचे वर्तमान मूल अंग्रेज़ी गाइड दी गई है। <a href={`/government-services/${g.id}/`}>English गाइड खोलें</a>।</p>}
+  <header><span class="eyebrow">{hi?categories[g.category]??g.category:g.category}</span><h1 lang={hi&&ready?'hi':'en'}>{body.title}</h1><p class="service-intro" lang={hi&&ready?'hi':'en'}>{body.summary}</p><p class="service-date">{tr('Sources checked','स्रोत जाँचे गए')} <time datetime={g.reviewed}>{g.reviewed}</time> · {tr('Verify current instructions before applying.','आवेदन से पहले वर्तमान निर्देश पुष्ट करें।')}</p></header>
+  <section class="service-disclosure"><h2>{tr('Which route should I use?','कौन-सा तरीका अपनाएँ?')}</h2><p lang={hi&&ready?'hi':'en'}>{body.route}</p></section>
+  <section><h2>{tr('What to prepare and who can use it','क्या तैयार करें और कौन इसका उपयोग कर सकता है?')}</h2><ul lang={hi&&ready?'hi':'en'}>{body.documents.map(x=><li>{x}</li>)}</ul></section>
+  <section><h2>{tr('How to proceed','आगे कैसे बढ़ें')}</h2><ol lang={hi&&ready?'hi':'en'}>{body.steps.map(x=><li>{x}</li>)}</ol></section>
+  <section><h2>{tr('Official charges and timing','आधिकारिक शुल्क और समय')}</h2><p lang={hi&&ready?'hi':'en'}>{body.fees}</p><p>{tr('No approval or completion date is guaranteed by this guide.','यह गाइड स्वीकृति या काम पूरा होने की तारीख की गारंटी नहीं देती।')}</p></section>
+  <section><h2>{tr('After submission','आवेदन जमा करने के बाद')}</h2><p lang={hi&&ready?'hi':'en'}>{body.followup}</p></section>
+  <section class="service-disclosure"><h2>{tr('Protect your information','अपनी जानकारी सुरक्षित रखें')}</h2><p lang={hi&&ready?'hi':'en'}>{body.privacy}</p><p>{tr('SarkarPe is an independent guide and does not handle government applications.','SarkarPe एक स्वतंत्र गाइड है और सरकारी आवेदन स्वीकार नहीं करता।')}</p></section>
+  <section><h2>{tr('Official sources checked','जाँचे गए आधिकारिक स्रोत')}</h2><ul>{g.sources.map(s=><li>{s.mode==='link'?<a href={s.url} target="_blank" rel="noopener noreferrer"><span lang="en">{s.title}</span> {tr('(opens a new tab)','(नए टैब में खुलेगा)')}</a>:<><strong lang="en">{s.title}</strong><br/><span>{new URL(s.url).hostname} · {tr('Find this page on the authority’s own site. Direct link withheld pending hyperlink-policy review or permission.','यह पृष्ठ संबंधित संस्था की वेबसाइट पर खोजें। लिंक नीति की जाँच या अनुमति बाकी होने के कारण सीधा लिंक नहीं दिया गया है।')}</span></>}</li>)}</ul></section>
+  {g.tools.length>0&&<section><h2>{tr('Optional document preparation','वैकल्पिक दस्तावेज़ तैयारी')}</h2><p>{tr('Only use these browser-local tools on ordinary unsigned copies when the official process permits changes. Avoid modifying identity records, digitally signed PDFs or official evidence.','इन ब्राउज़र-स्थानीय उपकरणों को केवल सामान्य, हस्ताक्षर-रहित प्रतियों पर इस्तेमाल करें, जब आधिकारिक प्रक्रिया बदलाव की अनुमति देती है। पहचान रिकॉर्ड, डिजिटल हस्ताक्षर वाली PDF या आधिकारिक प्रमाण न बदलें।')}</p><ul>{g.tools.map(id=><li><a href={`/tools/${id}/`}>{hi?(toolHindi[id]?.[0]??tools.find(t=>t.id===id)?.label)+' (English)':tools.find(t=>t.id===id)?.label}</a></li>)}</ul></section>}
+  {related.length>0&&<section><h2>{tr('Related guides','संबंधित गाइड')}</h2><ul>{related.map(x=><li><a href={`${hi?'/hi':''}/government-services/${x.id}/`} lang={hi&&hindiGuide(x)?'hi':'en'}>{hi?(hindiGuide(x)?.title??x.title):x.title}</a></li>)}</ul></section>}
+  <p class="service-date">{tr('Found a changed rule or broken source?','क्या नियम बदल गया है या स्रोत नहीं खुलता?')} <a href={hi?'/hi/contact/':'/contact/'}>{tr('Report a correction','सुधार की सूचना दें')}</a>{tr(', without personal information.',', निजी जानकारी दिए बिना।')}</p>
+ </article>
+</div>

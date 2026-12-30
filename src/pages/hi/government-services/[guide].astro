@@ -1,0 +1,11 @@
+---
+import Base from '../../../layouts/Base.astro';
+import GovernmentServiceGuide from '../../../components/GovernmentServiceGuide.astro';
+import {governmentServices} from '../../../data/government-services';
+import {hindiGuide} from '../../../data/hindi-service-guides';
+import {HINDI_ROUTES} from '../../../lib/locale.mjs';
+export function getStaticPaths(){return governmentServices.filter(g=>HINDI_ROUTES.includes(`/hi/government-services/${g.id}/`)).map(g=>({params:{guide:g.id},props:{g}}));}
+const {g}=Astro.props;
+const body=hindiGuide(g)||g;
+---
+<Base title={body.title} description={body.summary} noindex={true}><GovernmentServiceGuide g={g} hi={true}/></Base>
