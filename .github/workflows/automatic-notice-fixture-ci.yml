@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: python -m unittest ingestion.test_auto_notices -v
+      - run: python -m unittest ingestion.test_auto_notices ingestion.test_shar_html -v
       - run: node --test tests/auto-notices.test.mjs
       - name: Disabled build integration
         run: |

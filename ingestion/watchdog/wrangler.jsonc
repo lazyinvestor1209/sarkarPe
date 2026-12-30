@@ -6,11 +6,13 @@
   "preview_urls": false,
   "triggers": {
     "crons": [
-      "37 * * * *"
+      "37 * * * *",
+      "27,57 * * * *"
     ]
   },
   "vars": {
-    "RECOVERY_ARMED": "false"
+    "RECOVERY_ARMED": "false",
+    "RECOVERY_INTERVAL_MINUTES": "60"
   },
   "durable_objects": {
     "bindings": [

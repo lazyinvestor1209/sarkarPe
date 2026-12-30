@@ -3,7 +3,7 @@ No raw article bodies, candidate data, model-authored numbers or source URLs are
 """
 import argparse, datetime as dt, hashlib, json, os, re, urllib.parse, urllib.request, urllib.error, urllib.robotparser, email.utils, time
 from pathlib import Path
-from ingestion import pib, scheduler
+from ingestion import pib, scheduler, shar_html
 UTC=dt.timezone.utc
 IST=dt.timezone(dt.timedelta(hours=5,minutes=30))
 ROOT=Path(__file__).resolve().parent.parent
@@ -64,7 +64,7 @@ def private_contract(spec):
     return fields
 
 def approved_spec(spec,now):
-    if not ID.fullmatch(spec.get("id","")) or spec.get("mode")!="structured-json-v1" or spec.get("automationApproved") is not True or spec.get("publicationApproved") is not True:
+    if not ID.fullmatch(spec.get("id","")) or spec.get("mode") not in ("structured-json-v1",shar_html.MODE) or spec.get("automationApproved") is not True or spec.get("publicationApproved") is not True:
         raise ValueError("source not approved")
     for k in ("host","feed","robots","noticePathPrefix","policy","permissionReviewedAt","permissionExpiresAt","permissionEvidence","schemaEvidence"):
         if not isinstance(spec.get(k),str) or not spec[k]:raise ValueError("incomplete source review")
@@ -76,6 +76,8 @@ def approved_spec(spec,now):
     review=pib.instant(spec["permissionReviewedAt"]);expires=pib.instant(spec["permissionExpiresAt"])
     if not review<=now<expires or expires-review>dt.timedelta(days=30):raise ValueError("source permission stale")
     private_contract(spec)
+    if spec["mode"]==shar_html.MODE:shar_html.contract(spec)
+    elif spec.get("id")==shar_html.ID:raise ValueError("SHAR requires reviewed HTML mode")
     return spec
 
 def normalize_row(row,spec,now):
@@ -230,10 +232,10 @@ def robots_permit(raw,url):
     if not groups.get(selected):return False
     parser=urllib.robotparser.RobotFileParser();parser.parse(src.splitlines())
     return parser.can_fetch(agent,url)
-def request(spec,url,headers):
+def request(spec,url,headers,opener=None):
     if url not in (spec["feed"],spec["robots"]):raise ValueError("unreviewed URL")
     req=urllib.request.Request(url,headers={"User-Agent":"SarkarPeSourceReview","Accept-Encoding":"identity",**headers})
-    opener=urllib.request.build_opener(pib.NoRedirect(),urllib.request.ProxyHandler({}))
+    if opener is None:opener=urllib.request.build_opener(pib.NoRedirect(),urllib.request.ProxyHandler({}))
     try:response=opener.open(req,timeout=12)
     except urllib.error.HTTPError as err:response=err
     with response:
@@ -248,26 +250,58 @@ def request(spec,url,headers):
             if len(raw)>MAX_BYTES or time.monotonic()-start>12:raise ValueError("source response limit")
         return status,h,bytes(raw)
 
-def poll_source(state,spec,now,fetch=request,chooser=None):
+def reconcile_shar(normal,state):
+    """HTML has no explicit revision counter or correction lineage.
+    Retain identical known facts across polls. The only inferred revision is an
+    explicitly observed open-to-closed transition for the same exact facts and
+    official advertisement. Other changed fields remain quarantined.
+    """
+    old=state["records"].get(normal["id"],{}).get("current")
+    if not old:return normal
+    n=old["notice"];d=old["detail"]
+    prior={"id":n["id"],"sourceId":old["sourceId"],"reference":old["reference"],"kind":n["kind"],"scope":n["scope"],"publishedAt":n["publishedAt"],"sourceUrl":n["sourceUrl"],"revision":old["revision"],"timing":n["timing"],
+           "facts":{s["field"]:{"value":s["value"],"locator":s["locator"]} for s in d["sections"]}}
+    if old["revision"]>1:prior["supersedes"]=old["supersedes"]
+    if digest(prior)!=old["factDigest"]:raise ValueError("invalid retained source lineage")
+    candidate=dict(normal,revision=old["revision"])
+    if old["revision"]>1:candidate["supersedes"]=old["supersedes"]
+    if digest(candidate)==old["factDigest"]:return candidate
+    if prior["timing"]=="window" and candidate["timing"]=="closed" and digest(dict(candidate,timing="window"))==old["factDigest"] and old["revision"]<MAX_HISTORY:
+        return dict(candidate,revision=old["revision"]+1,supersedes=old["factDigest"])
+    return normal
+
+def poll_source(state,spec,now,fetch=request,chooser=None,interval=60):
     # Never call transport on a link-only or unreviewed source.
     approved_spec(spec,now)
     health=state["sources"].setdefault(spec["id"],{"status":"never_checked"})
     if health.get("next_check_at") and pib.instant(health["next_check_at"])>now:return "backoff"
-    health["last_attempt_at"]=pib.iso(now);health["next_check_at"]=pib.iso(now+dt.timedelta(hours=1))
+    if interval not in (30,60):raise ValueError("unreviewed cadence")
+    every=interval if spec["mode"]==shar_html.MODE else 60
+    health["last_attempt_at"]=pib.iso(now);health["next_check_at"]=pib.iso(now+dt.timedelta(minutes=every))
     try:
         code,h,raw=fetch(spec,spec["robots"],{"Accept":"text/plain"})
         pib.honor_throttle(code,h,now,health)
-        if code!=200 or (pib.header(h,"Content-Type") or "").split(";")[0].lower()!="text/plain" or not robots_permit(raw,spec["feed"]):raise ValueError("robots unavailable or denied")
-        headers={"Accept":"application/json"}
+        # Only the independently reviewed exact SHAR host may treat an actual 404
+        # robots resource as unavailable under RFC 9309. Never bypass 401/403,
+        # redirects, network/5xx errors or an available disallow policy.
+        unavailable=spec["mode"]==shar_html.MODE and code==404 and not pib.header(h,"Location")
+        if not unavailable and (code!=200 or (pib.header(h,"Content-Type") or "").split(";")[0].lower()!="text/plain" or not robots_permit(raw,spec["feed"])):raise ValueError("robots unavailable or denied")
+        headers={"Accept":"text/html" if spec["mode"]==shar_html.MODE else "application/json"}
         if health.get("etag"):headers["If-None-Match"]=health["etag"]
         if health.get("last_modified"):headers["If-Modified-Since"]=health["last_modified"]
         code,h,raw=fetch(spec,spec["feed"],headers)
         pib.honor_throttle(code,h,now,health)
         if code==200:
-            if (pib.header(h,"Content-Type") or "").split(";")[0].lower()!="application/json":raise ValueError("unknown format")
-            rows=parse_feed(raw,spec,now)
+            media=(pib.header(h,"Content-Type") or "").split(";")[0].lower()
+            if spec["mode"]==shar_html.MODE:
+                if media!="text/html":raise ValueError("unknown HTML format")
+                parsed=normalize_row(shar_html.parse(raw,spec,now),spec,now)
+                rows={parsed["id"]:reconcile_shar(parsed,state)}
+            else:
+                if media!="application/json":raise ValueError("unknown format")
+                rows=parse_feed(raw,spec,now)
             candidate=json.loads(json.dumps(state))
-            apply_rows(candidate,rows,now,chooser)
+            apply_rows(candidate,rows,now,None if spec["mode"]==shar_html.MODE else chooser)
             if len(canonical(candidate))>MAX_STATE_BYTES:raise ValueError("state bound")
             state["records"]=candidate["records"];state["quarantine"]=candidate["quarantine"]
             health["etag"]=pib.header(h,"ETag");health["last_modified"]=pib.header(h,"Last-Modified");health["seen_ids"]=list(rows)
@@ -280,6 +314,7 @@ def poll_source(state,spec,now,fetch=request,chooser=None):
             for key in health["seen_ids"]:
                 current=state["records"].get(key,{}).get("current")
                 if current and key not in state["quarantine"] and (now.astimezone(IST).date()-date(current["notice"]["checkedAt"])).days>=3:
+                    if spec["mode"]==shar_html.MODE and current["notice"]["timing"]=="window" and now.astimezone(IST).date()>date(current["notice"]["deadline"]):continue
                     current["notice"]["checkedAt"]=now.astimezone(IST).date().isoformat()
         else:raise ValueError("unverified 304")
         health.update(status="ok",last_success_at=pib.iso(now),failures=0)
@@ -324,11 +359,12 @@ def main():
         else:
             if os.getenv("NOTICE_AUTO_DRAFT_ARMED")!="true":print("Automatic fact pipeline disabled");return
             event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text());scheduler.poll_event_gate(os.environ,event)
-            if not scheduler.poll_window(now):raise ValueError("outside scheduler window")
+            interval=scheduler.poll_interval(os.environ)
+            if not scheduler.poll_window(now,interval):raise ValueError("outside scheduler window")
             chooser=gemini_chooser(state,now,os.getenv("NOTICE_GEMINI_KEY"),os.getenv("NOTICE_GEMINI_MODEL")) if os.getenv("NOTICE_GEMINI_ARMED")=="true" else None
             for spec in load_registry().values():
                 if spec.get("automationApproved") is not True or spec.get("publicationApproved") is not True:continue
-                try:poll_source(state,spec,now,chooser=chooser)
+                try:poll_source(state,spec,now,chooser=chooser,interval=interval)
                 except ValueError:
                     state["sources"].setdefault(spec["id"],{})["status"]="permission_blocked"
         write_json(args.state,state);write_json(args.output,export_state(state))

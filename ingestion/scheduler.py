@@ -9,8 +9,21 @@ from ingestion import pib,notice_queue as nq
 
 MAX_STATE=1_500_000
 def empty_state():return {"version":1,"slots":{},"pib":pib.empty(),"owner_queue":nq.blank_queue()}
-def slot(now):return now.astimezone(pib.UTC).strftime("%Y-%m-%dT%H:00Z")
-def poll_window(now):return 17<=now.astimezone(pib.UTC).minute<55
+def poll_interval(env):
+    value=env.get("NOTICE_POLL_INTERVAL_MINUTES","60") or "60"
+    if value not in ("30","60"):raise ValueError("unsupported polling cadence")
+    return int(value)
+def slot(now,interval=60):
+    at=now.astimezone(pib.UTC)
+    if interval==60:return at.strftime("%Y-%m-%dT%H:00Z")
+    if interval!=30:raise ValueError("unsupported polling cadence")
+    anchor=(int(at.timestamp())-1020)//1800*1800+1020
+    return dt.datetime.fromtimestamp(anchor,pib.UTC).strftime("%Y-%m-%dT%H:%MZ")
+def poll_window(now,interval=60):
+    minute=now.astimezone(pib.UTC).minute
+    if interval==60:return 17<=minute<55
+    if interval!=30:raise ValueError("unsupported polling cadence")
+    return (minute-17)%30<27
 def load(path):
     if not path.exists():return empty_state()
     if path.stat().st_size>MAX_STATE:raise ValueError("private state too large")
@@ -29,11 +42,11 @@ def write_state(path,state):
     finally:
         if os.path.exists(tmp):os.unlink(tmp)
 
-def poll(state, now, run_id, armed=False, permission=None, fetch=pib.request):
-    k=slot(now)
+def poll(state, now, run_id, armed=False, permission=None, fetch=pib.request,interval=60):
+    k=slot(now,interval)
     if k in state["slots"]:return "duplicate_slot"
     if not armed:return "disabled"
-    if not poll_window(now):return "outside_window"
+    if not poll_window(now,interval):return "outside_window"
     before=state["pib"]["health"].get("last_attempt_at")
     pib.check(state["pib"],now,permission,fetch)
     report=pib.report(state["pib"],now)
@@ -41,7 +54,7 @@ def poll(state, now, run_id, armed=False, permission=None, fetch=pib.request):
     state["slots"][k]={"run_id":str(run_id),"status":report["health"] if changed else "backoff",
                           "source_stale":report["stale"],"publication_stale":report["publication_stale"],
                           "checked_at":pib.iso(now)}
-    for old in sorted(state["slots"])[:-96]:del state["slots"][old]
+    for old in sorted(state["slots"])[:-(192 if interval==30 else 96)]:del state["slots"][old]
     return state["slots"][k]["status"]
 
 def read_current_issue(number, token):
@@ -74,7 +87,7 @@ def main():
             event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
             poll_event_gate(os.environ,event)
             permission=json.loads(args.permission.read_text()) if args.permission and args.permission.exists() else None
-            result=poll(state,now,os.environ["GITHUB_RUN_ID"],True,permission)
+            result=poll(state,now,os.environ["GITHUB_RUN_ID"],True,permission,interval=poll_interval(os.environ))
         else:
             if os.getenv("NOTICE_OWNER_QUEUE_ARMED")!="true":print("Owner queue disabled");return
             payload=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
