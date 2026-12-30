@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-const ids=['acc-cee-2027-admit-card','cmat-2027-correction','swayam-2026-imb26-city','ugc-net-2026-dec-provisional-key','upsc-16-2026','cuet-pg-2027-application','upsc-cbi-dsp-ldce-2027'];
+const ids=['acc-cee-2027-admit-card','cmat-2027-correction','swayam-2026-imb26-city','ugc-net-2026-dec-provisional-key','upsc-16-2026','cuet-pg-2027-application','upsc-cbi-dsp-ldce-2027','upsc-15-2026-assistant-legislative-counsel','goa-gssc-05-2026-light-driver','goa-gssc-06-2026-food-safety-officer','goa-gssc-06-2026-veterinary-assistant'];
 for(const width of [320,390,1440])test('reviewed details have useful content, official links and noindex without overflow '+width,async({page})=>{
  await page.setViewportSize({width,height:900});
  for(const id of ids){
@@ -20,4 +20,24 @@ test('static no-JS detail supports navigation and preserves exact vacancy data',
  await expect(page.getByText(/26121601426: 3 posts/)).toBeVisible();await expect(page.getByText(/26121602126: 14 posts/)).toBeVisible();
  await page.getByRole('link',{name:'Back to Government jobs'}).click();await expect(page).toHaveURL(/\/jobs\/$/);
  await expect(page.locator('#action-upsc-16-2026 a[href="/updates/upsc-16-2026/"]')).toBeVisible();await context.close();
+});
+
+const jobs=['upsc-16-2026','upsc-cbi-dsp-ldce-2027','upsc-15-2026-assistant-legislative-counsel','goa-gssc-05-2026-light-driver','goa-gssc-06-2026-food-safety-officer','goa-gssc-06-2026-veterinary-assistant'];
+for(const width of [320,390,1440])test('compact jobs list is full width and the whole card opens its verified details '+width,async({page})=>{
+ await page.setViewportSize({width,height:900});await page.goto('/jobs/');
+ const list=page.locator('.action-job-list'),cards=list.locator('[data-action-card]:visible');
+ await expect(cards).toHaveCount(6);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+ const bounds=await cards.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,width:r.width,top:r.top,bottom:r.bottom}}));
+ for(let i=1;i<bounds.length;i++){expect(Math.abs(bounds[i].x-bounds[0].x)).toBeLessThan(2);expect(Math.abs(bounds[i].width-bounds[0].width)).toBeLessThan(2);expect(bounds[i].top).toBeGreaterThanOrEqual(bounds[i-1].bottom);}
+ for(const id of jobs){const row=page.locator('#action-'+id);await expect(row.getByRole('link',{name:/View job details/})).toHaveAttribute('href','/updates/'+id+'/');await expect(row.getByRole('link',{name:/Official source/})).toHaveAttribute('rel','noopener noreferrer');}
+ const first=page.locator('#action-upsc-16-2026');await first.scrollIntoViewIfNeeded();
+ const rect=await first.locator('.job-summary').boundingBox();await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
+ await expect(page).toHaveURL(/\/updates\/upsc-16-2026\/$/);
+ await expect(page.getByText('Level 8.',{exact:false})).toBeVisible();
+ await page.getByRole('link',{name:'Back to Government jobs'}).click();
+ await page.locator('#action-region').selectOption('Goa');await expect(cards).toHaveCount(3);
+ await page.locator('#action-education').selectOption('class12');await expect(cards).toHaveCount(1);
+ await cards.first().getByRole('link',{name:/View job details/}).focus();await page.keyboard.press('Enter');
+ await expect(page).toHaveURL(/\/updates\/goa-gssc-06-2026-veterinary-assistant\/$/);
+ await expect(page.getByText('Level 4;', {exact:false})).toBeVisible();
 });
