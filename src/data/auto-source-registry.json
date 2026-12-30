@@ -59,6 +59,7 @@
       "id": "sdsc-shar-recruitment",
       "label": "Satish Dhawan Space Centre SHAR",
       "mode": "shar-html-v1",
+      "publicSafeReviewed": false,
       "automationApproved": false,
       "publicationApproved": false,
       "privacyReviewed": false,

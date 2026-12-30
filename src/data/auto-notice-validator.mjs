@@ -110,8 +110,8 @@ export function validateReplacement(previous,next){
  }
 }
 
-export function validateNewPublication(previous,next,registry,{now=new Date()}={}){
+export function validateNewPublication(previous,next,registry,{now=new Date(),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)}={}){
  const old=new Map(previous.records.map(r=>[r.notice.id,r]));
  const changes=next.records.filter(r=>canon(r)!==canon(old.get(r.notice.id)));
- return validateAutoArtifact({...next,records:changes,digest:recordDigest(changes)},registry,{stage:'publish',now});
+ return validateAutoArtifact({...next,records:changes,digest:recordDigest(changes)},registry,{stage:'publish',now,today});
 }

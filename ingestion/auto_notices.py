@@ -270,7 +270,7 @@ def reconcile_shar(normal,state):
         return dict(candidate,revision=old["revision"]+1,supersedes=old["factDigest"])
     return normal
 
-def poll_source(state,spec,now,fetch=request,chooser=None,interval=60):
+def poll_source(state,spec,now,fetch=request,chooser=None,interval=60,ignore_new_closed=False):
     # Never call transport on a link-only or unreviewed source.
     approved_spec(spec,now)
     health=state["sources"].setdefault(spec["id"],{"status":"never_checked"})
@@ -296,7 +296,12 @@ def poll_source(state,spec,now,fetch=request,chooser=None,interval=60):
             if spec["mode"]==shar_html.MODE:
                 if media!="text/html":raise ValueError("unknown HTML format")
                 parsed=normalize_row(shar_html.parse(raw,spec,now),spec,now)
-                rows={parsed["id"]:reconcile_shar(parsed,state)}
+                if ignore_new_closed and parsed["timing"]=="closed" and parsed["id"] not in state["records"]:
+                    rows={};health["last_observation"]="historical_closed_ignored";health["last_observed_id"]=parsed["id"];health.pop("last_observed_digest",None)
+                else:
+                    rows={parsed["id"]:reconcile_shar(parsed,state)}
+                    if ignore_new_closed:
+                        health["last_observation"]="validated_listing";health["last_observed_id"]=parsed["id"];health["last_observed_digest"]=digest(rows[parsed["id"]])
             else:
                 if media!="application/json":raise ValueError("unknown format")
                 rows=parse_feed(raw,spec,now)

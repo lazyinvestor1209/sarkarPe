@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
-import {canReadPrivateNoticeData} from './auto-data-context.mjs';
+import {readPublicSharData} from './public-shar-data.mjs';
+import {canReadPrivateNoticeData,canReadPublicSharData} from './auto-data-context.mjs';
 import {validateAutoArtifact,emptyAutoArtifact} from '../src/data/auto-notice-validator.mjs';
 const root=new URL('../',import.meta.url);
 const registry=JSON.parse(await fs.readFile(new URL('src/data/auto-source-registry.json',root),'utf8'));
@@ -8,7 +9,7 @@ const DATA_BRANCH='notice-public-data';
 const MAX=2_000_000;
 async function gitread(path,token,raw=false){
  if(!path.startsWith('/repos/'+repo))throw Error('Wrong source repository');
- const res=await fetch('https://api.github.com'+path,{redirect:'error',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','User-Agent':'SarkarPeReadOnlyBuild'}});
+ const res=await fetch('https://api.github.com'+path,{redirect:'error',signal:AbortSignal.timeout(12000),headers:{...(token?{Authorization:'Bearer '+token}:{}),Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','User-Agent':'SarkarPeReadOnlyBuild'}});
  if(!res.ok||Number(res.headers.get('content-length')||0)>MAX)throw Error('Automatic published data unavailable');
  const reader=res.body.getReader();const decoder=new TextDecoder();let out='',n=0;
  while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>MAX){await reader.cancel();throw Error('Automatic data too large')}out+=decoder.decode(value,{stream:true})}
@@ -16,7 +17,9 @@ async function gitread(path,token,raw=false){
 }
 let doc=emptyAutoArtifact(),sourceCommit=null;
 try{
- if(canReadPrivateNoticeData(process.env)){
+ const privateRead=canReadPrivateNoticeData(process.env),publicSharRead=canReadPublicSharData(process.env);
+ if(privateRead&&publicSharRead)throw Error('Conflicting data routes');
+ if(privateRead){
   const token=process.env.NOTICE_DATA_READ_TOKEN;if(!token)throw Error('Read-only data credential missing');
   const metadata=await gitread('/repos/'+repo,token);
   if(metadata.id!==repoId||metadata.private!==true||metadata.default_branch!=='main')throw Error('Unverified repository');
@@ -24,6 +27,9 @@ try{
   if(ref.ref!=='refs/heads/'+DATA_BRANCH||ref.object?.type!=='commit'||!/^[a-f0-9]{40}$/.test(ref.object.sha))throw Error('Unverified publication ref');
   sourceCommit=ref.object.sha;
   doc=await gitread('/repos/'+repo+'/contents/automated-notices.json?ref='+sourceCommit,token,true);
+ }else if(publicSharRead){
+  // Public, non-sensitive facts only. No read token, owner draft or private ref.
+  ({doc,sourceCommit}=await readPublicSharData(gitread,registry));
  }
  validateAutoArtifact(doc,registry);
  // Failure before write stops the build and leaves existing production untouched.
