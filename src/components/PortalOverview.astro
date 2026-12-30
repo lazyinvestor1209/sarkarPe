@@ -20,7 +20,7 @@ const links=[
  {label:tr('Admit cards','प्रवेश पत्र'),icon:'ticket',href:prefix+'/admit-cards/',note:tr('Card, city and exam dates','प्रवेश पत्र, शहर और परीक्षा तारीखें')},
  ...(answer?[{label:tr('Latest answer key','नई उत्तर कुंजी'),icon:'document',href:'#'+anchor+answer.id,note:tr('Dated official notice','तारीख वाली आधिकारिक सूचना')}]:[]),
  ...(apply?[{label:tr('Exam applications','परीक्षा आवेदन'),icon:'pen',href:'#'+anchor+apply.id,note:tr('Application and correction dates','आवेदन और सुधार की तारीखें')}]:[]),
- {label:tr('Last date reminder','आखिरी तारीख याद रखें'),icon:'clock',href:'#'+(hi?'hi-deadlines-title':'deadline-heading'),note:tr('Stated upcoming deadlines','बताई गई आगामी आखिरी तारीखें')},
+ {label:tr('Last date reminder','आखिरी तारीख याद रखें'),icon:'clock',href:'#'+(hi?'hi-deadlines-title':'deadline-heading'),note:tr('Dates in the notices','नोटिस में दी गई आखिरी तारीखें')},
  {label:tr('Schemes & scholarships','योजनाएँ और छात्रवृत्ति'),icon:'shield',href:prefix+'/schemes/',note:tr('Official source directory','मूल स्रोतों की सूची')},
  {label:tr('Government services','सरकारी सेवाएँ'),icon:'document',href:prefix+'/government-services/',note:tr('Aadhaar, PAN and more','आधार, PAN और अन्य')},
  {label:tr('Free tools','मुफ़्त उपकरण'),icon:'compress',href:prefix+'/tools/',note:tr('PDF, image and application tools','PDF, इमेज और आवेदन उपकरण')},
@@ -37,7 +37,7 @@ const services=[
 
 ---
 <section class="portal-overview wrap" aria-labelledby="portal-overview-heading">
- <div class="portal-overview-head"><div><span class="eyebrow">{tr('FIND VERIFIED SOURCES','जाँचे गए स्रोत खोजें')}</span><h2 id="portal-overview-heading">{tr('What are you looking for?','आप क्या खोज रहे हैं?')}</h2></div><span class="portal-notice-count">{tr(rows.length+' dated records · not a live feed',rows.length+' तारीख वाली सूचनाएँ · लाइव फ़ीड नहीं')}</span></div>
+ <div class="portal-overview-head"><div><span class="eyebrow">{tr('QUICK ACCESS','सीधे जानकारी देखें')}</span><h2 id="portal-overview-heading">{tr('What are you looking for?','आप क्या खोज रहे हैं?')}</h2></div><span class="portal-notice-count">{tr(rows.length+' updates checked · not a live feed',rows.length+' जाँची गई सूचनाएँ · लाइव नहीं')}</span></div>
  {digest.length>0&&<div class="portal-digest" aria-label={tr('Latest dated notices','नई तारीख वाली सूचनाएँ')}>{digest.map(n=>{const copy=noticeHindi[n!.id],localized=hi&&copy&&copy.enTitle===n!.title&&copy.enSummary===n!.summary;const state=noticeStatus(n!,today,time);return <a href={'#'+anchor+n!.id} class="portal-digest-link"><strong lang={localized?'hi':'en'}>{localized?copy.title:n!.title}{hi&&!localized?' (English)':''}</strong><span><time datetime={n!.publishedAt}>{n!.publishedAt}</time> · {tr('Source checked','स्रोत जाँचा')} {n!.checkedAt}</span><small data-portal-state={state} data-checked={n!.checkedAt} data-deadline={n!.deadline||''} data-start={n!.startDate||''} data-cutoff={n!.cutoffTime||''} data-timing={n!.timing}>{hi?stateHi[state]??'स्रोत जाँचें':state}</small><Icon name="arrow" size={17}/></a>})}</div>}
  <div class="portal-search" data-portal-search hidden>
   <label for="portal-search-input">{tr('Search notices and free tools','सूचनाएँ और मुफ़्त उपकरण खोजें')}</label>

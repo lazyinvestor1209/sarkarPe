@@ -11,7 +11,16 @@ for(const width of [320,390,1440])test('compact bilingual portal quick access an
   if(hi){const font=await page.evaluate(async()=>{const faces=await document.fonts.load('400 16px "Noto Sans Devanagari Local"','सरकारी नौकरियाँ');await document.fonts.ready;const style=getComputedStyle(document.body);return {loaded:faces.some(f=>f.status==='loaded'),family:style.fontFamily,bodyLine:parseFloat(style.lineHeight)/parseFloat(style.fontSize),headingTracking:getComputedStyle(document.querySelector('h1')).letterSpacing,fontURLs:performance.getEntriesByType('resource').filter(e=>e.name.includes('noto-sans-devanagari-wght.8021eedd.woff2')).map(e=>e.name)}});expect(font.loaded).toBe(true);expect(font.family).toContain('Noto Sans Devanagari Local');expect(font.bodyLine).toBeGreaterThanOrEqual(1.6);expect(font.headingTracking).toBe('normal');expect(font.fontURLs.every(url=>url.startsWith('http://127.0.0.1:4321/'))).toBe(true);}
   else{expect(await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('noto-sans-devanagari-wght.8021eedd.woff2')).length)).toBe(0);}
   const rect=await overview.locator('.portal-digest-link').first().boundingBox();expect(rect.y,'first digest for '+(hi?'Hindi':'English')+' width '+width).toBeLessThan(650);
-  if(hi)await page.screenshot({path:testInfo.outputPath('hindi-home-'+width+'.png')});
+  const density=await page.evaluate(()=>{
+   const rect=s=>document.querySelector(s).getBoundingClientRect();
+   const deadline=document.querySelector('.deadline-panel ul'),a=rect('.masthead .brand'),b=rect('.masthead .locale-head-actions');
+   return {hero:Math.round(rect('.home-hero').height),digestTop:Math.round(rect('.portal-digest-link').top),deadline:Math.round(rect('.deadline-panel').height),deadlineScroll:deadline.scrollWidth>deadline.clientWidth,overlap:a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom,navTarget:Math.min(...[...document.querySelectorAll('.nav-inner>a')].map(e=>e.getBoundingClientRect().height))};
+  });
+  console.log('Portal density',width,hi?'hi':'en',JSON.stringify(density));
+  expect(density.hero).toBeLessThan(width>640?190:245);
+  expect(density.deadline).toBeLessThan(width>640?300:330);
+  expect(density.deadlineScroll).toBe(true);expect(density.overlap).toBe(false);expect(density.navTarget).toBeGreaterThanOrEqual(44);
+  await page.screenshot({path:testInfo.outputPath((hi?'hindi':'english')+'-home-'+width+'.png')});
   await expect(overview.locator('.portal-quick-link[href="'+(hi?'/hi/jobs/':'/jobs/')+'"]')).toBeVisible();
   const search=page.locator('#portal-search-input');await expect(search).toBeVisible();
   await search.fill(hi?'भर्ती विज्ञापन':'upsc 16');
