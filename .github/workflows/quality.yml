@@ -34,6 +34,9 @@ jobs:
           grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
           grep -q 'https://sarkarpe.com/tools/merge-pdf/' dist/sitemap.xml
           grep -q 'https://sarkarpe.com/tools/word-to-pdf/' dist/sitemap.xml
+          test -s dist/updates/upsc-16-2026/index.html
+          grep -Fq 'name="robots" content="noindex,follow"' dist/updates/upsc-16-2026/index.html
+          if grep -Fq '/updates/' dist/sitemap.xml; then exit 1; fi
       - name: Validate assets-only Workers configuration (no deployment)
         env:
           WRANGLER_SEND_METRICS: 'false'
@@ -120,6 +123,8 @@ jobs:
           check_headers sarkarpe.com /sitemap.xml 200 no
           check_headers sarkarpe.com /robots.txt 200 no
           check_headers sarkarpe.com /unreviewed-path/ 404 yes
+          check_headers sarkarpe.com /updates/upsc-16-2026/ 200 yes
+          check_headers sarkarpe.com /updates/not-a-reviewed-notice/ 404 yes
           check_headers www.sarkarpe.com / 200 yes
           check_headers worker-test.example / 200 yes
           check_headers sarkarpe.example.workers.dev / 200 yes

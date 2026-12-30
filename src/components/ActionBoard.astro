@@ -2,6 +2,8 @@
 import Icon from './Icon.astro';
 import {actionKinds,scopeLabels,educationTagLabels,actionNotices,deadlineNotices,istDate,istTime,noticeStatus,isClosingSoon,type ActionNotice} from '../data/action-notices';
 import '../styles/action-notices.css';
+import '../styles/action-details.css';
+import {actionDetailHref} from '../data/action-details';
 const {mode='home', rows=actionNotices}=Astro.props as {mode?:string;rows?:ActionNotice[]};
 const today=istDate(), time=istTime();
 const deadlines=mode==='home'?deadlineNotices(today,time):[];
@@ -27,6 +29,7 @@ const educationTags=[...new Set(chosen.flatMap(n=>n.educationTags||[]))];
  <p class="search-status" data-action-count aria-live="polite">{chosen.length} reviewed updates · not exhaustive</p>
  <div class="action-grid">{chosen.map(n=><article id={`action-${n.id}`} class="action-card source-card" data-action-card data-search={`${n.title} ${n.agency} ${actionKinds[n.kind]} ${n.eligibility} ${n.summary} ${n.region||''} ${n.qualification||''}`.toLowerCase()} data-kind={n.kind} data-scope={n.scope} data-published={n.publishedAt} data-region={n.region||''} data-education={(n.educationTags||[]).join(',')} data-cutoff={n.cutoffTime||''} data-checked={n.checkedAt} data-deadline={n.deadline||''} data-start={n.startDate||''} data-timing={n.timing}>
   <div><div class="action-meta"><span class="action-type">{actionKinds[n.kind]}</span><span class="action-type">{scopeLabels[n.scope]}</span><span data-action-state class="action-state">{noticeStatus(n,today,time)}</span></div><h3>{n.title}</h3><p class="action-agency">{n.agency} · <time datetime={n.publishedAt}>{n.publishedAt}</time></p><p>{n.summary}</p><dl>{([["Vacancy",n.vacancy],["Region",n.region],["Qualification",n.qualification],["Age",n.age],["Fee",n.fee]] as const).filter(([,v])=>v).map(([k,v])=><div><dt>{k}</dt><dd>{v}</dd></div>)}<div><dt>Who should check</dt><dd>{n.eligibility}</dd></div><div><dt>{n.windowLabel}</dt><dd>{n.deadlineText||'Check official notice'}</dd></div><div><dt>Next step</dt><dd>{n.nextStep}</dd></div></dl><p class="action-checked">Source checked <time datetime={n.checkedAt}>{n.checkedAt}</time> · dates may change</p></div>
+  {actionDetailHref(n)&&<a class="button secondary action-detail-link" href={actionDetailHref(n)}>Read update details <Icon name="arrow" size={17}/><span class="sr-only"> for {n.title}</span></a>}
   <a class="source-action" href={n.sourceUrl} target="_blank" rel="noopener noreferrer">Open official source <Icon name="arrow" size={17}/><span class="sr-only"> for {n.title}</span></a>{n.supportingUrl&&<a class="source-action" href={n.supportingUrl} target="_blank" rel="noopener noreferrer">Supporting official reference <Icon name="arrow" size={17}/></a>}
  </article>)}</div>
  <p class="action-empty" data-action-empty hidden={chosen.length>0}>No matching reviewed update. Filters match only documented fields. Use the official source directory or clear the filters.</p><p class="action-disclaimer">A date shown here does not guarantee the portal is accepting applications. Confirm eligibility, timing and revisions on the official source. No personal information is required here.</p>
