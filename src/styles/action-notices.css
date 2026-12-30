@@ -40,3 +40,41 @@
 .jobs-page-content{padding-top:12px!important}
 .jobs-page-content>.notice-strip{padding-block:8px;margin-bottom:12px;font-size:12px}
 .jobs-page-content .category-actions{margin-top:0}
+
+/* Dates are a single, keyboard-scrollable row rather than a tall wall of cards. */
+.home-actions .deadline-panel{padding:10px 12px;gap:6px;margin-bottom:9px}
+.home-actions .deadline-panel h3{font-size:17px}
+.home-actions .deadline-panel p{margin-top:2px;font-size:12px}
+.home-actions .deadline-panel ul{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:clamp(200px,23vw,258px);align-items:stretch;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:3px 3px 7px;gap:7px;min-width:0}
+.home-actions .deadline-panel ul:focus-visible{outline:2px solid var(--saffron);outline-offset:2px;border-radius:6px}
+.home-actions .deadline-panel li{min-width:0}
+.home-actions .deadline-panel a{height:100%;padding:7px 10px;min-height:44px;line-height:1.4}
+.home-actions .deadline-panel a:focus-visible{outline:2px solid var(--saffron);outline-offset:1px}
+.home-actions .deadline-panel a span,.home-actions .deadline-panel small{margin-top:2px}
+.home-actions .action-overview{gap:6px;margin-bottom:8px}
+.home-actions .action-overview span{padding:6px 8px;line-height:1.4}
+.home-actions .action-overview strong{font-size:19px;line-height:1.2}
+.home-actions .action-filters{gap:7px;margin-bottom:7px}
+.home-actions .action-filters select,.home-actions .action-filters .searchbox{height:44px;min-height:44px}
+.home-actions .action-filters .searchbox:focus-within{outline:2px solid var(--saffron);outline-offset:2px}
+.home-actions .action-filters .searchbox input{border:0;min-width:0;min-height:40px;width:100%;padding:8px 0;background:transparent;outline:none}
+.action-card:not(.action-job-card){padding:14px;gap:9px}
+.action-card:not(.action-job-card) h3{font-size:18px;margin-top:7px}
+.action-card:not(.action-job-card) dl{gap:6px;margin-top:9px}
+.action-card:not(.action-job-card) dl div{padding-top:6px}
+.action-card:not(.action-job-card) .action-checked{margin-top:9px}
+.action-card:not(.action-job-card) .source-action{font-size:12px}
+@media(max-width:640px){
+ .home-actions .deadline-panel{padding:9px}
+ .home-actions .deadline-panel ul{grid-auto-columns:minmax(200px,76vw)}
+ .home-actions .action-overview{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-actions .action-overview span{padding:6px;overflow-wrap:anywhere;font-size:11px}
+ .home-actions .action-overview strong{display:block;font-size:18px;margin:0}
+ .home-actions .action-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .home-actions .action-filters>.field:first-child{grid-column:1/-1}
+ .home-actions .action-filters select{padding-inline:7px;font-size:12px}
+ .home-actions .action-filters label{font-size:12px;line-height:1.35}
+ .home-actions .action-filters>.button{grid-column:1/-1;min-height:44px}
+}
+html[lang=hi] .home-actions .action-overview span{line-height:1.55}
+html[lang=hi] .home-actions .action-filters select{font-size:13px;line-height:1.5}

@@ -36,7 +36,7 @@ for(const width of [320,390,1440])test('compact jobs list is full width and the 
  await expect(page.getByText('Level 8.',{exact:false})).toBeVisible();
  const overview=await page.locator('.notice-job-overview').boundingBox(),main=await page.locator('.notice-detail-main').boundingBox(),source=await page.locator('.notice-detail-sidebar').boundingBox();
  expect(overview.y+overview.height).toBeLessThanOrEqual(Math.min(main.y,source.y)+1);
- if(width>740){expect(source.x).toBeGreaterThanOrEqual(main.x+main.width);expect(Math.abs(source.y-main.y)).toBeLessThan(2)}else{expect(main.y).toBeGreaterThanOrEqual(source.y+source.height);expect(Math.abs(main.x-source.x)).toBeLessThan(2)}
+ if(width>740){expect(source.x).toBeGreaterThanOrEqual(main.x+main.width);expect(Math.abs(source.y-main.y)).toBeLessThan(2)}else{expect(source.y).toBeGreaterThanOrEqual(main.y+main.height);expect(Math.abs(main.x-source.x)).toBeLessThan(2)}
  await page.getByRole('link',{name:'Back to Government jobs'}).click();
  const toggle=page.getByRole('button',{name:'Filters',exact:true});await expect(toggle).toHaveAttribute('aria-expanded','false');
  await expect(page.locator('#job-filter-panel')).toBeHidden();await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');
