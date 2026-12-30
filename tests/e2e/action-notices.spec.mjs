@@ -2,11 +2,11 @@ import {test,expect} from '@playwright/test';
 test('homepage updates are actionable, searchable and above directory; no fake live status',async({page})=>{
  await page.goto('/');
  const board=page.locator('[data-action-board]');
- await expect(board.locator('[data-action-card]')).toHaveCount(7);
+ await expect(board.locator('[data-action-card]')).toHaveCount(12);
  expect(await page.locator('.home-tools').evaluate(el=>el.compareDocumentPosition(document.querySelector('.source-band'))&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
  await expect(board.getByText('not a live feed',{exact:false})).toBeVisible();
  await page.locator('#action-kind').selectOption('job');
- await expect(board.locator('[data-action-card]:visible')).toHaveCount(2);
+ await expect(board.locator('[data-action-card]:visible')).toHaveCount(6);
  await page.locator('#action-scope').selectOption('departmental');
  await expect(board.locator('[data-action-card]:visible')).toHaveCount(1);
  await page.locator('#action-query').fill('CBI');
@@ -16,11 +16,11 @@ test('homepage updates are actionable, searchable and above directory; no fake l
  await page.locator('#action-query').fill('no-real-update-zzz');
  await expect(board.locator('[data-action-empty]')).toBeVisible();
  await board.getByRole('button',{name:'Clear filters'}).click();
- await expect(board.locator('[data-action-card]:visible')).toHaveCount(7);
+ await expect(board.locator('[data-action-card]:visible')).toHaveCount(12);
  await page.goto('/jobs/');
- await expect(page.locator('[data-action-card]')).toHaveCount(2);
+ await expect(page.locator('[data-action-card]')).toHaveCount(6);
  await page.goto('/admit-cards/');
- await expect(page.locator('[data-action-card]')).toHaveCount(2);
+ await expect(page.locator('[data-action-card]')).toHaveCount(3);
  await expect(page.locator('#action-swayam-2026-imb26-city')).toContainText('city slip is not an admit card');
 });
 test('dated notice content and links exist without JavaScript',async({browser})=>{
@@ -31,4 +31,25 @@ test('dated notice content and links exist without JavaScript',async({browser})=
  await expect(page.locator('#action-ugc-net-2026-dec-provisional-key')).toContainText('not a final result');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
  await context.close();
+});
+
+test('state, qualification and date filters use only documented records',async({page})=>{
+ await page.goto('/');
+ await expect(page.locator('[data-action-total]')).toHaveText('12');
+ await page.locator('#action-region').selectOption('Goa');
+ await expect(page.locator('[data-action-card]:visible')).toHaveCount(4);
+ await page.locator('#action-education').selectOption('class12');
+ await expect(page.locator('[data-action-card]:visible')).toHaveCount(1);
+ await expect(page.locator('[data-action-card]:visible')).toContainText('Veterinary Assistant');
+ await page.locator('#action-education').selectOption('iti');
+ await expect(page.locator('[data-action-card]:visible')).toHaveCount(1);
+ await expect(page.locator('[data-action-card]:visible')).toContainText('Light Vehicle Driver');
+ await page.locator('[data-action-filters] button').click();
+ await expect(page.locator('[data-action-card]:visible')).toHaveCount(12);
+ const actual=Number(await page.locator('[data-action-published-today]').innerText());
+ await page.locator('#action-date').selectOption('today');
+ await expect(page.locator('[data-action-card]:visible')).toHaveCount(actual);
+ const soon=Number(await page.locator('[data-action-closing-soon]').innerText());
+ await page.locator('#action-date').selectOption('week');
+ await expect(page.locator('[data-action-card]:visible')).toHaveCount(soon);
 });

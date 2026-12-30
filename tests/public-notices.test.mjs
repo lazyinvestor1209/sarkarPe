@@ -20,9 +20,9 @@ test('public data registry fails closed on unverified URL, duplicate ID, forged 
  assert.throws(()=>validateOfficialEntries([{...resultSources[0],status:'verified'}]));
  assert.throws(()=>validateOfficialEntries([{...sample,sourceUrl:resultSources[0].sourceUrl}]));
 });
-import {actionNotices,validateActions,noticeStatus,deadlineNotices,istDate,istTime} from '../src/data/action-notices.ts';
+import {actionNotices,validateActions,noticeStatus,deadlineNotices,istDate,istTime,isClosingSoon} from '../src/data/action-notices.ts';
 test('actionable source notices remain exact, dated, scoped and not a live feed',()=>{
- assert.equal(actionNotices.length,7);
+ assert.equal(actionNotices.length,12);
  assert.doesNotThrow(()=>validateActions(actionNotices));
  const upsc=actionNotices.find(n=>n.id==='upsc-16-2026');
  assert.equal(noticeStatus(upsc,'2026-12-30'),'Upcoming window');
@@ -41,4 +41,26 @@ test('actionable source notices remain exact, dated, scoped and not a live feed'
  assert.equal(istDate(new Date('2026-12-29T19:00:00Z')),'2026-12-30');
  for(const bad of [{...upsc,sourceUrl:'https://www.upsc.gov.in/unknown'},{...upsc,sourceUrl:'http://example.com'},{...upsc,deadline:'2026-02-30'},{...upsc,startDate:'2027-02-05'},{...upsc,checkedAt:'2026-12-01'}])assert.throws(()=>validateActions([bad]));
  assert.throws(()=>validateActions([upsc,upsc]));
+});
+
+test('reviewed state and qualification expansion is fail-closed and closing counters respect dates',()=>{
+ const ids=['upsc-15-2026-assistant-legislative-counsel','goa-gssc-05-2026-light-driver','goa-gssc-06-2026-food-safety-officer','goa-gssc-06-2026-veterinary-assistant','goa-gssc-2027-jan-cbt2'];
+ assert.deepEqual(actionNotices.slice(7).map(x=>x.id),ids);
+ const [upsc,driver,fso,vet,exam]=actionNotices.slice(7);
+ assert.equal(noticeStatus(upsc,'2027-01-01','18:00'),'Past stated window');
+ assert.equal(noticeStatus(driver,'2026-12-30'),'Deadline stated — verify opening');
+ const announced={...driver,timing:'announced',deadline:undefined};
+ assert.equal(noticeStatus(announced,'2026-12-30'),'Dates not verified');
+ assert.equal(noticeStatus(announced,'2027-01-08'),'Recheck source');
+ assert.equal(isClosingSoon(upsc,'2026-12-30','12:00'),true);
+ assert.equal(isClosingSoon(upsc,'2027-01-01','18:00'),false);
+ assert.equal(isClosingSoon(driver,'2026-12-30','12:00'),true);
+ assert.equal(isClosingSoon(exam,'2026-12-30','12:00'),false);
+ assert.equal(isClosingSoon(announced,'2026-12-30','12:00'),false);
+ assert.equal(isClosingSoon({...driver,deadline:'2027-01-12'},'2027-01-08','12:00'),false);
+ assert.match(fso.deadlineText,/brief year differs/);assert.match(vet.deadlineText,/brief year differs/);
+ assert.deepEqual(driver.educationTags,['class10','iti']);
+ assert.throws(()=>validateActions([{...driver,educationTags:['bogus']}]));
+ assert.throws(()=>validateActions([{...driver,educationTags:['iti','iti']}]));
+ assert.throws(()=>validateActions([{...driver,supportingUrl:'https://gssc.goa.gov.in/unverified'}]));
 });
