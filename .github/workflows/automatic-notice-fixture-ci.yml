@@ -22,6 +22,8 @@ jobs:
         run: |
           unset NOTICE_DATA_ENABLED NOTICE_DATA_READ_TOKEN
           node scripts/sync-auto-notices.mjs
+          # Deliberately misconfigured preview must still avoid private reads.
+          NOTICE_DATA_ENABLED=true NOTICE_DATA_READ_TOKEN=synthetic-test-only WORKERS_CI=1 WORKERS_CI_BRANCH=feature/test node scripts/sync-auto-notices.mjs
           node -e "const p=require('./public/notice-data-status.json');if(p.count!==0||p.version!==1)process.exit(1)"
       - name: Build a synthetic record through the actual static site
         run: |
@@ -38,7 +40,8 @@ jobs:
           import fs from 'node:fs';
           const simulated=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
           if(simulated.mode!=='fixture'||simulated.records.length!==1)throw Error('Synthetic fixture required');
-          const registry={version:1,sources:[{id:'synthetic-official',mode:'structured-json-v1',publicationApproved:true,host:'fixture.invalid',noticePathPrefix:'/notices/'}]};
+          const host='fixture.invalid.gov.in',now=Date.now(),iso=d=>new Date(d).toISOString().replace(/\.\d{3}Z$/,'Z');
+          const registry={version:1,sources:[{id:'synthetic-official',mode:'structured-json-v1',publicationApproved:true,automationApproved:true,privacyReviewed:true,retentionApproved:true,dataClassification:'aggregate-public-notice-v1',host,noticePathPrefix:'/notices/',feed:'https://'+host+'/feed',robots:'https://'+host+'/robots.txt',policy:'https://'+host+'/policy',permissionEvidence:'https://'+host+'/permission',schemaEvidence:'https://'+host+'/schema',permissionReviewedAt:iso(now-86400000),permissionExpiresAt:iso(now+86400000),allowedFieldsByKind:{job:simulated.records[0].detail.sections.map(s=>s.field)}}]};
           fs.writeFileSync('src/data/auto-source-registry.json',JSON.stringify(registry));
           fs.writeFileSync('src/data/automated-notices.json',JSON.stringify({...simulated,mode:'live'}));
           JS

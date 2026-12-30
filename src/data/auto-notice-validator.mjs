@@ -1,5 +1,7 @@
 import {createHash} from 'node:crypto';
 const KINDS=new Set(['job','exam-application','admit-card','city-slip','correction','answer-key','result','cutoff','scorecard','merit-list','exam-date','admission','counselling','scholarship','scheme','syllabus','certificate','policy']);
+const AUTO_KINDS=new Set([...KINDS].filter(k=>!['result','scorecard','merit-list','cutoff'].includes(k)));
+const IDENTITY=/\b[A-Z]{5}[0-9]{4}[A-Z]\b|\b[A-Z]{3}[0-9]{7}\b|\b[A-Z][0-9]{7}\b|\b(?:pan|passport|voter|epic|aadhaar|aadhar|roll|registration|application|candidate|student)\s*(?:id\b|no\.?\b|number\b|#|:)\s*[\p{L}\p{Nd}_-]+|\b(?:candidate|student|applicant)\s+(?:name|details|list|record|marks|score|rank|selected|[A-Z][a-z]+\s+[A-Z][a-z]+)\b|\b(?:selected|shortlisted|qualified)\s+candidate(?:s)?\s+(?:list|name|roll)\b/iu;
 const SCOPES=new Set(['central','state','bank','contract','departmental','exam','public-service']);
 const EDUCATION=new Set(['primary','class10','class12','iti','diploma','certificate','graduate','postgraduate']);
 const DETAIL_FIELDS=new Set(['title','agency','vacancy','qualification','age','salary','fee','eligibility','syllabus','howToApply','startDate','deadline','cutoffTime','deadlineText','region','educationTags']);
@@ -12,10 +14,25 @@ function canon(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(A
 export const recordDigest=rows=>createHash('sha256').update(canon(rows),'utf8').digest('hex');
 export const emptyAutoArtifact=()=>({version:1,mode:'live',records:[],digest:recordDigest([])});
 const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
-function plain(v,max=1000){if(typeof v!=='string'||v.trim()!==v||v.length<1||v.length>max||/[\x00-\x1f<>\[\]@]|https?:\/\/|www\.|(?:\p{Nd}[ -]?){10,}|\b(?:roll|registration|aadhaar|phone|mobile)\s*(?:no\.?|number|#|:)\s*\p{Nd}/iu.test(v))throw Error('Unsafe auto-notice text')}
+function plain(v,max=1000){if(typeof v!=='string'||v.trim()!==v||v.length<1||v.length>max||/[\x00-\x1f<>\[\]@]|https?:\/\/|www\.|(?:\p{Nd}[ -]?){10,}|\b(?:roll|registration|aadhaar|phone|mobile)\s*(?:no\.?|number|#|:)\s*\p{Nd}/iu.test(v)||IDENTITY.test(v))throw Error('Unsafe auto-notice text')}
 function tags(v){if(!Array.isArray(v)||!v.length||v.length>7||new Set(v).size!==v.length||v.some(t=>!EDUCATION.has(t)))throw Error('Invalid auto education tags')}
-function allowedUrl(v,spec){const u=new URL(v);if(u.protocol!=='https:'||u.host!==spec.host||u.username||u.password||u.search||!u.pathname.startsWith(spec.noticePathPrefix)||u.pathname.includes('%')||u.pathname.includes('//')||v.includes('/../')||!/^\/[A-Za-z0-9_./-]+$/.test(u.pathname)||u.hash&&!/^#page=[1-9]\d{0,3}$/.test(u.hash)||u.href!==v)throw Error('Unapproved automatic URL')}
-export function validateAutoArtifact(doc,registry,{today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}={}){
+function allowedUrl(v,spec){const u=new URL(v);if(u.protocol!=='https:'||u.host!==spec.host||u.username||u.password||u.search||!u.pathname.startsWith(spec.noticePathPrefix)||u.pathname.includes('%')||u.pathname.includes('//')||v.includes('/../')||!/^\/[A-Za-z0-9_./-]+$/.test(u.pathname)||u.hash&&!/^#page=[1-9]\d{0,3}$/.test(u.hash)||u.href!==v||/(?:^|\/)(?:candidate|student|scorecard|individual-result|login|account|profile|merit-list|roll-number)(?:[/_.-]|$)|(?:\p{Nd}[ -]?){10,}/iu.test(u.pathname)||IDENTITY.test(u.pathname.replaceAll('/',' ')))throw Error('Unapproved automatic URL')}
+function permission(spec,now,stage){
+ if(!spec||!/^([a-z0-9][a-z0-9-]{1,63})$/.test(spec.id)||spec.mode!=='structured-json-v1'||spec.publicationApproved!==true||spec.retentionApproved!==true||spec.privacyReviewed!==true||spec.dataClassification!=='aggregate-public-notice-v1'||!/^[a-z0-9.-]+\.(gov|nic|ac)\.in$/.test(spec.host||'')||!/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/$/.test(spec.noticePathPrefix||''))throw Error('Source is not publication-approved');
+ for(const k of ['feed','robots','policy','permissionEvidence','schemaEvidence'])allowedUrl(spec[k],{host:spec.host,noticePathPrefix:'/'});
+ if(spec.robots!=='https://'+spec.host+'/robots.txt')throw Error('Unverified robots URL');
+ const begin=Date.parse(spec.permissionReviewedAt),end=Date.parse(spec.permissionExpiresAt);
+ if(![spec.permissionReviewedAt,spec.permissionExpiresAt].every(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(x))||!Number.isFinite(begin)||!Number.isFinite(end)||begin>+now||end<=begin||end-begin>30*86400000)throw Error('Unverified permission dates');
+ if(stage==='publish'&&(spec.automationApproved!==true||+now>=end))throw Error('Source automation approval expired or revoked');
+ const fields=spec.allowedFieldsByKind;
+ if(!obj(fields)||!Object.keys(fields).length)throw Error('Missing approved source field contract');
+ for(const [kind,allowed] of Object.entries(fields)){
+  if(!AUTO_KINDS.has(kind)||!Array.isArray(allowed)||new Set(allowed).size!==allowed.length||allowed.some(k=>!DETAIL_FIELDS.has(k))||!['title','agency','eligibility'].every(k=>allowed.includes(k))||['job','exam-application','admission'].includes(kind)&&!allowed.includes('howToApply'))throw Error('Unverified aggregate fields');
+ }
+ return fields;
+}
+export function validateAutoArtifact(doc,registry,{stage='retain',now=new Date(),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}={}){
+ if(!['retain','publish'].includes(stage)||!(now instanceof Date)||!Number.isFinite(+now))throw Error('Invalid validation stage');
  keys(doc,['version','mode','records','digest']);
  if(doc.version!==1||doc.mode!=='live'||!Array.isArray(doc.records)||doc.records.length>400||doc.digest!==recordDigest(doc.records))throw Error('Automatic data artifact invalid');
  if(!obj(registry)||registry.version!==1||!Array.isArray(registry.sources))throw Error('Invalid source registry');
@@ -24,11 +41,11 @@ export function validateAutoArtifact(doc,registry,{today=new Intl.DateTimeFormat
  for(const r of doc.records){
   keys(r,['notice','detail','sourceId','reference','revision','factDigest'],['supersedes']);
   const spec=specs.get(r.sourceId),n=r.notice,d=r.detail;
-  if(!spec||spec.mode!=='structured-json-v1'||spec.publicationApproved!==true||!spec.host||!spec.noticePathPrefix||spec.noticePathPrefix==='/')throw Error('Source is not publication-approved');
+  const approvedFields=permission(spec,now,stage);
   plain(r.reference,100);if(!/^[\x20-\x7e]+$/.test(r.reference)||r.reference.includes('|'))throw Error('Unverified official reference');
   if(!Number.isSafeInteger(r.revision)||r.revision<1||r.revision>30||!/^[a-f0-9]{64}$/.test(r.factDigest)||r.revision===1&&own(r,'supersedes')||r.revision>1&&!/^[a-f0-9]{64}$/.test(r.supersedes))throw Error('Invalid revision');
   keys(n,requiredNotice,optionalNotice);
-  if(!/^auto-[a-f0-9]{24}$/.test(n.id)||ids.has(n.id)||!KINDS.has(n.kind)||!SCOPES.has(n.scope)||!['window','released','closed','announced'].includes(n.timing))throw Error('Invalid automatic notice');
+  if(!/^auto-[a-f0-9]{24}$/.test(n.id)||ids.has(n.id)||!Object.hasOwn(approvedFields,n.kind)||!SCOPES.has(n.scope)||!['window','released','closed','announced'].includes(n.timing))throw Error('Invalid automatic notice');
   ids.add(n.id);
   for(const field of ['agency','title','summary','eligibility','nextStep','windowLabel'])plain(n[field]);
   for(const field of ['region','qualification','vacancy','fee','age','deadlineText'])if(own(n,field))plain(n[field]);
@@ -45,7 +62,7 @@ export function validateAutoArtifact(doc,registry,{today=new Intl.DateTimeFormat
   if(!validDate(d.reviewedAt)||d.reviewedAt<n.publishedAt||d.reviewedAt>n.checkedAt||d.sourceUrl!==n.sourceUrl||d.intro!==n.summary||!Array.isArray(d.sections)||!d.sections.length||d.sections.length>DETAIL_FIELDS.size)throw Error('Invalid automatic detail');
   const fields=new Set();
   for(const s of d.sections){
-   keys(s,['field','value','locator']);if(!DETAIL_FIELDS.has(s.field)||fields.has(s.field))throw Error('Invalid auto detail field');
+   keys(s,['field','value','locator']);if(!approvedFields[n.kind].includes(s.field)||fields.has(s.field))throw Error('Invalid auto detail field');
    fields.add(s.field);plain(s.locator,80);
    if(s.field==='educationTags')tags(s.value);else plain(s.value,600);
    const target=s.field==='howToApply'?'nextStep':s.field;
@@ -70,4 +87,10 @@ export function validateReplacement(previous,next){
    if(n.factDigest!==old.factDigest||canon({...n.notice,checkedAt:old.notice.checkedAt})!==canon(old.notice)||canon(n.detail)!==canon(old.detail)||n.notice.checkedAt<old.notice.checkedAt)throw Error('Unexpected same-revision mutation');
   }
  }
+}
+
+export function validateNewPublication(previous,next,registry,{now=new Date()}={}){
+ const old=new Map(previous.records.map(r=>[r.notice.id,r]));
+ const changes=next.records.filter(r=>canon(r)!==canon(old.get(r.notice.id)));
+ return validateAutoArtifact({...next,records:changes,digest:recordDigest(changes)},registry,{stage:'publish',now});
 }

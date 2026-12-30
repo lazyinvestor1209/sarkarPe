@@ -6,7 +6,7 @@
       "kind": "job",
       "scope": "state",
       "publishedAt": "2026-12-01",
-      "sourceUrl": "https://fixture.invalid/notices/test-001#page=1",
+      "sourceUrl": "https://fixture.invalid.gov.in/notices/test-001#page=1",
       "revision": 1,
       "timing": "window",
       "facts": [

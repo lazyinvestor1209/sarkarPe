@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import {canReadPrivateNoticeData} from './auto-data-context.mjs';
 import {validateAutoArtifact,emptyAutoArtifact} from '../src/data/auto-notice-validator.mjs';
 const root=new URL('../',import.meta.url);
 const registry=JSON.parse(await fs.readFile(new URL('src/data/auto-source-registry.json',root),'utf8'));
@@ -15,7 +16,7 @@ async function gitread(path,token,raw=false){
 }
 let doc=emptyAutoArtifact(),sourceCommit=null;
 try{
- if(process.env.NOTICE_DATA_ENABLED==='true'){
+ if(canReadPrivateNoticeData(process.env)){
   const token=process.env.NOTICE_DATA_READ_TOKEN;if(!token)throw Error('Read-only data credential missing');
   const metadata=await gitread('/repos/'+repo,token);
   if(metadata.id!==repoId||metadata.private!==true||metadata.default_branch!=='main')throw Error('Unverified repository');
@@ -28,5 +29,5 @@ try{
  // Failure before write stops the build and leaves existing production untouched.
  await fs.writeFile(new URL('src/data/automated-notices.json',root),JSON.stringify(doc,null,2)+'\n');
  await fs.writeFile(new URL('public/notice-data-status.json',root),JSON.stringify({version:1,digest:doc.digest,count:doc.records.length})+'\n');
- console.log('Automatic notice data validated: '+doc.records.length+' reviewed records'+(sourceCommit?' from pinned publication commit':' (disabled)'));
+ console.log('Automatic notice data validated: '+doc.records.length+' source-checked records'+(sourceCommit?' from pinned publication commit':' (disabled)'));
 }catch{console.error('Automatic notice data blocked; previous deployment retained. Check the read-only publication branch, permissions and validation.');process.exitCode=1}

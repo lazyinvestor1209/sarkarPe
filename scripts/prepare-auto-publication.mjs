@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises';
-import {validateAutoArtifact,validateReplacement} from '../src/data/auto-notice-validator.mjs';
+import {validateAutoArtifact,validateReplacement,validateNewPublication} from '../src/data/auto-notice-validator.mjs';
 import {planRelease} from './auto-release-planner.mjs';
 const root=new URL('../',import.meta.url);
 const registry=JSON.parse(await fs.readFile(new URL('src/data/auto-source-registry.json',root),'utf8'));
@@ -14,6 +14,7 @@ if(!candidateFile||!dataFile||!markerFile||process.env.NOTICE_AUTO_RELEASE_ARMED
 const next=validateAutoArtifact(await read(candidateFile),registry);
 const previous=validateAutoArtifact(await read(dataFile),registry);
 validateReplacement(previous,next);
+validateNewPublication(previous,next,registry);
 const marker=await read(markerFile);
 const actual=next.records.length?await readback():null;
 const plan=planRelease(next,previous,marker,new Date(),actual);

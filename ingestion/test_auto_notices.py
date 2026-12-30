@@ -2,11 +2,11 @@ import copy, datetime as dt, json, unittest
 from ingestion import auto_notices as a
 NOW=dt.datetime(2026,12,30,8,30,tzinfo=a.UTC)
 FIXTURE=json.loads((a.ROOT/"ingestion/fixtures/structured-notice-synthetic.json").read_text())
-SPEC={"id":"synthetic-official","host":"fixture.invalid","noticePathPrefix":"/notices/"}
+SPEC={"id":"synthetic-official","host":"fixture.invalid.gov.in","noticePathPrefix":"/notices/","dataClassification":"aggregate-public-notice-v1","privacyReviewed":True,"retentionApproved":True,"allowedFieldsByKind":{"job":sorted(a.FACTS)}}
 def normalize(row=None):return a.normalize_row(copy.deepcopy(row or FIXTURE["notices"][0]),SPEC,NOW)
 def registry_spec():
-    return {"id":"test-source","host":"test.gov.in","noticePathPrefix":"/notices/","mode":"structured-json-v1","automationApproved":True,"publicationApproved":True,
-     "feed":"https://test.gov.in/feed","robots":"https://test.gov.in/robots.txt","policy":"https://test.gov.in/policy","permissionEvidence":"https://test.gov.in/permission",
+    return {**SPEC,"id":"test-source","host":"test.gov.in","noticePathPrefix":"/notices/","mode":"structured-json-v1","automationApproved":True,"publicationApproved":True,
+     "feed":"https://test.gov.in/feed","robots":"https://test.gov.in/robots.txt","policy":"https://test.gov.in/policy","permissionEvidence":"https://test.gov.in/permission","schemaEvidence":"https://test.gov.in/schema",
      "permissionReviewedAt":"2026-12-29T00:00:00+00:00","permissionExpiresAt":"2027-01-10T00:00:00+00:00"}
 class Tests(unittest.TestCase):
     def test_all_real_sources_disabled(self):
@@ -26,12 +26,21 @@ class Tests(unittest.TestCase):
         self.assertNotEqual(valid["notice"]["summary"],record["notice"]["summary"])
         self.assertEqual(valid["notice"]["fee"],record["notice"]["fee"])
     def test_malformed_facts_url_and_dates(self):
-        for update in ({"sourceUrl":"https://evil.invalid/notices/test"},{"sourceUrl":"https://fixture.invalid/notices/test?token=abc"},{"sourceUrl":"https://fixture.invalid/notices/../secret"},{"publishedAt":"2027-02-01"},{"timing":"bogus"}):
+        for update in ({"sourceUrl":"https://evil.invalid/notices/test"},{"sourceUrl":"https://fixture.invalid.gov.in/notices/test?token=abc"},{"sourceUrl":"https://fixture.invalid.gov.in/notices/../secret"},{"publishedAt":"2027-02-01"},{"timing":"bogus"}):
             with self.assertRaises(ValueError):normalize(dict(FIXTURE["notices"][0],**update))
-        for value in ("<script>bad</script>","roll number: 1234567890","candidate@host","https://other.invalid/"):
+        for value in ("<script>bad</script>","roll number: 1234567890","candidate@host","https://other.invalid/","Candidate Jane Example, PAN ABCDE1234F selected","Passport A1234567","EPIC ABC1234567","candidate name list","registration number: CND-42"):
             row=copy.deepcopy(FIXTURE["notices"][0]);row["facts"][0]["value"]=value
             with self.assertRaises(ValueError):normalize(row)
         with self.assertRaises(ValueError):a.parse_feed(b'{"version":1,"version":2,"notices":[]}',SPEC,NOW)
+    def test_aggregate_contract_and_privacy(self):
+        for kind in ("result","scorecard","merit-list","cutoff"):
+            with self.assertRaises(ValueError):normalize(dict(FIXTURE["notices"][0],kind=kind))
+        for source in ("https://fixture.invalid.gov.in/notices/123456789012.pdf","https://fixture.invalid.gov.in/notices/candidate/Jane-Example.pdf","https://fixture.invalid.gov.in/notices/ABCDE1234F.pdf"):
+            with self.assertRaises(ValueError):normalize(dict(FIXTURE["notices"][0],sourceUrl=source))
+        wrong={**SPEC,"allowedFieldsByKind":{"job":["title","agency","eligibility","howToApply"]}}
+        with self.assertRaises(ValueError):a.normalize_row(FIXTURE["notices"][0],wrong,NOW)
+        for override in ({"privacyReviewed":False},{"retentionApproved":False},{"automationApproved":False},{"permissionExpiresAt":"2026-12-30T00:00:00+00:00"},{"schemaEvidence":"https://other.invalid/schema"},{"allowedFieldsByKind":{"result":["title","agency","eligibility"]}}):
+            with self.assertRaises(ValueError):a.approved_spec({**registry_spec(),**override},NOW)
     def test_revisions_preserve_last_good(self):
         state=a.blank_state("fixture");one=normalize();a.apply_rows(state,{one["id"]:one},NOW)
         first=a.export_state(state);a.apply_rows(state,{one["id"]:one},NOW)

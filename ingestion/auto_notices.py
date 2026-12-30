@@ -21,6 +21,10 @@ FACTS={"title","agency","eligibility","qualification","vacancy","fee","age","sal
 KINDS={"job","exam-application","admit-card","city-slip","correction","answer-key","result","cutoff","scorecard","merit-list","exam-date","admission","counselling","scholarship","scheme","syllabus","certificate","policy"}
 SCOPES={"central","state","bank","contract","departmental","exam","public-service"}
 EDUCATION={"class10","class12","iti","diploma","certificate","graduate","postgraduate","primary"}
+# Individual-candidate result, scorecard, merit-list and cutoff effects stay
+# links-only. This adapter accepts document-level aggregate notices only.
+AUTO_KINDS=KINDS-{"result","scorecard","merit-list","cutoff"}
+IDENTITY_RE=re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b|\b[A-Z]{3}[0-9]{7}\b|\b[A-Z][0-9]{7}\b|\b(?:pan|passport|voter|epic|aadhaar|aadhar|roll|registration|application|candidate|student)\s*(?:id\b|no\.?\b|number\b|#|:)\s*[\w-]+|\b(?:candidate|student|applicant)\s+(?:name|details|list|record|marks|score|rank|selected|[A-Z][a-z]+\s+[A-Z][a-z]+)\b|\b(?:selected|shortlisted|qualified)\s+candidate(?:s)?\s+(?:list|name|roll)\b",re.I)
 REQUIRED={"title","agency","eligibility"}
 STYLES={"direct","checklist"}
 SECTION_FIELDS=["title","agency","vacancy","qualification","age","salary","fee","eligibility","syllabus","howToApply","startDate","deadline","cutoffTime","deadlineText","region","educationTags"]
@@ -34,38 +38,52 @@ def date(value):
 def text(value, maxlen=360):
     if not isinstance(value,str) or value!=value.strip() or not 1<=len(value)<=maxlen or any(ord(c)<32 for c in value):raise ValueError("invalid fact")
     # No markup, links in text, personal identifiers or prompt injection strings.
-    if re.search(r"[<>\[\]@]|https?://|www\.|(?:\d[ -]?){10,}|\b(?:roll|registration|aadhaar|phone|mobile)\s*(?:no\.?|number|#|:)\s*\d",value,re.I):
+    if re.search(r"[<>\[\]@]|https?://|www\.|(?:\d[ -]?){10,}|\b(?:roll|registration|aadhaar|phone|mobile)\s*(?:no\.?|number|#|:)\s*\d",value,re.I) or IDENTITY_RE.search(value):
         raise ValueError("unsafe fact")
     return value
 def exact_url(raw,host,prefix,allow_page=False):
     if not isinstance(raw,str):raise ValueError("source URL missing")
     u=urllib.parse.urlsplit(raw)
-    if u.scheme!="https" or u.netloc!=host or u.username or u.password or u.query or "%" in u.path or "//" in u.path or ".." in u.path.split("/") or not u.path.startswith(prefix) or not re.fullmatch(r"/[A-Za-z0-9_./-]+",u.path):
+    if u.scheme!="https" or u.netloc!=host or u.username or u.password or u.query or "%" in u.path or "//" in u.path or any(s in (".","..") for s in u.path.split("/")) or not u.path.startswith(prefix) or not re.fullmatch(r"/[A-Za-z0-9_./-]+",u.path):
         raise ValueError("unapproved source URL")
+    if re.search(r"(?:^|/)(?:candidate|student|scorecard|individual-result|login|account|profile|merit-list|roll-number)(?:[/_.-]|$)|(?:\d[ -]?){10,}",u.path,re.I) or IDENTITY_RE.search(u.path.replace("/"," ")):raise ValueError("candidate-specific source path")
     if u.fragment and not (allow_page and re.fullmatch(r"page=[1-9]\d{0,3}",u.fragment)):raise ValueError("unapproved source fragment")
     return raw
 def load_registry():
     doc=json.loads(REGISTRY.read_text())
     if doc.get("version")!=1 or not isinstance(doc.get("sources"),list):raise ValueError("bad registry")
-    return {s["id"]:s for s in doc["sources"]}
+    specs={s["id"]:s for s in doc["sources"]}
+    if len(specs)!=len(doc["sources"]):raise ValueError("duplicate source identity")
+    return specs
+def private_contract(spec):
+    if spec.get("dataClassification")!="aggregate-public-notice-v1" or spec.get("privacyReviewed") is not True or spec.get("retentionApproved") is not True:raise ValueError("missing aggregate-only privacy review")
+    fields=spec.get("allowedFieldsByKind")
+    if not isinstance(fields,dict) or not fields or not set(fields)<=AUTO_KINDS:raise ValueError("nonpublic notice category")
+    for kind,allowed in fields.items():
+        if not isinstance(allowed,list) or len(allowed)!=len(set(allowed)) or not REQUIRED<=set(allowed)<=FACTS or kind in ("job","exam-application","admission") and "howToApply" not in allowed:raise ValueError("invalid source field allowlist")
+    return fields
+
 def approved_spec(spec,now):
     if not ID.fullmatch(spec.get("id","")) or spec.get("mode")!="structured-json-v1" or spec.get("automationApproved") is not True or spec.get("publicationApproved") is not True:
         raise ValueError("source not approved")
-    for k in ("host","feed","robots","noticePathPrefix","policy","permissionReviewedAt","permissionExpiresAt","permissionEvidence"):
+    for k in ("host","feed","robots","noticePathPrefix","policy","permissionReviewedAt","permissionExpiresAt","permissionEvidence","schemaEvidence"):
         if not isinstance(spec.get(k),str) or not spec[k]:raise ValueError("incomplete source review")
-    if not spec["host"].endswith((".gov.in",".nic.in",".ac.in")):raise ValueError("official host required")
-    for k in ("feed","robots","policy","permissionEvidence"):exact_url(spec[k],spec["host"],"/")
+    if not re.fullmatch(r"[a-z0-9.-]+\.(gov|nic|ac)\.in",spec["host"]):raise ValueError("official host required")
+    for k in ("feed","robots","policy","permissionEvidence","schemaEvidence"):exact_url(spec[k],spec["host"],"/")
     if spec["robots"]!="https://"+spec["host"]+"/robots.txt":raise ValueError("invalid robots")
-    if spec["noticePathPrefix"]=="/" or not spec["noticePathPrefix"].endswith("/"):raise ValueError("specific notice prefix required")
+    if not re.fullmatch(r"/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*/",spec["noticePathPrefix"]):raise ValueError("specific notice prefix required")
+    if any(not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})",spec[k]) for k in ("permissionReviewedAt","permissionExpiresAt")):raise ValueError("invalid permission timestamp")
     review=pib.instant(spec["permissionReviewedAt"]);expires=pib.instant(spec["permissionExpiresAt"])
     if not review<=now<expires or expires-review>dt.timedelta(days=30):raise ValueError("source permission stale")
+    private_contract(spec)
     return spec
 
 def normalize_row(row,spec,now):
     if not isinstance(row,dict) or set(row)-{"reference","kind","scope","publishedAt","sourceUrl","revision","supersedes","facts","timing"} or not {"reference","kind","scope","publishedAt","sourceUrl","revision","facts","timing"}<=row.keys():raise ValueError("unknown notice shape")
     ref=text(row["reference"],100)
     if not ref.isascii() or "|" in ref:raise ValueError("unsupported reference")
-    if row["kind"] not in KINDS or row["scope"] not in SCOPES or row["timing"] not in ("window","released","closed","announced"):raise ValueError("bad classification")
+    allowed=private_contract(spec).get(row["kind"])
+    if not allowed or row["scope"] not in SCOPES or row["timing"] not in ("window","released","closed","announced"):raise ValueError("bad classification")
     when=date(row["publishedAt"])
     if when>now.astimezone(IST).date() or when.year<2000:raise ValueError("bad publication date")
     exact_url(row["sourceUrl"],spec["host"],spec["noticePathPrefix"],True)
@@ -77,7 +95,7 @@ def normalize_row(row,spec,now):
     for fact in row["facts"]:
         if not isinstance(fact,dict) or set(fact)!={"field","value","locator"}:raise ValueError("bad fact shape")
         field=fact["field"]
-        if field not in FACTS or field in facts:raise ValueError("invalid fact field")
+        if field not in allowed or field in facts:raise ValueError("invalid fact field")
         locator=text(fact["locator"],80)
         value=fact["value"]
         if field=="educationTags":
@@ -301,7 +319,7 @@ def main():
             if path.resolve().is_relative_to(ROOT/"src"):raise ValueError("private/fixture output must not target source files")
         state=read_state(args.state,mode)
         if args.fixture:
-            spec={"id":"synthetic-official","host":"fixture.invalid","noticePathPrefix":"/notices/"}
+            spec={"id":"synthetic-official","host":"fixture.invalid.gov.in","noticePathPrefix":"/notices/","dataClassification":"aggregate-public-notice-v1","privacyReviewed":True,"retentionApproved":True,"allowedFieldsByKind":{"job":sorted(FACTS)}}
             apply_rows(state,parse_feed(args.fixture.read_bytes(),spec,now),now)
         else:
             if os.getenv("NOTICE_AUTO_DRAFT_ARMED")!="true":print("Automatic fact pipeline disabled");return

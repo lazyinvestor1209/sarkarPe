@@ -4,9 +4,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {spawnSync} from 'node:child_process';
-import {validateAutoArtifact,validateReplacement,recordDigest,emptyAutoArtifact} from '../src/data/auto-notice-validator.mjs';
+import {validateAutoArtifact,validateReplacement,validateNewPublication,recordDigest,emptyAutoArtifact} from '../src/data/auto-notice-validator.mjs';
 const registry=JSON.parse(await fs.readFile(new URL('../src/data/auto-source-registry.json',import.meta.url),'utf8'));
-const approvedFixtureRegistry={version:1,sources:[{id:'synthetic-official',mode:'structured-json-v1',publicationApproved:true,host:'fixture.invalid',noticePathPrefix:'/notices/'}]};
+const asIso=d=>d.toISOString().replace(/\.\d{3}Z$/,'Z');
+const t0=new Date(),host='fixture.invalid.gov.in';
+const reviewed={id:'synthetic-official',mode:'structured-json-v1',appearance:'synthetic',publicationApproved:true,automationApproved:true,privacyReviewed:true,retentionApproved:true,dataClassification:'aggregate-public-notice-v1',host,noticePathPrefix:'/notices/',feed:'https://'+host+'/feed',robots:'https://'+host+'/robots.txt',policy:'https://'+host+'/policy',permissionEvidence:'https://'+host+'/permission',schemaEvidence:'https://'+host+'/schema',permissionReviewedAt:asIso(new Date(+t0-86400000)),permissionExpiresAt:asIso(new Date(+t0+86400000)),allowedFieldsByKind:{job:['title','agency','eligibility','qualification','vacancy','salary','age','fee','syllabus','howToApply','startDate','deadline','deadlineText','cutoffTime','region','educationTags']}};
+const approvedFixtureRegistry={version:1,sources:[reviewed]};
 test('default artifact is empty and no production source is enabled',()=>{
  assert.equal(registry.sources.filter(x=>x.automationApproved||x.publicationApproved).length,0);
  assert.deepEqual(validateAutoArtifact(emptyAutoArtifact(),registry),emptyAutoArtifact());
@@ -23,7 +26,12 @@ test('Python entry point and static validator agree; fixture data cannot be cons
   assert.throws(()=>validateAutoArtifact(fixture,registry));
   assert.throws(()=>validateAutoArtifact({...fixture,mode:'live'},registry));
   const simulated={...fixture,mode:'live'};
-  assert.doesNotThrow(()=>validateAutoArtifact(simulated,approvedFixtureRegistry));
+  assert.doesNotThrow(()=>validateAutoArtifact(simulated,approvedFixtureRegistry,{stage:'publish'}));
+  for(const override of [{privacyReviewed:false},{retentionApproved:false},{publicationApproved:false},{schemaEvidence:'https://evil.invalid/a'},{allowedFieldsByKind:{result:['title','agency','eligibility']}}])assert.throws(()=>validateAutoArtifact(simulated,{version:1,sources:[{...reviewed,...override}]}));
+  const expired={version:1,sources:[{...reviewed,automationApproved:false,permissionReviewedAt:asIso(new Date(+t0-2*86400000)),permissionExpiresAt:asIso(new Date(+t0-86400000))}]};
+  assert.doesNotThrow(()=>validateAutoArtifact(simulated,expired));
+  assert.throws(()=>validateNewPublication(emptyAutoArtifact(),simulated,expired));
+  assert.doesNotThrow(()=>validateNewPublication(simulated,simulated,expired));
   const copy=()=>structuredClone(simulated);
   for(const mutate of [
     d=>{d.records[0].notice.vacancy='999 fictional positions'},
@@ -32,6 +40,10 @@ test('Python entry point and static validator agree; fixture data cannot be cons
     d=>{d.records[0].notice.sourceUrl='https://evil.invalid/notices/test'},
     d=>{d.records[0].notice.deadlineText='Different date'},
     d=>{d.records[0].notice.nextStep='Candidate roll number: 1234567890'},
+    d=>{d.records[0].notice.eligibility='Candidate Jane Example, PAN ABCDE1234F selected'},
+    d=>{d.records[0].detail.sections[0].locator='Passport A1234567'},
+    d=>{d.records[0].notice.sourceUrl='https://fixture.invalid.gov.in/notices/123456789012.pdf'},
+    d=>{d.records[0].notice.kind='scorecard'},
     d=>{d.records[0].factDigest='a'.repeat(64)}
   ]){const data=copy();mutate(data);data.digest=recordDigest(data.records);assert.throws(()=>validateAutoArtifact(data,approvedFixtureRegistry))}
   assert.throws(()=>validateReplacement(simulated,emptyAutoArtifact()));
@@ -58,4 +70,11 @@ test('durable hook intent, readback, retry and daily caps',()=>{
  assert.equal(planRelease({...next,digest:'b'.repeat(64)},next,capped,new Date('2026-12-31T00:00:00Z'),null).status,'intent');
  assert.equal(allowedHook('https://evil.invalid/'),false);
  assert.equal(allowedHook('https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/synthetic-00000000000000000?token=x'),false);
+});
+
+import {canReadPrivateNoticeData} from '../scripts/auto-data-context.mjs';
+test('private reader never reads on previews, local or unrecognized builds',()=>{
+ const live={NOTICE_DATA_ENABLED:'true',WORKERS_CI:'1',WORKERS_CI_BRANCH:'main'};
+ assert.equal(canReadPrivateNoticeData(live),true);
+ for(const env of [{},{NOTICE_DATA_ENABLED:'true'},{...live,WORKERS_CI_BRANCH:'feature/test'},{...live,WORKERS_CI_BRANCH:'refs/heads/main'},{...live,WORKERS_CI:'0'},{...live,NOTICE_DATA_ENABLED:'false'}])assert.equal(canReadPrivateNoticeData(env),false);
 });
