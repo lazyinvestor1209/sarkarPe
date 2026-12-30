@@ -1,0 +1,39 @@
+name: SarkarPe owner admin offline quality
+on:
+  pull_request:
+    paths:
+      - 'owner_admin/**'
+      - '.github/workflows/owner-admin-quality.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'owner_admin/**'
+      - '.github/workflows/owner-admin-quality.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test owner_admin/admin.test.mjs
+      - name: Verify isolated no-route config
+        run: |
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const c=JSON.parse(fs.readFileSync('owner_admin/wrangler.jsonc','utf8'));
+          assert.equal(c.workers_dev,false);assert.equal(c.preview_urls,false);
+          assert.equal(c.name,'sarkarpe-admin');assert.equal(c.main,'worker.mjs');assert.deepEqual(c.observability,{enabled:false});
+          for(const k of ['routes','route','assets','vars','secrets','triggers','kv_namespaces','d1_databases','r2_buckets'])assert.equal(Object.hasOwn(c,k),false);
+          assert.deepEqual(c.migrations,[{tag:'v1',new_sqlite_classes:['SubmissionLedger']}]);
+          NODE
+          npx --yes wrangler@4.176.1 deploy --config owner_admin/wrangler.jsonc --dry-run
