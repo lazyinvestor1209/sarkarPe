@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/build-headers.mjs",
     "preview": "astro preview",
-    "test": "node --test tests/registry.test.mjs tests/public-notices.test.mjs",
+    "test": "node --test tests/registry.test.mjs tests/public-notices.test.mjs tests/action-details.test.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {
