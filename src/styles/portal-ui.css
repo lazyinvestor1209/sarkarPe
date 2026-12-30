@@ -1,0 +1,127 @@
+/* Shared government-information portal polish. No new fonts, images or animation libraries. */
+:root{--portal-gap:12px;--portal-card:12px}
+.home-hero .hero-grid{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:18px 22px}
+.home-hero .hero h1,.home-hero h1{font-size:clamp(26px,3.1vw,42px);line-height:1.18;margin:9px 0 6px;letter-spacing:-.025em}
+.home-hero p{font-size:15px;max-width:850px;line-height:1.5}
+.home-hero .hero-actions{margin-top:12px;gap:8px}
+.home-hero .hero-kicker{font-size:11px}
+.home-hero .hero-actions .button{min-height:44px;padding-block:8px}
+.portal-overview{padding-block:18px 8px}
+.portal-overview-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-bottom:10px}
+.portal-overview-head .eyebrow{margin-bottom:3px}
+.portal-overview-head h2{font-size:clamp(20px,2.6vw,29px);letter-spacing:-.025em}
+.portal-notice-count{font-size:12px;color:var(--muted);text-align:right;max-width:46%}
+.portal-search{margin-bottom:12px;min-width:0}
+.portal-search label{font-size:13px;font-weight:750;margin-bottom:5px;display:block}
+.portal-search .searchbox{width:100%;max-width:none;height:44px}
+.portal-search .search-status{margin:5px 0}
+.portal-search-results{max-height:min(45vh,360px);overflow:auto;border:1px solid var(--border);background:var(--white);border-radius:var(--portal-card);padding:0;list-style:none;margin:5px 0 12px}
+.portal-search-results li+li{border-top:1px solid var(--border)}
+.portal-search-results a{padding:9px 13px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.portal-search-results a:hover,.portal-search-results a:focus-visible{background:#f5f8fa}
+.portal-search-results strong,.portal-search-results small{grid-column:1;font-size:13px}
+.portal-search-results small{color:var(--muted);font-size:11px}
+.portal-search-results svg{grid-area:1/2/3/3;color:var(--saffron)}
+.portal-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.portal-quick-link{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 11px;min-height:58px;background:#fff;border:1px solid var(--border);border-radius:var(--portal-card);box-shadow:0 2px 8px #12283e08;transition:border-color .15s,background .15s,box-shadow .15s}
+.portal-quick-link:hover,.portal-quick-link:focus-visible{border-color:#ad580b;background:#fffbf5;box-shadow:0 3px 12px #12283e13}
+.portal-quick-icon{display:grid;place-items:center;width:34px;height:34px;background:#fff1df;color:var(--saffron);border-radius:9px}
+.portal-quick-link strong{display:block;line-height:1.25;font-size:14px;overflow-wrap:anywhere}
+.portal-quick-link small{display:block;font-size:11px;line-height:1.3;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.portal-quick-link>svg{color:var(--saffron);flex:none}
+.home-actions.section{padding-top:20px}
+.home-actions .section-heading{margin-bottom:12px}
+.home-actions .section-heading h2{font-size:clamp(22px,2.8vw,30px)}
+.home-actions .action-card{scroll-margin-top:16px}
+.home-actions .action-card:target{outline:3px solid #be741e;outline-offset:3px}
+@media(max-width:640px){
+ .home-hero .hero-grid{padding-block:12px 16px}
+ .home-hero h1{font-size:clamp(24px,6vw,30px);line-height:1.17}
+ .home-hero p{font-size:13px}
+ .home-hero .hero-actions{margin-top:9px}
+ .portal-overview{padding-top:12px}
+ .portal-overview-head{align-items:flex-start}
+ .portal-notice-count{font-size:10px;max-width:40%}
+ .portal-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .portal-quick-link{grid-template-columns:auto minmax(0,1fr);padding:7px;gap:6px;min-height:60px}
+ .portal-quick-link>svg{display:none}
+ .portal-quick-icon{width:28px;height:28px}
+ .portal-quick-icon svg{width:17px;height:17px}
+ .portal-quick-link strong{font-size:12px}
+ .portal-quick-link small{font-size:10px}
+ .home-actions.section{padding-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.portal-quick-link{transition:none}}
+
+/* Shared layout density; preserve 44px controls and route-specific reader/workbench layouts. */
+.utility-inner{min-height:29px}.head-inner{padding-block:10px}
+.brand b{font-size:clamp(25px,2.7vw,31px)}
+.brand img{width:42px;height:42px}
+.nav-inner>a{min-height:44px;padding-inline:14px}
+.section:not(.home-actions){padding-block:30px}
+.section-heading{gap:12px;margin-bottom:16px}
+.section-heading h2{font-size:clamp(23px,3vw,30px);margin-bottom:5px}
+.section-heading p{font-size:14px}
+.page-head:not(.jobs-page-head){padding-block:14px 19px}
+.page-head .breadcrumbs{margin-bottom:10px}
+.page-title h1{font-size:clamp(27px,3.7vw,40px);margin-bottom:5px}
+.page-title p{font-size:15px;line-height:1.5}
+.page-title .icon-tile{width:46px;height:46px}
+.category-card,.source-card,.tool-card{border-radius:var(--portal-card);box-shadow:0 3px 12px #12283e0a}
+.category-card{padding:16px;min-height:164px}
+.category-card .icon-tile{width:40px;height:40px}
+.category-card h3{margin-top:10px;font-size:17px}
+.category-card p{margin:5px 0 11px}
+.tool-card{min-height:92px;padding:13px;gap:11px}
+.tool-card .icon-tile{width:42px;height:42px}
+.source-card:not(.action-card){padding:15px;gap:9px}
+.source-card:not(.action-card) h3{font-size:17px}
+.source-card:not(.action-card) p{font-size:13px;margin-top:5px}
+.source-card:not(.action-card) .source-action{padding-top:7px}
+.tool-page{gap:18px}
+.workbench{border-radius:var(--portal-card)}
+.button,.download,.field input,.field select,.preset-row button{min-height:44px}
+.button:focus-visible,.download:focus-visible,.portal-quick-link:focus-visible,.nav-inner>a:focus-visible{outline:3px solid #be741e;outline-offset:2px}
+.job-detail-label{border-radius:8px;padding-inline:9px;background:#fff1df;color:var(--navy)}
+.job-detail-label:hover{background:#ffe8cd}
+@media(max-width:640px){
+ .head-inner{padding-block:8px}
+ .brand img{width:36px;height:36px}
+ .nav-inner>a{padding-inline:10px}
+ .section:not(.home-actions){padding-block:20px}
+ .section-heading{gap:7px;margin-bottom:12px}
+ .page-head:not(.jobs-page-head){padding-block:10px 14px}
+ .page-title h1{font-size:clamp(24px,6vw,30px)}
+ .page-title p{font-size:13px}
+ .page-title .icon-tile{width:40px;height:40px}
+ .category-card{min-height:145px;padding:12px}
+ .category-card h3{font-size:15px}
+ .tool-card{min-height:84px;padding:12px}
+ .source-card:not(.action-card){padding:13px}
+}
+
+.portal-digest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:6px 12px}
+.portal-digest-link{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:10px 12px;background:#fff;border:1px solid var(--border);border-left:3px solid var(--saffron);border-radius:10px;min-height:80px;overflow-wrap:anywhere}
+.portal-digest-link strong{font-size:13px;line-height:1.35;grid-column:1}
+.portal-digest-link span,.portal-digest-link small{font-size:10px;color:var(--muted);grid-column:1}
+.portal-digest-link small{font-weight:700;color:var(--navy)}
+.portal-digest-link svg{grid-area:1/2/4/3;color:var(--saffron)}
+.portal-digest-link:hover{border-color:var(--saffron)}
+@media(max-width:640px){.portal-digest{grid-template-columns:minmax(0,1fr);gap:5px}.portal-digest-link{min-height:44px;padding:7px 10px;gap:1px 7px}.portal-digest-link strong{font-size:12px}.portal-digest-link span,.portal-digest-link small{font-size:10px}}
+
+/* Higher specificity than the legacy ActionBoard home hero styles. Keep the first real notice near the top on phones. */
+main>.hero.home-hero.portal-hero .hero-grid{grid-template-columns:minmax(0,1fr);padding-block:12px 16px;gap:0}
+main>.hero.home-hero.portal-hero h1{font-size:clamp(25px,3vw,40px);margin:7px 0 5px;line-height:1.15}
+main>.hero.home-hero.portal-hero .hero-actions{margin-top:9px}
+@media(max-width:640px){
+ main>.hero.home-hero.portal-hero .hero-grid{padding-block:8px 12px}
+ main>.hero.home-hero.portal-hero h1{font-size:clamp(22px,5.8vw,27px);line-height:1.2;letter-spacing:normal}
+ main>.hero.home-hero.portal-hero h1 br{display:none}
+ main>.hero.home-hero.portal-hero h1 em::before{content:" "}
+ main>.hero.home-hero.portal-hero .hero-kicker{font-size:10px;letter-spacing:.04em}
+ main>.hero.home-hero.portal-hero p{font-size:13px;line-height:1.45}
+ main>.hero.home-hero.portal-hero .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+ main>.hero.home-hero.portal-hero .hero-actions .button{font-size:12px;padding:6px 8px;gap:4px;line-height:1.25;min-height:44px}
+ main>.hero.home-hero.portal-hero .hero-actions .button svg{width:15px;height:15px;flex:none}
+ .portal-overview-head h2{font-size:19px}.portal-overview-head{margin-bottom:7px}
+}

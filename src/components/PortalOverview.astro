@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+import {actionNotices,istDate,istTime,noticeStatus} from '../data/action-notices';
+import {sections,tools} from '../data/registry';
+import {noticeHindi,sectionHindi,toolHindi} from '../data/hindi';
+import {languageLinks} from '../lib/locale.mjs';
+const {hi=false}=Astro.props as {hi?:boolean};
+const tr=(en:string,hindi:string)=>hi?hindi:en;
+const prefix=hi?'/hi':'',anchor=hi?'hi-action-':'action-';
+const rows=[...actionNotices].sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt));
+const latest=(kinds:string[])=>rows.find(n=>kinds.includes(n.kind));
+const kinds=(ks:string[])=>rows.filter(n=>ks.includes(n.kind)).length;
+const digest=[latest(['job']),latest(['admit-card','city-slip','exam-date']),latest(['answer-key','result','scorecard','merit-list','cutoff'])].filter(Boolean);
+const today=istDate(),time=istTime();
+const stateHi:Record<string,string>={'Past stated window':'बताई अवधि खत्म','Upcoming window':'आगामी अवधि','Within stated dates — verify time':'बताई तारीखों के भीतर; समय जाँचें','Deadline stated — verify opening':'आखिरी तारीख दी गई; शुरू होने की पुष्टि करें','Recheck source':'स्रोत दोबारा जाँचें','Verify source':'स्रोत जाँचें','Dates not verified':'तारीखें अभी पक्की नहीं','Release announced':'जारी होने की घोषणा'};
+const answer=latest(['answer-key']),apply=latest(['exam-application','admission','counselling','correction']);
+const links=[
+ {label:tr('Latest jobs','नई भर्तियाँ'),icon:'briefcase',href:prefix+'/jobs/',note:tr(kinds(['job'])+' dated records',kinds(['job'])+' तारीख वाली सूचनाएँ')},
+ {label:tr('Results','परिणाम'),icon:'list',href:prefix+'/results/',note:tr('Board and exam sources','बोर्ड और परीक्षा स्रोत')},
+ {label:tr('Admit cards','प्रवेश पत्र'),icon:'ticket',href:prefix+'/admit-cards/',note:tr('Card, city and exam dates','प्रवेश पत्र, शहर और परीक्षा तारीखें')},
+ ...(answer?[{label:tr('Latest answer key','नई उत्तर कुंजी'),icon:'document',href:'#'+anchor+answer.id,note:tr('Dated official notice','तारीख वाली आधिकारिक सूचना')}]:[]),
+ ...(apply?[{label:tr('Exam applications','परीक्षा आवेदन'),icon:'pen',href:'#'+anchor+apply.id,note:tr('Application and correction dates','आवेदन और सुधार की तारीखें')}]:[]),
+ {label:tr('Last date reminder','आखिरी तारीख याद रखें'),icon:'clock',href:'#'+(hi?'hi-deadlines-title':'deadline-heading'),note:tr('Stated upcoming deadlines','बताई गई आगामी आखिरी तारीखें')},
+ {label:tr('Schemes & scholarships','योजनाएँ और छात्रवृत्ति'),icon:'shield',href:prefix+'/schemes/',note:tr('Official source directory','मूल स्रोतों की सूची')},
+ {label:tr('Government services','सरकारी सेवाएँ'),icon:'document',href:prefix+'/government-services/',note:tr('Aadhaar, PAN and more','आधार, PAN और अन्य')},
+ {label:tr('Free tools','मुफ़्त उपकरण'),icon:'compress',href:prefix+'/tools/',note:tr('PDF, image and application tools','PDF, इमेज और आवेदन उपकरण')},
+];
+// Search uses only records already exposed on this page. No network, storage or user data.
+const services=[
+ ...sections.map(s=>({title:hi?sectionHindi[s.id].label:s.label,summary:hi?sectionHindi[s.id].description:s.description,search:s.label+' '+s.description,href:prefix+'/'+s.id+'/',lang:hi?'hi':'en'})),
+ ...tools.map(t=>{const path='/tools/'+t.id+'/',localized=languageLinks(path),copy=toolHindi[t.id];return {title:hi&&copy?copy[0]:t.label,summary:hi&&copy?copy[1]:t.summary,search:t.label+' '+t.summary,href:hi&&localized.matched?localized.hi:path,lang:hi&&copy?'hi':'en',fallback:hi&&!localized.matched}}),
+ {title:tr('Free age calculator','मुफ़्त आयु कैलकुलेटर'),summary:tr('Calendar age and exam cutoff date','कैलेंडर आयु और परीक्षा की कटऑफ तारीख'),search:'age calculator cutoff date',href:hi&&languageLinks('/tools/age-calculator/').matched?languageLinks('/tools/age-calculator/').hi:'/tools/age-calculator/',lang:hi?'hi':'en',fallback:hi&&!languageLinks('/tools/age-calculator/').matched},
+ {title:tr('Free deadline planner','मुफ़्त आखिरी तारीख प्लानर'),summary:tr('Local calendar and application dates','स्थानीय कैलेंडर और आवेदन की तारीखें'),search:'deadline planner calendar',href:hi&&languageLinks('/tools/deadline-planner/').matched?languageLinks('/tools/deadline-planner/').hi:'/tools/deadline-planner/',lang:hi?'hi':'en',fallback:hi&&!languageLinks('/tools/deadline-planner/').matched},
+ {title:tr('Free QR code generator','मुफ़्त QR कोड बनाएँ'),summary:tr('PNG QR code','PNG QR कोड'),search:'qr code generator',href:hi&&languageLinks('/tools/qr-code-generator/').matched?languageLinks('/tools/qr-code-generator/').hi:'/tools/qr-code-generator/',lang:hi?'hi':'en',fallback:hi&&!languageLinks('/tools/qr-code-generator/').matched},
+ {title:tr('Government service guides','सरकारी सेवा गाइड'),summary:tr('Aadhaar PAN land records passport','आधार, PAN, भूमि रिकॉर्ड, पासपोर्ट'),search:'Aadhaar PAN land records passport',href:prefix+'/government-services/',lang:hi?'hi':'en'}
+];
+
+---
+<section class="portal-overview wrap" aria-labelledby="portal-overview-heading">
+ <div class="portal-overview-head"><div><span class="eyebrow">{tr('FIND VERIFIED SOURCES','जाँचे गए स्रोत खोजें')}</span><h2 id="portal-overview-heading">{tr('What are you looking for?','आप क्या खोज रहे हैं?')}</h2></div><span class="portal-notice-count">{tr(rows.length+' dated records · not a live feed',rows.length+' तारीख वाली सूचनाएँ · लाइव फ़ीड नहीं')}</span></div>
+ {digest.length>0&&<div class="portal-digest" aria-label={tr('Latest dated notices','नई तारीख वाली सूचनाएँ')}>{digest.map(n=>{const copy=noticeHindi[n!.id],localized=hi&&copy&&copy.enTitle===n!.title&&copy.enSummary===n!.summary;const state=noticeStatus(n!,today,time);return <a href={'#'+anchor+n!.id} class="portal-digest-link"><strong lang={localized?'hi':'en'}>{localized?copy.title:n!.title}{hi&&!localized?' (English)':''}</strong><span><time datetime={n!.publishedAt}>{n!.publishedAt}</time> · {tr('Source checked','स्रोत जाँचा')} {n!.checkedAt}</span><small data-portal-state={state} data-checked={n!.checkedAt} data-deadline={n!.deadline||''} data-start={n!.startDate||''} data-cutoff={n!.cutoffTime||''} data-timing={n!.timing}>{hi?stateHi[state]??'स्रोत जाँचें':state}</small><Icon name="arrow" size={17}/></a>})}</div>}
+ <div class="portal-search" data-portal-search hidden>
+  <label for="portal-search-input">{tr('Search notices and free tools','सूचनाएँ और मुफ़्त उपकरण खोजें')}</label>
+  <div class="searchbox"><Icon name="search" size={19}/><input id="portal-search-input" type="search" placeholder={tr('UPSC, admit card, PDF…','UPSC, प्रवेश पत्र, PDF…')} maxlength="120" autocomplete="off"/></div>
+  <p class="search-status" data-portal-status role="status" aria-live="polite"></p>
+  <ul class="portal-search-results" data-portal-results hidden></ul>
+  {rows.map(n=>{const copy=noticeHindi[n.id],localized=hi&&copy&&copy.enTitle===n.title&&copy.enSummary===n.summary;return <template data-portal-template data-search={[n.title,n.agency,n.kind,n.summary,n.region,n.qualification,localized?copy.title:'',localized?copy.summary:''].join(' ').toLowerCase()}><li data-portal-item><a href={'#'+anchor+n.id}><strong lang={localized?'hi':'en'}>{localized?copy.title:n.title}{hi&&!localized?' (English)':''}</strong><small>{n.agency} · {tr('Published','प्रकाशित')} <time datetime={n.publishedAt}>{n.publishedAt}</time> · {tr('Source checked','स्रोत जाँचा')} <time datetime={n.checkedAt}>{n.checkedAt}</time></small><Icon name="arrow" size={17}/></a></li></template>})}
+  {services.map(s=><template data-portal-template data-search={(s.title+' '+s.summary+' '+s.search).toLowerCase()}><li data-portal-item><a href={s.href}><strong lang={s.lang}>{s.title}{'fallback' in s&&s.fallback?' (English)':''}</strong><small lang={s.lang}>{s.summary}</small><Icon name="arrow" size={17}/></a></li></template>)}
+ </div>
+ <nav class="portal-quick-grid" aria-label={tr('Quick categories','त्वरित श्रेणियाँ')}>{links.map(l=><a class="portal-quick-link" href={l.href}><span class="portal-quick-icon"><Icon name={l.icon} size={20}/></span><span><strong>{l.label}</strong><small>{l.note}</small></span><Icon name="arrow" size={16}/></a>)}</nav>
+</section>
+<script>
+import {istDate,istTime,noticeStatus} from '../data/action-timing';
+import type {ActionNotice} from '../data/action-notices';
+const stateHi:Record<string,string>={'Past stated window':'बताई अवधि खत्म','Upcoming window':'आगामी अवधि','Within stated dates — verify time':'बताई तारीखों के भीतर; समय जाँचें','Deadline stated — verify opening':'आखिरी तारीख दी गई; शुरू होने की पुष्टि करें','Recheck source':'स्रोत दोबारा जाँचें','Verify source':'स्रोत जाँचें','Dates not verified':'तारीखें अभी पक्की नहीं','Release announced':'जारी होने की घोषणा'};
+function refreshDigest(){const today=istDate(),time=istTime(),hi=document.documentElement.lang==='hi';for(const item of document.querySelectorAll<HTMLElement>('[data-portal-state]')){const d=item.dataset;const row={checkedAt:d.checked,deadline:d.deadline||undefined,startDate:d.start||undefined,timing:d.timing,cutoffTime:d.cutoff||undefined} as ActionNotice;const state=noticeStatus(row,today,time);item.textContent=hi?stateHi[state]??'स्रोत जाँचें':state;}}
+refreshDigest();window.addEventListener('pageshow',refreshDigest);
+for(const root of document.querySelectorAll<HTMLElement>('[data-portal-search]')){
+ const input=root.querySelector<HTMLInputElement>('input')!,list=root.querySelector<HTMLElement>('[data-portal-results]')!,status=root.querySelector<HTMLElement>('[data-portal-status]')!,templates=[...root.querySelectorAll<HTMLTemplateElement>('[data-portal-template]')],hi=document.documentElement.lang==='hi';
+ function filter(){
+  const q=input.value.trim().toLowerCase(),terms=q.split(/\s+/).filter(Boolean);let count=0;
+  list.hidden=!terms.length;const fragment=document.createDocumentFragment();
+  for(const template of templates){if(terms.length&&terms.every(t=>template.dataset.search?.includes(t))){fragment.append(template.content.cloneNode(true));count++;}}
+  list.replaceChildren(fragment);
+  status.textContent=!terms.length?'':count?(hi?count+' मेल खाती सूचनाएँ/उपकरण':count+' matching notices or tools'):(hi?'कुछ नहीं मिला। नीचे श्रेणियाँ देखें।':'No matching notices or tools. Browse the categories below.');
+ }
+ root.hidden=false;filter();input.addEventListener('input',filter);
+ window.addEventListener('pageshow',filter);
+}
+for(const portal of document.querySelectorAll('.portal-overview'))portal.addEventListener('click',e=>{
+ const link=(e.target as Element).closest('a[href^="#"]');if(!link)return;
+ const id=link.getAttribute('href')?.slice(1)||'';if(!id.startsWith('action-')&&!id.startsWith('hi-action-'))return;
+ document.dispatchEvent(new CustomEvent('portal:reveal-notice',{detail:id}));
+});
+</script>
