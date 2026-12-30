@@ -35,6 +35,16 @@ class PublicSHARTests(unittest.TestCase):
         self.assertEqual(new_closed["health"]["last_observation"],"historical_closed_ignored")
         held,status=p.poll(new_closed,approved(),later+dt.timedelta(minutes=120),transport(b"",robots=403))
         self.assertEqual(status,"blocked_or_failed");self.assertEqual(held["candidate"],two["candidate"])
+    def test_observation_moves_without_republishing_old_candidate(self):
+        one,_=p.poll(p.empty(),approved(),NOW,transport(html()))
+        a_record=one["candidate"]["records"][0]
+        self.assertEqual(one["health"]["last_observed_id"],a_record["notice"]["id"]);self.assertEqual(one["health"]["last_observed_digest"],a_record["factDigest"])
+        other_closed,_=p.poll(one,approved(),NOW+dt.timedelta(minutes=30),transport(html(closed=True,serial="10",end="30-12-2026")))
+        self.assertEqual(other_closed["candidate"],one["candidate"]);self.assertNotEqual(other_closed["health"]["last_observed_id"],a_record["notice"]["id"]);self.assertNotIn("last_observed_digest",other_closed["health"])
+        new_open,_=p.poll(other_closed,approved(),NOW+dt.timedelta(minutes=60),transport(html(serial="11")))
+        self.assertEqual(len(new_open["candidate"]["records"]),2);self.assertNotEqual(new_open["health"]["last_observed_id"],a_record["notice"]["id"])
+        current=next(r for r in new_open["candidate"]["records"] if r["notice"]["id"]==new_open["health"]["last_observed_id"])
+        self.assertEqual(current["factDigest"],new_open["health"]["last_observed_digest"])
     def test_public_state_rejects_extra_fields_and_expired_approval(self):
         for bad in ({**p.empty(),"owner_queue":{}},{**p.empty(),"health":{"status":"ok","etag":"opaque"}},{**p.empty(),"health":{"status":"ok","failures":True}}):
             with self.assertRaises(ValueError):p.import_state(bad)

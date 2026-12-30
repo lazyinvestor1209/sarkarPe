@@ -5,7 +5,7 @@ from ingestion import auto_notices as engine, pib, scheduler, shar_html
 REPO="lazyinvestor1209/sarkarPe"
 REPO_ID=1516419686
 OWNER_ID="360935507"
-HEALTH_FIELDS={"status","last_attempt_at","next_check_at","last_success_at","failures","last_observation"}
+HEALTH_FIELDS={"status","last_attempt_at","next_check_at","last_success_at","failures","last_observation","last_observed_id","last_observed_digest"}
 STATUSES={"never_checked","ok","blocked_or_failed"}
 OBSERVATIONS={"historical_closed_ignored","validated_listing","unconfirmed_revision_held"}
 
@@ -22,6 +22,8 @@ def health_allowed(health):
     if not isinstance(health,dict) or set(health)-HEALTH_FIELDS or health.get("status") not in STATUSES:raise ValueError("unexpected public health data")
     if "failures" in health and (type(health["failures"]) is not int or not 0<=health["failures"]<=32):raise ValueError("invalid failures")
     if "last_observation" in health and health["last_observation"] not in OBSERVATIONS:raise ValueError("invalid observation")
+    if "last_observed_id" in health and (not isinstance(health["last_observed_id"],str) or not re.fullmatch(r"auto-[a-f0-9]{24}",health["last_observed_id"])):raise ValueError("invalid observed source identity")
+    if "last_observed_digest" in health and (not isinstance(health["last_observed_digest"],str) or not re.fullmatch(r"[a-f0-9]{64}",health["last_observed_digest"])):raise ValueError("invalid observed facts digest")
     for key in ("last_attempt_at","next_check_at","last_success_at"):
         if key in health:
             value=health[key]
@@ -54,7 +56,8 @@ def poll(document,spec,now,fetch=engine.request):
     # Only fixed status/timestamps/counts. Never persist upstream headers (even
     # ETags), arbitrary response text, opted-in model state or quarantine blobs.
     health={k:h[k] for k in HEALTH_FIELDS if k in h}
-    if state["quarantine"]:health["last_observation"]="unconfirmed_revision_held"
+    if state["quarantine"]:
+        health["last_observation"]="unconfirmed_revision_held";health.pop("last_observed_digest",None)
     if "failures" in health:health["failures"]=min(32,health["failures"])
     result={"version":1,"sourceId":shar_html.ID,"health":health_allowed(health),"candidate":engine.export_state(state)}
     if len(engine.canonical(result))>engine.MAX_STATE_BYTES:raise ValueError("public state bound")

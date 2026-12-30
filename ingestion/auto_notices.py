@@ -297,10 +297,11 @@ def poll_source(state,spec,now,fetch=request,chooser=None,interval=60,ignore_new
                 if media!="text/html":raise ValueError("unknown HTML format")
                 parsed=normalize_row(shar_html.parse(raw,spec,now),spec,now)
                 if ignore_new_closed and parsed["timing"]=="closed" and parsed["id"] not in state["records"]:
-                    rows={};health["last_observation"]="historical_closed_ignored"
+                    rows={};health["last_observation"]="historical_closed_ignored";health["last_observed_id"]=parsed["id"];health.pop("last_observed_digest",None)
                 else:
                     rows={parsed["id"]:reconcile_shar(parsed,state)}
-                    if ignore_new_closed:health["last_observation"]="validated_listing"
+                    if ignore_new_closed:
+                        health["last_observation"]="validated_listing";health["last_observed_id"]=parsed["id"];health["last_observed_digest"]=digest(rows[parsed["id"]])
             else:
                 if media!="application/json":raise ValueError("unknown format")
                 rows=parse_feed(raw,spec,now)
