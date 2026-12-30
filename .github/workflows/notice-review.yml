@@ -1,0 +1,99 @@
+name: Private notice review
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  issues:
+    types: [opened]
+permissions:
+  contents: read
+concurrency:
+  group: private-notice-review-state
+  queue: max
+jobs:
+  review:
+    if: github.repository == 'lazyinvestor1209/sarkarPe' && github.ref == 'refs/heads/main' && ((github.event_name != 'issues' && vars.NOTICE_INGESTION_ARMED == 'true') || (github.event_name == 'issues' && vars.NOTICE_OWNER_QUEUE_ARMED == 'true' && github.actor_id == '360935507'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Check private state branch and run scoped review
+        env:
+          NOTICE_INGESTION_ARMED: ${{ vars.NOTICE_INGESTION_ARMED }}
+          NOTICE_OWNER_QUEUE_ARMED: ${{ vars.NOTICE_OWNER_QUEUE_ARMED }}
+          NOTICE_READ_TOKEN: ${{ github.token }}
+          NOTICE_AUTO_DRAFT_ARMED: ${{ vars.NOTICE_AUTO_DRAFT_ARMED }}
+          NOTICE_GEMINI_ARMED: ${{ vars.NOTICE_GEMINI_ARMED }}
+          NOTICE_GEMINI_MODEL: ${{ vars.NOTICE_GEMINI_MODEL }}
+          NOTICE_GEMINI_KEY: ${{ secrets.NOTICE_GEMINI_KEY }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/notice-ingestion-state:refs/remotes/origin/notice-ingestion-state
+          git worktree add --detach "$RUNNER_TEMP/notice-state" refs/remotes/origin/notice-ingestion-state
+          state="$RUNNER_TEMP/notice-state"
+          test -f "$state/state.json"
+          if [ "$GITHUB_EVENT_NAME" = issues ]; then
+            python -m ingestion.scheduler owner-issue --state "$state/state.json"
+          else
+            python -m ingestion.scheduler poll --state "$state/state.json" --permission "$state/pib-permission.json"
+          fi
+          if [ "$GITHUB_EVENT_NAME" != issues ] && [ "$NOTICE_AUTO_DRAFT_ARMED" = true ]; then
+            python -m ingestion.auto_notices --live --state "$state/auto-state.json" --output "$state/automatic-publication-candidate.json"
+          fi
+          git -C "$state" add -- state.json publication-candidate.json
+          if [ -f "$state/auto-state.json" ]; then
+            git -C "$state" add -- auto-state.json automatic-publication-candidate.json
+          fi
+          if git -C "$state" diff --cached --quiet; then exit 0; fi
+          git -C "$state" config user.name 'SarkarPe private notice review'
+          git -C "$state" config user.email 'github-actions[bot]@users.noreply.github.com'
+          git -C "$state" commit -m 'Record private notice review state'
+          git -C "$state" push origin HEAD:refs/heads/notice-ingestion-state
+      - uses: actions/setup-node@v4
+        if: github.event_name != 'issues' && vars.NOTICE_AUTO_DRAFT_ARMED == 'true' && vars.NOTICE_AUTO_RELEASE_ARMED == 'true'
+        with:
+          node-version: '24'
+      - name: Validate and publish only automatic data branch
+        if: github.event_name != 'issues' && vars.NOTICE_AUTO_DRAFT_ARMED == 'true' && vars.NOTICE_AUTO_RELEASE_ARMED == 'true'
+        env:
+          NOTICE_AUTO_RELEASE_ARMED: ${{ vars.NOTICE_AUTO_RELEASE_ARMED }}
+          NOTICE_DEPLOY_HOOK_URL: ${{ secrets.NOTICE_DEPLOY_HOOK_URL }}
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/notice-state"
+          test -f "$state/automatic-publication-candidate.json"
+          # Recheck current main; a concurrent code release wins, next hour retries.
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          git fetch --no-tags origin refs/heads/notice-public-data:refs/remotes/origin/notice-public-data
+          data="$RUNNER_TEMP/notice-public-data"
+          git worktree add --detach "$data" refs/remotes/origin/notice-public-data
+          test -f "$data/automated-notices.json"
+          test -f "$data/release.json"
+          result="$(node scripts/prepare-auto-publication.mjs "$state/automatic-publication-candidate.json" "$data/automated-notices.json" "$data/release.json")"
+          git -C "$data" add -- automated-notices.json release.json
+          git -C "$data" config user.name 'SarkarPe automatic public notice data'
+          git -C "$data" config user.email 'github-actions[bot]@users.noreply.github.com'
+          if ! git -C "$data" diff --cached --quiet; then
+            git -C "$data" commit -m 'Record validated notice data and release intent'
+            git -C "$data" push origin HEAD:refs/heads/notice-public-data
+          fi
+          if [ "$result" = intent ]; then
+            # Never call hook before the exact intent exists on the durable data ref.
+            test "$(git -C "$data" rev-parse HEAD)" = "$(git ls-remote origin refs/heads/notice-public-data | cut -f1)"
+            test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+            node scripts/trigger-auto-publication.mjs "$data/release.json"
+            git -C "$data" add -- release.json
+            git -C "$data" commit -m 'Record automatic build request outcome'
+            git -C "$data" push origin HEAD:refs/heads/notice-public-data
+          else
+            echo "Automatic data status: $result"
+          fi

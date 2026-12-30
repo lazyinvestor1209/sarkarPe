@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "slots": {},
+  "pib": {
+    "version": 1,
+    "health": {
+      "status": "never_checked"
+    },
+    "items": {}
+  },
+  "owner_queue": {
+    "version": 1,
+    "notices": {},
+    "events": {}
+  }
+}

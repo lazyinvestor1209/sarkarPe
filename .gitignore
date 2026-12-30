@@ -4,3 +4,4 @@ dist/
 playwright-report/
 test-results/
 .env*
+public/notice-data-status.json
