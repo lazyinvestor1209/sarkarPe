@@ -106,6 +106,10 @@ export const sourceHindi: Record<string, string[]> = {
 };
 
 export const toolHindi: Record<string, string[]> = {
+  "image-editor": [
+    "मुफ़्त इमेज एडिटर",
+    "फोटो काटें, घुमाएँ, उसका आकार और जगह बदलें या अपने ब्राउज़र में खाली कैनवास बनाएँ। लाइव प्रीव्यू के साथ JPG या PNG डाउनलोड करें।"
+  ],
   "image-converter": [
     "इमेज फ़ॉर्मेट बदलें (WebP, JPG, PNG)",
     "WebP से JPG, PNG से JPG, JPG से PNG या समर्थित WebP आउटपुट बनाएँ।"
