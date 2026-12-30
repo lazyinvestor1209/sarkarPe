@@ -23,6 +23,7 @@ async function readPng(page){
 }
 for(const width of [320,390,1440]){
  test('QR PNG independently decodes actual URL and Unicode text; no upload '+width,async({page})=>{
+  test.setTimeout(60000);
   await page.setViewportSize({width,height:900});const external=[],unsafe=[];
   page.on('request',req=>{const u=new URL(req.url());if(!['blob:','data:'].includes(u.protocol)&&(u.origin!=='http://127.0.0.1:4321'||req.method()!=='GET'))external.push(req.url());if(req.url().includes('private-fixture')||req.url().includes('example.invalid'))unsafe.push(req.url());});
   await page.goto('/tools/qr-code-generator/');
@@ -35,17 +36,30 @@ for(const width of [320,390,1440]){
   await page.locator('#qr-generate').focus();await page.keyboard.press('Enter');
   await expect(page.locator('#qr-output')).toBeVisible();
   expect(await readPng(page)).toBe(url);
+  await expect(page.locator('#qr-encoded')).toHaveText('QR encodes: '+url);
+  for(const [input,expected,added] of [
+   ['justmockai.com','https://justmockai.com/',true],['www.justmockai.com','https://www.justmockai.com/',true],
+   ['https://justmockai.com','https://justmockai.com/',false],['http://justmockai.com','http://justmockai.com/',false],
+   ['  EXAMPLE.INVALID/path?q=x#frag  ','https://example.invalid/path?q=x#frag',true],
+   ['HTTPS://BÜCHER.example/café?x=1#test','https://xn--bcher-kva.example/caf%C3%A9?x=1#test',false]
+  ]){
+   await page.locator('#qr-value').fill(input);await expect(page.locator('#qr-encoded')).toBeHidden();
+   await page.locator('#qr-generate').click();await expect(page.locator('#qr-output')).toBeVisible();
+   await expect(page.locator('#qr-encoded')).toHaveText((added?'HTTPS was added. QR encodes: ':'QR encodes: ')+expected);
+   expect(await readPng(page)).toBe(expected);
+  }
   await page.locator('#qr-kind').selectOption('text');
   await expect(page.locator('#qr-output')).toBeHidden();
   const unicode='Hello नमस्ते — café ✓';
   await page.getByLabel('Plain text',{exact:true}).fill(unicode);await page.locator('#qr-generate').click();
   await expect(page.locator('#qr-output')).toBeVisible();
   expect(await readPng(page)).toBe(unicode);
+  await expect(page.locator('#qr-encoded')).toBeHidden();
   await page.getByLabel('Plain text',{exact:true}).fill('é'.repeat(251));await page.locator('#qr-generate').click();
   await expect(page.locator('#qr-status')).toContainText('500 UTF-8 bytes');
   await expect(page.locator('#qr-output')).toBeHidden();
   await page.locator('#qr-kind').selectOption('url');
-  for(const value of ['javascript:alert(1)','https://test:password@example.invalid/']){
+  for(const value of ['javascript:alert(1)','data:text/plain,hello','file:///tmp/a','ftp://example.invalid','https://test:password@example.invalid/','//example.invalid','/relative/path','relative/path','https:/example.invalid','https:///example.invalid','https://example.invalid:','https://example.invalid\\\\path','https://%65xample.invalid','https://127.1','https://example.invalid/bad%ZZ','example.invalid /path','https://-bad.example','https://example..invalid']){
    await page.getByLabel('Website URL',{exact:true}).fill(value);await page.locator('#qr-generate').click();
    await expect(page.locator('#qr-status')).toHaveClass(/error/);await expect(page.locator('#qr-output')).toBeHidden();
   }
@@ -53,7 +67,7 @@ for(const width of [320,390,1440]){
   await page.evaluate(()=>{const original=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(cb,...args){return original.call(this,blob=>setTimeout(()=>cb(blob),700),...args)}});
   await page.locator('#qr-generate').click();await expect(page.locator('#qr-status')).toContainText('Generating');
   await page.getByRole('button',{name:'Clear',exact:true}).click();await expect(page.locator('#qr-value')).toHaveValue('');
-  await page.waitForTimeout(1000);await expect(page.locator('#qr-output')).toBeHidden();await expect(page.locator('#qr-download')).not.toHaveAttribute('href',/.+/);
+  await page.waitForTimeout(1000);await expect(page.locator('#qr-output')).toBeHidden();await expect(page.locator('#qr-encoded')).toBeEmpty();await expect(page.locator('#qr-download')).not.toHaveAttribute('href',/.+/);
   await page.locator('#qr-value').fill(url);await page.locator('#qr-generate').click();
   await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
   await expect(page.locator('#qr-value')).toHaveValue('');await page.waitForTimeout(1000);await expect(page.locator('#qr-output')).toBeHidden();
