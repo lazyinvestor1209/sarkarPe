@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import {actionKinds,scopeLabels,actionNotices,istDate,istTime,noticeStatus,type ActionNotice} from '../../data/action-notices';
+import NoticeOverview from '../../components/NoticeOverview.astro';
+import {actionNotices,istDate,istTime,noticeStatus,type ActionNotice} from '../../data/action-notices';
 import {actionDetailEntries,type NoticeDetail} from '../../data/action-details';
 import {automaticDetailFor,type AutomaticDetail} from '../../data/automated-notices';
 import '../../styles/action-details.css';
@@ -15,18 +16,16 @@ const category=notice.kind==='job'?{href:'/jobs/',label:'Government jobs'}:notic
 ---
 <Base title={notice.title} description={notice.summary} noindex={true}>
  <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href={category.href}>{category.label}</a><span>/</span><span>{automatic?'Source-checked update':'Reviewed update'}</span></div><div class="page-title"><span class="icon-tile"><Icon name={notice.kind==='job'?'briefcase':'document'} size={26}/></span><div><span class="eyebrow">DATED OFFICIAL SOURCE SUMMARY · INDEPENDENT WEBSITE</span><h1>{notice.title}</h1><p>{notice.summary}</p></div></div></div></section>
- <div class="wrap notice-detail">
+ <div class:list={["wrap","notice-detail",{"notice-job-detail":notice.kind==="job"}]}>
   <section class="notice-strip inner" aria-label="Important notice"><Icon name="shield" size={22}/><p><strong>Use the issuing authority.</strong> This independent summary is not an application portal or an official decision. Confirm revisions, eligibility and exact closing time in the original notice before taking action.</p></section>
-  <div class="notice-detail-grid">
+  <div class:list={["notice-detail-grid",{"notice-job-grid":notice.kind==="job"}]}>
+   {notice.kind==="job"&&<div class="notice-job-overview"><NoticeOverview notice={notice} reviewedAt={automatic?.reviewedAt||detail!.detailReviewedAt} automatic={!!automatic}/></div>}
    <aside class="notice-detail-sidebar" aria-label="Original source">
     <section class="notice-detail-panel"><span class="eyebrow">OFFICIAL SOURCE</span><h2>Read the issuing notice</h2><p class="notice-detail-status" data-detail-status data-checked={notice.checkedAt} data-deadline={notice.deadline||''} data-start={notice.startDate||''} data-cutoff={notice.cutoffTime||''} data-timing={notice.timing} aria-live="polite">{status}</p><p>Date-based summary only; not live portal status.</p><p class="detail-source-ref">{automatic?'Automatically structured facts, with a locator for each below.':detail!.reference}</p><a class="button primary" href={notice.sourceUrl} target="_blank" rel="noopener noreferrer">Open official source <Icon name="arrow" size={18}/></a>{notice.supportingUrl&&<a class="button secondary" href={notice.supportingUrl} target="_blank" rel="noopener noreferrer">Supporting official reference <Icon name="arrow" size={18}/></a>}<p>Follow the official notice to any required application or candidate service.</p></section>
    </aside>
    <div class="notice-detail-main">
-    <section class="notice-detail-panel" aria-labelledby="overview"><h2 id="overview">At a glance</h2><dl class="notice-facts">
-     <div><dt>Issuing authority</dt><dd>{notice.agency}</dd></div><div><dt>Update type</dt><dd>{actionKinds[notice.kind]}</dd></div><div><dt>Audience</dt><dd>{scopeLabels[notice.scope]}</dd></div>
-     <div><dt>Publication date</dt><dd><time datetime={notice.publishedAt}>{notice.publishedAt}</time></dd></div><div><dt>Source checked</dt><dd><time datetime={notice.checkedAt}>{notice.checkedAt}</time></dd></div><div><dt>{automatic?'Facts checked':'Detail reviewed'}</dt><dd><time datetime={automatic?.reviewedAt||detail!.detailReviewedAt}>{automatic?.reviewedAt||detail!.detailReviewedAt}</time></dd></div>
-     <div><dt>{notice.windowLabel}</dt><dd>{notice.deadlineText||'Check original source'}</dd></div><div><dt>Who should check</dt><dd>{notice.eligibility}</dd></div>
-    </dl></section>
+    {notice.kind!=='job'&&<NoticeOverview notice={notice} reviewedAt={automatic?.reviewedAt||detail!.detailReviewedAt} automatic={!!automatic}/>}
+
     {automatic?<><section class="notice-detail-panel" aria-labelledby="notice-facts"><h2 id="notice-facts">Facts in the source notice</h2><dl class="notice-facts">{automatic.sections.map(s=><div><dt>{fieldNames[s.field]||s.field}</dt><dd>{Array.isArray(s.value)?s.value.join(', '):s.value}<small class="detail-source-ref"> Source locator: {s.locator}</small></dd></div>)}</dl><p class="detail-context">{automatic.intro}</p></section><section class="notice-detail-panel" aria-labelledby="next-steps"><h2 id="next-steps">What to do next</h2><p>{notice.nextStep}</p><p>Open the issuing notice and check any revised instructions, date or eligibility before taking action.</p></section><section class="notice-detail-panel" aria-labelledby="limits"><h2 id="limits">What this page cannot confirm</h2><p>This is an automatically structured and validated source summary, not an individually reviewed application decision. Missing fields have not been verified. Check the original official notice and later corrections.</p><p class="detail-context">No application, payment or personal result lookup is handled here. Never send passwords, OTPs or private candidate documents to SarkarPe.</p></section></>:<><section class="notice-detail-panel" aria-labelledby="notice-facts"><h2 id="notice-facts">{detail!.heading}</h2><dl class="notice-facts">{detail!.facts.map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p class="detail-context">{detail!.context}</p></section>
     <section class="notice-detail-panel" aria-labelledby="next-steps"><h2 id="next-steps">Your next-step checklist</h2><p>{notice.nextStep}</p><ol class="detail-steps">{detail!.checklist.map(step=><li>{step}</li>)}</ol></section>
     <section class="notice-detail-panel" aria-labelledby="limits"><h2 id="limits">What this page cannot confirm</h2><p>{detail!.limitations}</p><p class="detail-context">No application, payment or personal result lookup is handled here. Never send passwords, OTPs or private candidate documents to SarkarPe.</p></section></>}
