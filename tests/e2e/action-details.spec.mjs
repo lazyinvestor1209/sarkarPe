@@ -47,3 +47,14 @@ for(const width of [320,390,1440])test('compact jobs list is full width and the 
  await expect(page).toHaveURL(/\/updates\/goa-gssc-06-2026-veterinary-assistant\/$/);
  await expect(page.getByText('Level 4;', {exact:false})).toBeVisible();
 });
+
+test('CMAT correction summary gives specific fields and places the original notice below the details',async({page})=>{
+ await page.goto('/updates/cmat-2027-correction/');
+ for(const text of ['Locked fields','Choose only one name field','Disability subcategory','Hatti community provision','Fee and payment','Final submission'])await expect(page.getByText(text,{exact:true})).toBeVisible();
+ await expect(page.getByText(/All four city preferences/)).toBeVisible();
+ await expect(page.getByText(/11 February 2027, computer-based test/)).toBeVisible();
+ const panel=page.locator('.notice-original-links');await expect(panel.getByRole('link',{name:'Open official source'})).toHaveAttribute('href','https://nta.ac.in/Download/Notice/Notice_20261228183106.pdf#page=1');
+ await expect(panel.getByRole('link',{name:'Supporting official reference'})).toHaveAttribute('href','https://www.nta.gov.in/exams/cmat/');
+ expect(await page.locator('.notice-original-links').evaluate(el=>Boolean(document.querySelector('#next-steps').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+ await expect(page.locator('a[href^="https://cmat.nta.nic.in"]')).toHaveCount(0);
+});

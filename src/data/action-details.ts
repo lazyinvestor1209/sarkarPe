@@ -3,99 +3,151 @@
 export type NoticeDetail={heading:string;facts:readonly (readonly [label:string,value:string])[];context:string;checklist:readonly string[];limitations:string;reference:string;reviewedSource:string;detailReviewedAt:string};
 export const actionDetails:Readonly<Record<string,NoticeDetail>>={
   "acc-cee-2027-admit-card": {
-    "heading": "Prepare for the scheduled exam",
+    "heading": "Admit card release and test day details",
     "facts": [
       [
-        "Exam cycle",
-        "ACC CEE January 2027"
+        "Test date and session",
+        "Monday, 4 January 2027, noon–3 pm IST; computer-based test."
       ],
       [
-        "Release listing",
+        "Release",
         "28 December 2026"
       ],
       [
-        "Scheduled exam",
-        "4 January 2027; check the reporting time on the individual card"
+        "Entries",
+        "ACC (10+2)-136, SCO Ser 61/Med (NT), PC (SL), and ACC Graduate 136 as named in the signed 28 December notice."
       ],
       [
-        "Candidate group",
-        "Registered candidates for the specified ACC (10+2) and graduate entries"
+        "Download",
+        "The notice identifies exams.nta.nic.in/acccee/ and requires the application number and password. Access the official exam page below."
+      ],
+      [
+        "Admit card conditions",
+        "Online issue only; no postal delivery. Card is provisional and does not establish final eligibility."
+      ],
+      [
+        "Helpdesk",
+        "011-40759000 (8 am–10 pm), 1800 180 4747 (all hours), or acccee@nta.ac.in."
       ]
     ],
-    "context": "This release concerns an existing examination application, not a fresh recruitment opportunity. A document issued for one defence entrance examination does not establish access to another. The admit card is the candidate-specific document to check for assigned venue, reporting instructions and identification requirements; the public announcement alone cannot confirm an individual candidate’s admission.",
+    "context": "Use the card for your own assigned centre and reporting instructions, not just the published three-hour test session. The public notice specifies the admission document is provisional, and eligibility will be assessed at later selection stages. Do not make handwritten changes to the card or damage it.",
     "checklist": [
-      "Open the official notice for the January 2027 ACC examination and follow the download route identified by the issuing authority.",
-      "Compare the cycle and category with your own registration confirmation before signing in. Keep your login details on the issuer’s website.",
-      "Read the printed reporting time, centre and all permitted-document instructions before making travel plans. Keep the final admission document privately.",
-      "If a download fails or a printed detail is inconsistent, use the contact instructions in the original notice rather than giving candidate credentials to an intermediary."
+      "Choose the January 2027 ACC admit-card link from the official exam page and sign in there using your registered application number and password.",
+      "Download the card and verify its identifying particulars, assigned venue, reporting time and instructions; keep a clean printed copy.",
+      "If any details are wrong or download fails, contact the NTA helpdesk rather than altering the document or sharing credentials with a third party.",
+      "Bring the card and the documents it instructs you to carry. Preserve the original copy after the examination."
     ],
-    "limitations": "Exact venue, shift, identity documents and individual eligibility are candidate-specific. Do not infer them from the scheduled date.",
-    "reference": "NTA ACC CEE admit-card release listing dated 28 December 2026.",
-    "reviewedSource": "[[\"agency\",\"National Testing Agency\"],[\"deadline\",\"2027-01-04\"],[\"deadlineText\",\"4 January 2027 (exam date; not an application deadline)\"],[\"eligibility\",\"Registered candidates for the named ACC CEE examination only.\"],[\"id\",\"acc-cee-2027-admit-card\"],[\"kind\",\"admit-card\"],[\"nextStep\",\"Locate the 28 December ACC admit card notice, use its official download instructions and check the printed centre and reporting time.\"],[\"publishedAt\",\"2026-12-28\"],[\"scope\",\"exam\"],[\"sourceUrl\",\"https://examination.nta.gov.in/exams/acc-cee/\"],[\"summary\",\"NTA announced admit cards for the Army Cadet College entrance examination for January 2027, with the examination scheduled on 4 January.\"],[\"supportingUrl\",\"https://www.nta.gov.in/\"],[\"timing\",\"released\"],[\"title\",\"ACC CEE January 2027 admit card release\"],[\"windowLabel\",\"Exam scheduled\"]]",
+    "limitations": "The signed notice gives the overall exam session, not your personal reporting time, seat, venue or proof requirements. These are on the individual card.",
+    "reference": "Source: National Testing Agency, Government of India. Signed ACC CEE admit-card notice, 28 December 2026, p1.",
+    "reviewedSource": "[[\"agency\",\"National Testing Agency\"],[\"deadline\",\"2027-01-04\"],[\"deadlineText\",\"4 January 2027 (exam date; not an application deadline)\"],[\"eligibility\",\"Registered candidates for the named ACC CEE examination only.\"],[\"id\",\"acc-cee-2027-admit-card\"],[\"kind\",\"admit-card\"],[\"nextStep\",\"Use the ACC candidate service with your application number and password; preserve the downloaded card without altering any entry.\"],[\"publishedAt\",\"2026-12-28\"],[\"scope\",\"exam\"],[\"sourceUrl\",\"https://nta.ac.in/Download/Notice/Notice_20261228203515.pdf#page=1\"],[\"summary\",\"The 28 December NTA notice confirms admit cards for the January 2027 Army Cadet College entrance examination. The computer-based test is scheduled for 4 January, noon to 3 pm.\"],[\"supportingUrl\",\"https://www.nta.gov.in/exams/acc-cee/\"],[\"timing\",\"released\"],[\"title\",\"ACC CEE January 2027 admit card release\"],[\"windowLabel\",\"Exam scheduled\"]]",
     "detailReviewedAt": "2026-12-30"
   },
   "cmat-2027-correction": {
-    "heading": "Correction of an existing CMAT application",
+    "heading": "CMAT 2027 correction rules: what can and cannot change",
     "facts": [
       [
-        "Revised correction dates",
-        "29–31 December 2026"
+        "Correction dates and time",
+        "29–31 December 2026; submit by 11:50 pm IST on 31 December."
       ],
       [
-        "Stated close",
-        "31 December, 11:50 pm IST, in the 20 December extension notice"
+        "Previous dates",
+        "The initial 26–28 December window was replaced by the revised dates in the 20 December extension."
       ],
       [
-        "Stage",
-        "Edit permitted parts of an existing application; not new registration"
+        "Locked fields",
+        "Registered phone and email, both residential addresses, emergency contact information and the candidate photo cannot be edited."
       ],
       [
-        "Scope",
-        "Existing CMAT 2027 applicants only"
+        "Choose only one name field",
+        "The applicant may fix their own name, their father's name or their mother's name, but not more than one of these three."
+      ],
+      [
+        "Other permitted changes",
+        "Class 10 and 12 (or equivalent) education records; bachelor’s degree details; birth date; gender; category; signature."
+      ],
+      [
+        "Disability subcategory",
+        "PwBD or subcategory details may be changed only if UDID verification has not already occurred."
+      ],
+      [
+        "Exam location choices",
+        "All four city preferences can be revised, using the existing permanent and present addresses. The addresses themselves remain locked."
+      ],
+      [
+        "Hatti community provision",
+        "Previously General-category applicants from the Hatti community in the Trans-Giri area of Sirmaur, Himachal Pradesh, may switch to ST if eligible and presenting a valid ST certificate from the competent authority."
+      ],
+      [
+        "Fee and payment",
+        "If the correction increases the applicable fee, the extra amount must be paid by card, net banking or UPI. The correction is effective only after required payment. No refund for a change that reduces the fee."
+      ],
+      [
+        "Final submission",
+        "One correction submission only; the form locks after submission. NTA states it will not accept further edits after the deadline."
+      ],
+      [
+        "Exam date",
+        "11 February 2027, computer-based test."
+      ],
+      [
+        "Candidate service",
+        "The notice names cmat.nta.nic.in. Open the CMAT page on the NTA central site using the official links below, then follow its correction link."
+      ],
+      [
+        "NTA helpdesk",
+        "011-40759000 or 011-69227700; cmat@nta.ac.in."
       ]
     ],
-    "context": "The correction period is distinct from initial registration. The 20 December extension established revised dates; the later correction notice provides the rules for the available fields. Some parts of the form may remain locked and not every change will have the same supporting-document or payment requirements. Do not assume that selecting a correction automatically completes the process.",
+    "context": "The ₹500 late-application surcharge mentioned in the 20 December extension relates to late registration, not a universal correction charge. Annexure 1 describes a separate fee difference when a permitted edit affects the amount owed. The special Hatti provision implements the Himachal Pradesh High Court order dated 28 November 2026 in CWP 8301/2023 and related cases, and does not remove the certificate and eligibility conditions.",
     "checklist": [
-      "Read the current correction instructions rather than relying on an earlier timetable with superseded dates.",
-      "Compare your original confirmation with the permitted edits before making any changes.",
-      "Check examination preferences and category-related information only as allowed by the official correction form. Ask the issuing authority about any locked error.",
-      "Review your updated form and retain the submission confirmation. Check any required additional payment and its deadline on the official website."
+      "Sign in to the existing CMAT application on the official candidate service, not a new registration form.",
+      "Prepare correct details and required proof for a permitted edit. Choose at most one of the three name fields if correcting a name; keep locked fields unchanged.",
+      "Review all intended changes together, including city preferences and valid category documents if applicable. Pay the additional fee if the candidate service requires it.",
+      "Submit once before 31 December at 11:50 pm IST. Save the updated confirmation and payment receipt privately; the form will be frozen."
     ],
-    "limitations": "The permitted fields, supporting proofs and change-specific fees are not summarised here. The latest official correction instructions control those particulars.",
-    "reference": "NTA CMAT extension notice of 20 December 2026 and correction notice listing dated 28 December.",
-    "reviewedSource": "[[\"agency\",\"National Testing Agency\"],[\"cutoffTime\",\"23:50\"],[\"deadline\",\"2026-12-31\"],[\"deadlineText\",\"31 December 2026, 11:50 pm IST\"],[\"eligibility\",\"Existing CMAT 2027 applicants; permitted changes are defined in the notice.\"],[\"id\",\"cmat-2027-correction\"],[\"kind\",\"correction\"],[\"nextStep\",\"Read the 28 December correction notice and check the fields that may be edited. Review the final submitted form.\"],[\"publishedAt\",\"2026-12-28\"],[\"scope\",\"exam\"],[\"sourceUrl\",\"https://nta.gov.in/cms/uploads/Extension_of_last_date_for_submission_of_Online_Applications_for_Common_Management_Admission_Test_CMAT_2027_reg_1a24e3a6b3.pdf#page=1\"],[\"startDate\",\"2026-12-29\"],[\"summary\",\"The 20 December extension set the 29–31 December correction dates. The NTA central notice list records the 28 December correction notice for CMAT 2027.\"],[\"supportingUrl\",\"https://www.nta.gov.in/\"],[\"timing\",\"window\"],[\"title\",\"CMAT 2027 application correction window\"],[\"windowLabel\",\"Correction period\"]]",
+    "limitations": "NTA decides whether a candidate’s documents and eligibility satisfy its rules. The specific additional fee depends on the change; no fixed correction charge is stated. SarkarPe does not collect candidate credentials or documents.",
+    "reference": "Source: National Testing Agency, Government of India. Signed public notice dated 28 December 2026, p1 and Annexure 1 on p2; revised schedule of 20 December 2026.",
+    "reviewedSource": "[[\"agency\",\"National Testing Agency\"],[\"cutoffTime\",\"23:50\"],[\"deadline\",\"2026-12-31\"],[\"deadlineText\",\"31 December 2026, 11:50 pm IST\"],[\"eligibility\",\"Registered CMAT 2027 candidates; only the fields in Annexure 1 may be corrected.\"],[\"id\",\"cmat-2027-correction\"],[\"kind\",\"correction\"],[\"nextStep\",\"Sign in to your existing account on the official CMAT candidate portal. Check the categories of permitted and locked fields below, pay any required difference and submit once.\"],[\"publishedAt\",\"2026-12-28\"],[\"scope\",\"exam\"],[\"sourceUrl\",\"https://nta.ac.in/Download/Notice/Notice_20261228183106.pdf#page=1\"],[\"startDate\",\"2026-12-29\"],[\"summary\",\"NTA’s 28 December notice sets a one-time CMAT correction window for 29–31 December, including permitted changes to educational details, category and examination city choices. The examination is scheduled for 11 February 2027.\"],[\"supportingUrl\",\"https://www.nta.gov.in/exams/cmat/\"],[\"timing\",\"window\"],[\"title\",\"CMAT 2027 application correction window\"],[\"windowLabel\",\"Correction period\"]]",
     "detailReviewedAt": "2026-12-30"
   },
   "swayam-2026-imb26-city": {
-    "heading": "City information and admit cards are different",
+    "heading": "SWAYAM city slip: course IMB26_MG250",
     "facts": [
       [
-        "Applicable course",
-        "IMB26_MG250 only"
+        "Course",
+        "IMB26_MG250 only, July 2026 semester"
       ],
       [
-        "Examination cycle",
-        "SWAYAM July 2026 semester"
+        "Exam dates",
+        "7, 8 and 9 January 2027"
       ],
       [
-        "Scheduled exam days",
-        "7, 8 and 9 January 2027 in the 5 December notice"
+        "Release",
+        "27 December 2026; advance city slip"
       ],
       [
-        "City-intimation listing",
-        "27 December 2026"
+        "Download",
+        "The notice names exams.nta.nic.in/swayam/; use your application number and password."
+      ],
+      [
+        "Admit card",
+        "Separate issue; this document is only the advance allocation of the city for travel planning."
+      ],
+      [
+        "Helpdesk",
+        "NTA 011-40759000 or swayam@nta.ac.in."
       ]
     ],
-    "context": "The city-intimation slip helps candidates plan travel but does not replace the individual admission document. A city can have several exam venues and the card is needed to establish the specific reporting instructions. The dates in this announcement are limited to the named course; another course may have a completely different timetable.",
+    "context": "A city slip identifies the allocated examination city so registered candidates can plan travel. It does not establish the centre address, reporting time or permission to sit the test. This notice is specifically for the named course code: other SWAYAM courses may have different schedules.",
     "checklist": [
-      "Match the course code on your registration against IMB26_MG250 before using this schedule.",
-      "Follow the issuer’s official city-intimation instructions to confirm the allocated city.",
-      "Plan travel with flexibility until you have the separate admit card and any revised schedule. Do not assume a city allotment identifies the precise centre.",
-      "Return to the official candidate service for the admission document and inspect the printed instructions before test day."
+      "Check that IMB26_MG250 matches your registration before using the January dates.",
+      "Follow the official notice to the candidate service and sign in privately with the application number and password to obtain your city slip.",
+      "Use the allocated city to plan travel, but wait for the separate admit card before selecting the final centre or reporting time.",
+      "Contact the stated NTA helpdesk if the slip is missing, rather than sending credentials through another website."
     ],
-    "limitations": "No candidate-specific city or centre is displayed here, and the notice does not establish dates for other SWAYAM courses.",
-    "reference": "NTA IMB26_MG250 examination-date notice, 5 December 2026; city-intimation notice listing dated 27 December.",
-    "reviewedSource": "[[\"agency\",\"National Testing Agency\"],[\"deadline\",\"2027-01-09\"],[\"deadlineText\",\"7–9 January 2027 (exam days)\"],[\"eligibility\",\"Registered candidates for course IMB26_MG250, not all SWAYAM courses.\"],[\"id\",\"swayam-2026-imb26-city\"],[\"kind\",\"city-slip\"],[\"nextStep\",\"Find the 27 December city notice. Confirm the applicable city and separately download the admit card when released; a city slip is not an admit card.\"],[\"publishedAt\",\"2026-12-27\"],[\"scope\",\"exam\"],[\"sourceUrl\",\"https://www.nta.gov.in/\"],[\"summary\",\"The city-intimation notice covers the named course code. The examination for this course is scheduled on 7–9 January 2027.\"],[\"supportingUrl\",\"https://www.nta.gov.in/cms/uploads/Public_Notice_SWAYAM_Exam_Date_IMB_26_MG_250_05122026_c1e82a97a4.pdf#page=1\"],[\"timing\",\"released\"],[\"title\",\"SWAYAM July 2026 exam city slip: IMB26_MG250\"],[\"windowLabel\",\"Exam scheduled\"]]",
+    "limitations": "Nothing here establishes your personal city allocation or final admit-card release date. Other courses are not covered by this notice.",
+    "reference": "Source: National Testing Agency, Government of India. Signed SWAYAM city notice, 27 December 2026, p1; earlier date notice of 5 December.",
+    "reviewedSource": "[[\"agency\",\"National Testing Agency\"],[\"deadline\",\"2027-01-09\"],[\"deadlineText\",\"7–9 January 2027 (exam days)\"],[\"eligibility\",\"Registered candidates for course IMB26_MG250, not all SWAYAM courses.\"],[\"id\",\"swayam-2026-imb26-city\"],[\"kind\",\"city-slip\"],[\"nextStep\",\"Sign in to the SWAYAM candidate service using your application number and password to download the allocated city slip. The admit card will be issued separately; a city slip is not an admit card.\"],[\"publishedAt\",\"2026-12-27\"],[\"scope\",\"exam\"],[\"sourceUrl\",\"https://nta.ac.in/Download/Notice/Notice_20261227220512.pdf#page=1\"],[\"summary\",\"NTA’s 27 December notice says the advance city slip is available for course IMB26_MG250 only. The course examinations are scheduled for 7–9 January 2027; the separate admit card is not included.\"],[\"supportingUrl\",\"https://www.nta.gov.in/cms/uploads/Public_Notice_SWAYAM_Exam_Date_IMB_26_MG_250_05122026_c1e82a97a4.pdf#page=1\"],[\"timing\",\"released\"],[\"title\",\"SWAYAM July 2026 exam city slip: IMB26_MG250\"],[\"windowLabel\",\"Exam scheduled\"]]",
     "detailReviewedAt": "2026-12-30"
   },
   "ugc-net-2026-dec-provisional-key": {
@@ -187,18 +239,18 @@ export const actionDetails:Readonly<Record<string,NoticeDetail>>={
     "detailReviewedAt": "2026-12-30"
   },
   "cuet-pg-2027-application": {
-    "heading": "Application dates and tentative exam timeline",
+    "heading": "Application dates, eligibility, fees and tentative exam timeline",
     "facts": [
       [
-        "Regular submission and fee",
+        "Regular submission and fee (announced schedule)",
         "21 December 2026–11 January 2027, ending 11:50 pm IST"
       ],
       [
-        "Late submission",
+        "Late submission and fee (announced schedule)",
         "12–15 January 2027, ending 11:50 pm IST; ₹500 late fee under notice conditions"
       ],
       [
-        "Correction",
+        "Correction (announced schedule)",
         "16–18 January 2027, ending 11:50 pm IST"
       ],
       [
@@ -212,18 +264,46 @@ export const actionDetails:Readonly<Record<string,NoticeDetail>>={
       [
         "Programme eligibility",
         "Depends on the chosen participating university, course and test paper"
+      ],
+      [
+        "Eligibility basics",
+        "Bachelor’s degree/equivalent passed or in the final year; individual university programme criteria apply."
+      ],
+      [
+        "Paper selection",
+        "Up to four test papers, matched to the programme and institution’s paper codes."
+      ],
+      [
+        "Exam duration",
+        "90 minutes per paper according to the 2027 bulletin."
+      ],
+      [
+        "Ordinary fee: up to two papers",
+        "General ₹1,400; Gen-EWS/OBC-NCL ₹1,200; SC/ST/third gender ₹1,100; PwD/PwBD ₹1,000; outside India ₹7,000."
+      ],
+      [
+        "Each additional paper",
+        "General ₹700; Gen-EWS/OBC-NCL/SC/ST/third gender/PwD/PwBD ₹600; outside India ₹3,500. Applicable bank processing charges and GST are extra."
+      ],
+      [
+        "Application route",
+        "My NTA profile → CUET PG 2027 → Apply. A separate university admission application is not replaced by the NTA exam form."
+      ],
+      [
+        "One application per candidate",
+        "Submit one form only. NTA warns of strict action for multiple forms and disqualification for noncompliance with application instructions. Its FAQ explains the limited good-faith duplicate exception: NTA retains the successfully paid form; appearing under multiple application numbers is treated as unfair means."
       ]
     ],
-    "context": "A CUET PG test application is separate from satisfying an institution’s admission requirements. Taking the test does not automatically create a university application or guarantee admission. Use the information bulletin to identify the required test paper, and confirm the intended institution’s current programme criteria before payment. The published schedule labels future dates tentative.",
+    "context": "The examination is one route to postgraduate admission at participating institutions; not every programme uses the same paper or qualification. The bulletin lists applicable base and per-paper fees, and a ₹500 additional late fee. NTA labels the published future schedule tentative; later notices may revise these dates.",
     "checklist": [
-      "Choose your target postgraduate programme and university first, then check its eligibility and the required test-paper code.",
-      "Confirm the ordinary fee and permitted test-paper combinations in the bulletin. The extra late fee is not the usual application charge.",
-      "Use the official profile and application instructions, submit only one application and retain its confirmation privately.",
-      "Review your paper selections, fee receipt and any correction opportunity. Check the city and admission notices before making exam-day arrangements."
+      "Identify your intended university, degree programme and required test-paper codes. Select no more than four papers.",
+      "Sign in to your My NTA profile on the official NTA service and select CUET PG 2027. Complete one application only, follow the instructions and check every field before final submission.",
+      "Pay the applicable category and test-paper fee using the available online payment gateway; submit and complete payment by 11 January at 11:50 pm IST, or by 15 January at 11:50 pm IST if using the stated late-fee window. Save the generated confirmation page privately.",
+      "If needed, use the stated 16–18 January correction window before 11:50 pm IST on 18 January. Check future city and admission notices for the paper-specific exam date and shift."
     ],
-    "limitations": "This summary does not establish personal admission eligibility or general category fee amounts. Check the current bulletin and chosen institution.",
-    "reference": "NTA CUET PG application notice dated 21 December 2026, pages 1–2.",
-    "reviewedSource": "[[\"agency\",\"National Testing Agency\"],[\"cutoffTime\",\"23:50\"],[\"deadline\",\"2027-01-11\"],[\"deadlineText\",\"11 January 2027, 11:50 pm IST (regular)\"],[\"eligibility\",\"Applicants seeking postgraduate admission; participating institutions set programme-specific admission criteria.\"],[\"id\",\"cuet-pg-2027-application\"],[\"kind\",\"exam-application\"],[\"nextStep\",\"Read the information bulletin, choose the correct test paper and verify your intended university’s eligibility. Submit on the official NTA portal; confirm any revised dates.\"],[\"publishedAt\",\"2026-12-21\"],[\"scope\",\"exam\"],[\"sourceUrl\",\"https://www.nta.gov.in/cms/uploads/Public_Notice_CUET_PG_2027_b46bf3ff7a.pdf#page=1\"],[\"startDate\",\"2026-12-21\"],[\"summary\",\"NTA announced postgraduate entrance applications from 21 December. The regular application and fee deadline is 11 January, with a separate late-fee window proposed for 12–15 January.\"],[\"timing\",\"window\"],[\"title\",\"CUET PG 2027 applications\"],[\"windowLabel\",\"Regular application period\"]]",
+    "limitations": "University-specific subject criteria and the exact paper date, centre and shift are not determined by the general schedule. The current bulletin and university’s admission requirements govern those details.",
+    "reference": "Source: National Testing Agency, Government of India. 21 December 2026 public notice, pp1–2; CUET PG 2027 information bulletin, physical p5 (fees and dates), application procedure pp70–71; 2027 NTA FAQ p3; NTA CUET PG exam page.",
+    "reviewedSource": "[[\"agency\",\"National Testing Agency\"],[\"cutoffTime\",\"23:50\"],[\"deadline\",\"2027-01-11\"],[\"deadlineText\",\"11 January 2027, 11:50 pm IST (regular)\"],[\"eligibility\",\"Applicants seeking postgraduate admission; participating institutions set programme-specific admission criteria.\"],[\"id\",\"cuet-pg-2027-application\"],[\"kind\",\"exam-application\"],[\"nextStep\",\"Select your institution and required test paper, sign in to My NTA and choose CUET PG 2027. Pay the applicable category fee and save the confirmation page.\"],[\"publishedAt\",\"2026-12-21\"],[\"scope\",\"exam\"],[\"sourceUrl\",\"https://www.nta.gov.in/cms/uploads/Public_Notice_CUET_PG_2027_b46bf3ff7a.pdf#page=1\"],[\"startDate\",\"2026-12-21\"],[\"summary\",\"NTA announced postgraduate entrance applications from 21 December. The regular application and fee deadline is 11 January, with a separate late-fee window proposed for 12–15 January.\"],[\"supportingUrl\",\"https://nta.gov.in/cms/uploads/Information_Bulletion_of_CUET_PG_2027_e9d18801d9.pdf#page=5\"],[\"timing\",\"window\"],[\"title\",\"CUET PG 2027 applications\"],[\"windowLabel\",\"Regular application period\"]]",
     "detailReviewedAt": "2026-12-30"
   },
   "upsc-cbi-dsp-ldce-2027": {
