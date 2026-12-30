@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import JoinCropPanel from '../../components/JoinCropPanel.astro';
 import EditorialGuide from '../../components/EditorialGuide.astro';
 import {toolGuides} from '../../data/guides';
 import {tools} from '../../data/registry';
@@ -15,15 +16,18 @@ const image=tool.type==='image', signature=tool.id==='signature', compress=tool.
   <noscript><p>JavaScript is necessary to process files locally. Enable JavaScript to use this tool.</p></noscript>
   <form id="tool-form">
    <div class="file-box"><label for="file-input">{join?'Choose photograph (JPG or PNG)':image?'Choose JPG or PNG image':convert?'Choose JPG or PNG images':word?'Choose a Word DOCX file':'Choose PDF file'+(merge?'s':'')}</label><input id="file-input" type="file" required accept={image||convert?'image/jpeg,image/png,.jpg,.jpeg,.png':word?'application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx':'application/pdf,.pdf'} multiple={convert||merge}/></div>
+   {join && <JoinCropPanel kind="photo"/>}
    {join && <div class="file-box"><label for="signature-input">Choose signature (JPG or PNG)</label><input id="signature-input" type="file" required accept="image/jpeg,image/png,.jpg,.jpeg,.png"/></div>}
+   {join && <JoinCropPanel kind="signature"/>}
    {image && <>
     <div class="preset-row" aria-label="Example maximum file size"><button type="button" data-kb="20">20 KB</button><button type="button" data-kb="50">50 KB</button><button type="button" data-kb="100">100 KB</button><button type="button" data-kb="200">200 KB</button></div>
     <div class="fields">
      <div class="field"><label for="img-width">Width (px)</label><input id="img-width" type="number" min="1" max="4096" step="1" value={signature?'140':join?'400':undefined} required={join} placeholder="Original / automatic"/><small>{join?'Required for the combined output.':'Optional. Set both for exact output dimensions.'}</small></div>
-     <div class="field"><label for="img-height">Height (px)</label><input id="img-height" type="number" min={join?4:1} max="4096" step="1" value={signature?'60':join?'550':undefined} required={join} placeholder="Original / automatic"/><small>Aspect ratio preserved; padding if both values set.</small></div>
+     <div class="field"><label for="img-height">Height (px)</label><input id="img-height" type="number" min={join?4:1} max="4096" step="1" value={signature?'60':join?'550':undefined} required={join} placeholder="Original / automatic"/><small>{join?"Top 75% photograph; bottom 25% signature. Preview any crop.":"Aspect ratio preserved; padding if both values set."}</small></div>
      <div class="field"><label for="max-kb">Maximum KB (1 KB = 1,000 bytes)</label><input id="max-kb" type="number" min="1" max="15000" step="1" value={signature?'20':compress?'50':undefined} required={compress} placeholder="Optional"/><small>Approximate quality search; never returns an oversized file as success.</small></div>
      <div class="field"><label for="format">Output type</label><select id="format"><option value="image/jpeg">JPEG (.jpg)</option><option value="image/png">PNG (.png)</option></select><small>JPEG usually reaches smaller size limits.</small></div>
     </div>
+    {join && <div class="field"><label for="join-background">Padding background</label><select id="join-background"><option value="white">White (default)</option><option value="transparent" disabled>Transparent (PNG only)</option></select><small>JPEG always uses white padding. Transparent PNG is optional; check your application requirements.</small></div>}
    </>}
    {pdfCompress && <>
     <div class="preset-row" aria-label="Example maximum PDF file size"><button type="button" data-kb="100">100 KB</button><button type="button" data-kb="200">200 KB</button><button type="button" data-kb="500">500 KB</button><button type="button" data-kb="1000">1,000 KB</button></div>

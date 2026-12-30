@@ -21,7 +21,7 @@ jobs:
       - name: Offline registry and range tests
         run: |
           npm test
-          node --test tests/index-policy.test.mjs
+          node --test tests/index-policy.test.mjs tests/join-crop.test.mjs
       - name: Static site build
         run: npm run build
       - name: Check static output and candidate indexing guard
