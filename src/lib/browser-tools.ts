@@ -145,11 +145,13 @@ export function startTool(){
  const output=document.querySelector<HTMLElement>('#tool-output')!,status=document.querySelector<HTMLElement>('#tool-status')!,details=document.querySelector<HTMLElement>('#output-details')!,preview=document.querySelector<HTMLImageElement>('#output-preview')!,download=document.querySelector<HTMLAnchorElement>('#download-output')!;
  const second=document.querySelector<HTMLInputElement>('#signature-input');
  const pdfPreview=document.querySelector<HTMLAnchorElement>('#pdf-preview');
+ const textPreview=document.querySelector<HTMLTextAreaElement>('#extracted-text'),confirmText=document.querySelector<HTMLInputElement>('#confirm-extracted');
+ let pendingDocx:Blob|undefined;
  const get=(id:string)=>(document.getElementById(id) as HTMLInputElement|HTMLSelectElement|null)?.value??'';
  let url:string|undefined,busy=false,generation=0,controller:AbortController|undefined;
  const controls=Array.from(form.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLButtonElement>('input,select,button'));
  function cancelRun(){generation++;controller?.abort();controller=undefined;busy=false;for(const control of controls)control.disabled=false;}
- function clear(){if(url)URL.revokeObjectURL(url);url=undefined;output.hidden=true;preview.hidden=true;preview.removeAttribute('src');download.removeAttribute('href');pdfPreview?.removeAttribute('href');details.textContent='';}
+ function clear(){if(url)URL.revokeObjectURL(url);url=undefined;output.hidden=true;preview.hidden=true;preview.removeAttribute('src');download.removeAttribute('href');pdfPreview?.removeAttribute('href');details.textContent='';pendingDocx=undefined;if(textPreview)textPreview.value='';if(confirmText)confirmText.checked=false;if(mode==='pdf-to-word')download.hidden=true;}
  const crop=mode==='join-photo-signature'?mountJoinCrop(root,loadBitmap,clear):undefined;
  function tell(message:string,error=false){status.textContent=message;status.classList.toggle('error',error)}
  const initial=()=>tell('Choose '+(second?'a photo and signature':mode.includes('image')||mode==='signature'?'an image or supported files':mode==='word-to-pdf'?'a DOCX file':'PDF file(s)')+' to get started.');
@@ -157,6 +159,11 @@ export function startTool(){
  second?.addEventListener('change',()=>{clear();tell(second.files?.length?'Signature selected. Ready to process locally.':'Choose a signature to get started.');});
  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-kb]'))button.addEventListener('click',()=>{const kb=document.querySelector<HTMLInputElement>('#max-kb');if(kb){kb.value=button.dataset.kb||'';clear();tell('Maximum file size set to '+kb.value+' KB.');}});
  form.addEventListener('input',e=>{if(e.target!==input)clear()});
+ confirmText?.addEventListener('change',()=>{
+  if(url)URL.revokeObjectURL(url);url=undefined;download.removeAttribute('href');download.hidden=true;
+  if(confirmText.checked&&pendingDocx){url=URL.createObjectURL(pendingDocx);download.href=url;download.download='sarkarpe-output.docx';download.hidden=false;tell('Download available. Keep and verify your original PDF.');}
+  else tell('Review the full extracted text and confirm before downloading.');
+ });
  form.addEventListener('reset',()=>{cancelRun();crop?.clear();clear();initial()});
  window.addEventListener('pagehide',()=>{
   cancelRun();
@@ -189,6 +196,10 @@ export function startTool(){
     if(selected.length!==1)fail('Choose exactly one DOCX file.');
     const {convertDocx}=await import('./docx-to-pdf');
     checkAbort(signal);result=await convertDocx(selected[0],signal);
+   }else if(mode==='pdf-to-word'){
+    if(selected.length!==1)fail('Choose exactly one PDF.');
+    const {pdfToWord}=await import('./pdf-to-word');
+    checkAbort(signal);result=await pdfToWord(selected[0],signal);
    }else{
     if(!['image-to-pdf','merge-pdf','split-pdf','compress-pdf'].includes(mode))fail('This tool is not available.');
     const max=mode==='compress-pdf'?safeInteger(kb,1,30000,'Maximum KB'):undefined;
@@ -196,18 +207,20 @@ export function startTool(){
     result=await processPdf(mode,selected,range,signal,max?max*1000:undefined);
    }
    if(run!==generation||signal.aborted)return;
-   url=URL.createObjectURL(result.blob);download.href=url;download.download='sarkarpe-output.'+result.ext;
+   if(mode==='pdf-to-word'&&'previewText' in result&&textPreview){
+    pendingDocx=result.blob;textPreview.value=result.previewText;download.hidden=true;
+   }else{url=URL.createObjectURL(result.blob);download.href=url;download.download='sarkarpe-output.'+result.ext;}
    details.textContent=result.size+' · '+(result.blob.size/1000).toFixed(2)+' KB ('+result.blob.size+' bytes)';
-   if(pdfPreview&&mode==='word-to-pdf')pdfPreview.href=url;
-   if(result.ext!=='pdf'){preview.src=url;preview.hidden=false;}
-   output.hidden=false;tell('Ready. Download the output and verify the official requirements.');
+   if(pdfPreview&&mode==='word-to-pdf')pdfPreview.href=url!;
+   if(result.ext==='png'||result.ext==='jpg'){preview.src=url!;preview.hidden=false;}
+   output.hidden=false;tell(mode==='pdf-to-word'?'Review the full extracted text and confirm before downloading.':'Ready. Download the output and verify the official requirements.');
   }catch(error){
    if(run!==generation||signal.aborted)return;
    clear();
    // Only our own validated messages are meaningful. Library errors may expose
    // document details; show a fixed generic message for unexpected failures.
    const msg=error instanceof Error?error.message:'';
-   const safe=/^(DOCX: |The selected|Choose |Each |Image is too|Output dimensions|Canvas is |This browser|The browser|Enter |Use |Page range|Do not repeat|The PDF|The selected output|PDF file|Select |Combined output|Output exceeds|PDF processing|Width must|Height must|Maximum KB must|This tool)/.test(msg);
+   const safe=/^(PDF to Word: |DOCX: |The selected|Choose |Each |Image is too|Output dimensions|Canvas is |This browser|The browser|Enter |Use |Page range|Do not repeat|The PDF|The selected output|PDF file|Select |Combined output|Output exceeds|PDF processing|Width must|Height must|Maximum KB must|This tool)/.test(msg);
    tell(safe?msg:'Unable to prepare this file. Try a smaller supported file or different settings.',true);
   }finally{if(run===generation){busy=false;controller=undefined;for(const control of controls)control.disabled=false;}}
  });
