@@ -420,7 +420,7 @@ export const resultSourceHindi: Record<string,string[]> = {
   ],
   "railway-portal": [
     "रेलवे भर्ती सूचनाएँ",
-    "केंद्रीय भर्ती सूचना स्रोत। अपने आवेदन का क्षेत्र और बोर्डपुष्टि करें।"
+    "केंद्रीय भर्ती सूचना स्रोत। अपने आवेदन का क्षेत्र और बोर्ड की पुष्टि करें।"
   ],
   "upsc-portal": [
     "UPSC परिणाम और अंकपत्र",
@@ -589,7 +589,7 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
     },
     "vacancy": {
       "en": "14 tentative vacancies stated in the 16 December examination notice; departmental rules apply.",
-      "hi": "16 दिसंबर की परीक्षा सूचना में 14 अस्थायी रिक्तियाँ; विभागीय नियम लागू।"
+      "hi": "16 दिसंबर की परीक्षा सूचना में 14 संभावित रिक्तियाँ; विभागीय नियम लागू।"
     },
     "deadlineText": {
       "en": "5 January 2027, 6 pm IST",
@@ -657,7 +657,7 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
     },
     "vacancy": {
       "en": "52 driver posts in the advertisement; vacancies are tentative.",
-      "hi": "विज्ञापन में 52 चालक पद; रिक्तियाँ अस्थायी हैं।"
+      "hi": "विज्ञापन में 52 चालक पद; रिक्तियों की संख्या अनंतिम है।"
     },
     "region": {
       "en": "Goa",
@@ -699,7 +699,7 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
     },
     "vacancy": {
       "en": "5 advertised posts; vacancies are tentative.",
-      "hi": "5 विज्ञापित पद; रिक्तियाँ अस्थायी हैं।"
+      "hi": "5 विज्ञापित पद; रिक्तियों की संख्या अनंतिम है।"
     },
     "region": {
       "en": "Goa",
@@ -741,7 +741,7 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
     },
     "vacancy": {
       "en": "27 advertised posts; vacancies are tentative.",
-      "hi": "27 विज्ञापित पद; रिक्तियाँ अस्थायी हैं।"
+      "hi": "27 विज्ञापित पद; रिक्तियों की संख्या अनंतिम है।"
     },
     "region": {
       "en": "Goa",
