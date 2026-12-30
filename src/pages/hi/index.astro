@@ -2,23 +2,20 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import HindiNoticeBoard from '../../components/HindiNoticeBoard.astro';
+import PortalOverview from '../../components/PortalOverview.astro';
 import HindiSources from '../../components/HindiSources.astro';
 import HindiToolCards from '../../components/HindiToolCards.astro';
 import {sections} from '../../data/registry';
 import {sectionHindi} from '../../data/hindi';
 ---
 <Base title="सरकारी नौकरी, परीक्षा परिणाम, योजनाएँ और मुफ़्त दस्तावेज़ उपकरण" description="सरकारी भर्ती, परीक्षा अपडेट, प्रवेश पत्र और योजनाओं की आधिकारिक जानकारी खोजें। मुफ्त दस्तावेज़ उपकरण आपके ब्राउज़र में चलते हैं।" noindex={true}>
- <section class="hero home-hero"><div class="wrap hero-grid">
-  <div class="hero-copy"><div class="hero-kicker"><span></span> भारत · सार्वजनिक जानकारी</div><h1>सरकारी नौकरियाँ, परीक्षा अपडेट<br/><em>और मुफ़्त दस्तावेज़ उपकरण।</em></h1><p>तारीख वाली आधिकारिक सूचनाएँ खोजें, शर्तें और अंतिम तारीख जाँचें, और अपनी आवेदन फ़ाइलें मुफ़्त में तैयार करें। हम एक स्वतंत्र पोर्टल हैं।</p>
+ <section class="hero home-hero portal-hero"><div class="wrap hero-grid">
+  <div class="hero-copy"><div class="hero-kicker"><span></span> भारत · सार्वजनिक जानकारी</div><h1>सरकारी नौकरियाँ, परीक्षा अपडेट<br/><em>और मुफ़्त दस्तावेज़ उपकरण।</em></h1><p>मूल सरकारी सूचनाएँ, आखिरी तारीख और ज़रूरी जानकारी देखें। आवेदन की फ़ाइलें मुफ़्त तैयार करें। हम स्वतंत्र पोर्टल हैं।</p>
    <div class="hero-actions"><a class="button primary" href="/hi/jobs/">सरकारी नौकरियाँ देखें <Icon name="arrow" size={19}/></a><a class="button secondary" href="/hi/tools/"><Icon name="lock" size={18}/> दस्तावेज़ तैयार करें</a></div>
   </div>
-  <div class="hero-side" aria-label="SarkarPe कैसे काम करता है"><div class="hero-panel-head"><span class="hero-panel-dot"></span> आवेदन के तीन कदम</div>
-    <div class="journey"><span>01</span><div><strong>सही स्रोत खोजें</strong><small>सरकारी मूल सूचनाएँ खोलें</small></div></div>
-    <div class="journey"><span>02</span><div><strong>शर्तें जाँचें</strong><small>तारीख, पात्रता और फ़ाइल फ़ॉर्मेट की पुष्टि करें</small></div></div>
-    <div class="journey"><span>03</span><div><strong>फ़ाइलें तैयार करें</strong><small>मुफ़्त ब्राउज़र उपकरण उपयोग करें; फ़ाइल आपके उपकरण पर रहती है</small></div></div>
-    <div class="hero-panel-foot"><Icon name="shield" size={20}/> आवेदन केवल आधिकारिक पोर्टल से करें।</div>
-  </div>
+
  </div></section>
+ <PortalOverview hi={true}/>
  <div class="wrap section home-actions"><HindiNoticeBoard/></div>
  <section class="wrap section"><div class="section-heading"><div><span class="eyebrow">आवेदन गाइड</span><h2>सरकारी सेवाएँ</h2><p>आधार, PAN, भूमि रिकॉर्ड और पासपोर्ट: क्या तैयार करना है और कौन-सा आधिकारिक रास्ता अपनाना है, समझें।</p></div><a class="text-link" href="/hi/government-services/">सभी गाइड देखें <Icon name="arrow" size={17}/></a></div><div class="category-grid"><a class="category-card" href="/hi/government-services/"><h3>आधार अपडेट</h3><p>मोबाइल, पता, फोटो, ईमेल और पहली बार नामांकन।</p></a><a class="category-card" href="/hi/government-services/"><h3>Instant e-PAN</h3><p>पात्रता, DigiLocker प्रमाण और आधिकारिक स्थिति जाँच।</p></a><a class="category-card" href="/hi/government-services/"><h3>भूमि रिकॉर्ड</h3><p>राज्य के अनुसार रिकॉर्ड, नक्शे और नामांतरण।</p></a><a class="category-card" href="/hi/government-services/"><h3>नया पासपोर्ट</h3><p>ऑनलाइन आवेदन, अपॉइंटमेंट और दस्तावेज़ जाँच।</p></a></div></section>
  <section class="wrap section home-tools"><div class="section-heading"><div><span class="eyebrow">मुफ़्त उपकरण</span><h2>मुफ़्त PDF और इमेज उपकरण</h2><p>इमेज आकार बदलें, फ़ाइल छोटी करें, समर्थित DOCX बदलें या PDF व्यवस्थित करें। फ़ाइल आपके उपकरण पर रहती है।</p></div><a class="text-link" href="/hi/tools/">सभी उपकरण <Icon name="arrow" size={17}/></a></div><HindiToolCards/></section>
