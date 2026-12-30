@@ -35,6 +35,8 @@ jobs:
           test -s dist/tools/word-to-pdf/index.html
           test -s dist/tools/organize-pdf/index.html
           test -s dist/tools/pdf-to-word/index.html
+          test -s dist/tools/image-editor/index.html
+          grep -Fq 'name="robots" content="noindex,follow"' dist/tools/image-editor/index.html
           test -s dist/_licenses/pdfjs-dist.txt
           grep -q 'Disallow: /' dist/robots.txt
           grep -Fq 'name="robots" content="noindex,follow"' dist/index.html
@@ -43,6 +45,7 @@ jobs:
           grep -q 'https://sarkarpe.com/tools/word-to-pdf/' dist/sitemap.xml
           grep -q 'https://sarkarpe.com/tools/organize-pdf/' dist/sitemap.xml
           grep -q 'https://sarkarpe.com/tools/pdf-to-word/' dist/sitemap.xml
+          grep -q 'https://sarkarpe.com/tools/image-editor/' dist/sitemap.xml
           test -s dist/updates/upsc-16-2026/index.html
           grep -Fq 'name="robots" content="noindex,follow"' dist/updates/upsc-16-2026/index.html
           if grep -Fq '/updates/' dist/sitemap.xml; then exit 1; fi
@@ -137,6 +140,9 @@ jobs:
           check_headers www.sarkarpe.com /tools/organize-pdf/ 200 yes
           check_headers feature.sarkarpe.example.workers.dev /tools/organize-pdf/ 200 yes
           check_headers sarkarpe.com /tools/pdf-to-word/ 200 no
+          check_headers sarkarpe.com /tools/image-editor/ 200 no
+          check_headers feature.sarkarpe.example.workers.dev /tools/image-editor/ 200 yes
+          check_headers www.sarkarpe.com /tools/image-editor/ 200 yes
           check_headers feature.sarkarpe.example.workers.dev /tools/pdf-to-word/ 200 yes
           check_headers www.sarkarpe.com /tools/word-to-pdf/ 200 yes
           check_headers feature.sarkarpe.example.workers.dev /tools/word-to-pdf/ 200 yes
