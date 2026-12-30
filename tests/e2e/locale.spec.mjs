@@ -62,3 +62,22 @@ test('without JavaScript both language links remain navigable and no prompt trap
  const ctx=await browser.newContext({baseURL:'http://127.0.0.1:4321',javaScriptEnabled:false,storageState:clean});const page=await ctx.newPage();await page.goto('/results/');
  await expect(page.locator('dialog.locale-dialog')).toBeHidden();await page.locator('[data-language-panel] > a[data-language-choice="hi"]').click();await expect(page).toHaveURL(/\/hi\/results\/$/);await expect(page.locator('h1')).toHaveText('परीक्षा परिणाम');await ctx.close();
 });
+
+test('Hindi government service guides preserve source permissions, charges and exact language links',async({page,request})=>{
+ await page.goto('/hi/government-services/');
+ const guide=page.getByRole('link',{name:/आधार की फोटो या ईमेल बदलें/});await expect(guide).toHaveAttribute('href','/hi/government-services/aadhaar-photo-email-update/');await guide.click();
+ await expect(page.locator('h1')).toHaveText('आधार की फोटो या ईमेल बदलें');
+ await expect(page.getByRole('heading',{name:'आधिकारिक शुल्क और समय'})).toBeVisible();
+ await expect(page.locator('.service-article')).toContainText('1 जुलाई से 31 दिसंबर 2026');
+ await expect(page.locator('.service-article')).toContainText('₹125');await expect(page.locator('.service-article')).toContainText('₹75');
+ await expect(page.locator('a[href="https://www.pib.gov.in/"]')).toHaveCount(0);
+ await expect(page.locator('[data-language-panel] > a[data-language-choice="en"]')).toHaveAttribute('href','/government-services/aadhaar-photo-email-update/');
+ await page.locator('[data-language-panel] > a[data-language-choice="en"]').click();
+ await expect(page.locator('html')).toHaveAttribute('lang','en');
+ await expect(page.locator('h1')).toContainText('Aadhaar');
+ for(const route of HINDI_ROUTES.filter(r=>r.startsWith('/hi/government-services/')&&r!=='/hi/government-services/')){
+ const res=await request.get(route);expect(res.status()).toBe(200);const source=await res.text();
+ expect(source,route).not.toContain('इस गाइड की मूल जानकारी बदल गई है');
+ expect(source).toContain('आधिकारिक शुल्क और समय');expect(source).toContain('अपनी जानकारी सुरक्षित रखें');expect(source).toContain('noindex,follow');
+ }
+});
