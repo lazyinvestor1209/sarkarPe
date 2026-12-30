@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {PDFDocument,PDFName,PDFString,StandardFonts,PDFArray,degrees} from 'pdf-lib';
+import {PDFDocument,PDFName,PDFString,StandardFonts,PDFArray,degrees,rgb} from 'pdf-lib';
 import {readFile} from 'node:fs/promises';
 
 async function sample(widths,rotation=0){
@@ -44,4 +44,43 @@ test('rejects special PDFs and terminates delayed local work',async({page})=>{
  await page.locator('#organizer-export').click();await expect(page.locator('#organizer-status')).toContainText('Preparing');
  await page.locator('#organizer-clear').click();expect(await page.evaluate(()=>window.__organizerTerminated)).toBe(true);
  await page.waitForTimeout(950);await expect(page.locator('#organizer-download')).not.toHaveAttribute('href',/.+/);await expect(page.locator('#organizer-files')).toHaveValue('');
+});
+
+for(const width of [320,390,1440])test('single local visual page preview renders real pixels, reflects rotation and clears at '+width,async({page})=>{
+ await page.setViewportSize({width,height:900});const foreign=[];
+ page.on('request',r=>{const u=new URL(r.url());if(!['blob:','data:'].includes(u.protocol)&&(u.origin!=='http://127.0.0.1:4321'||r.method()!=='GET'))foreign.push(r.method()+' '+u.origin)});
+ await page.goto('/tools/organize-pdf/');
+ const doc=await PDFDocument.create(),p=doc.addPage([200,300]);
+ p.drawRectangle({x:20,y:20,width:80,height:70,color:rgb(1,0,0)});
+ const raw=await input(doc,'preview.pdf');
+ await page.locator('#organizer-files').setInputFiles(raw);
+ const row=page.locator('[data-page-id="0:0"]'),panel=page.locator('#organizer-preview'),canvas=panel.locator('canvas');
+ await expect(row).toBeVisible({timeout:30000});
+ await row.getByRole('button',{name:'Preview output page 1'}).click();
+ await expect(canvas).toBeVisible({timeout:30000});await expect(panel.getByText(/preview ready/)).toBeVisible();
+ const inspect=()=>canvas.evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let red=0;for(let i=0;i<d.length;i+=4)if(d[i]>220&&d[i+1]<30&&d[i+2]<30)red++;return {w:c.width,h:c.height,red};});
+ const first=await inspect();expect(first.w).toBeLessThan(first.h);expect(first.h).toBeLessThanOrEqual(768);expect(first.red).toBeGreaterThan(1000);
+ await panel.getByRole('button',{name:'Close preview'}).click();
+ await expect(panel).toBeHidden();await expect(canvas).toHaveCount(0);await expect(row.getByRole('button',{name:'Preview output page 1'})).toBeFocused();
+ await row.getByRole('button',{name:'Rotate output page 1 clockwise'}).click();await row.getByRole('button',{name:'Preview output page 1'}).click();
+ await expect(canvas).toBeVisible({timeout:30000});const rotated=await inspect();expect(rotated.w).toBe(first.h);expect(rotated.h).toBe(first.w);expect(rotated.red).toBeGreaterThan(1000);
+ await expect(panel.getByText(/90°/)).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.locator('#organizer-restore').click();await expect(panel).toBeHidden();await expect(canvas).toHaveCount(0);
+ await row.getByRole('button',{name:'Preview output page 1'}).click();await expect(canvas).toBeVisible({timeout:30000});
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+ await expect(panel).toBeHidden();await expect(canvas).toHaveCount(0);await expect(page.locator('#organizer-files')).toHaveValue('');
+ expect(foreign).toEqual([]);
+});
+test('closing a pending visual preview terminates the local worker and prevents late display',async({page})=>{
+ await page.goto('/tools/organize-pdf/');
+ await page.locator('#organizer-files').setInputFiles(await input(await sample([210,220]),'valid.pdf'));
+ await expect(page.locator('#organizer-pages li')).toHaveCount(2,{timeout:30000});
+ await page.evaluate(()=>{const Original=window.Worker;window.__previewStarted=false;window.__previewTerminated=false;window.Worker=class extends Original{constructor(...args){super(...args);window.__previewStarted=true}postMessage(...args){setTimeout(()=>{if(!this.__stopped)super.postMessage(...args)},800)}terminate(){this.__stopped=true;window.__previewTerminated=true;return super.terminate()}}});
+ await page.getByRole('button',{name:'Preview output page 1'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__previewStarted)).toBe(true);
+ await page.getByRole('button',{name:'Close preview'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__previewTerminated)).toBe(true);
+ await expect(page.locator('#organizer-preview')).toBeHidden();await expect(page.locator('#organizer-preview canvas')).toHaveCount(0);
+ await page.waitForTimeout(900);await expect(page.locator('#organizer-preview canvas')).toHaveCount(0);
+ await expect(page.locator('#organizer-export')).toBeEnabled();
 });
