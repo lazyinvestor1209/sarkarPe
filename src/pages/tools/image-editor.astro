@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import EditorialGuide from '../../components/EditorialGuide.astro';
+import {toolGuides} from '../../data/guides';
+import '../../styles/image-editor.css';
+---
+<Base title="Free Image Editor – Crop, Rotate, Resize & Custom Canvas" description="Create a custom image canvas or edit a photo with crop, fit, position, rotation, flips, background and live previews. Free JPG and PNG export, locally in your browser without uploads.">
+ <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/tools/">Free PDF &amp; Image Tools</a><span>/</span>Image editor</div><div class="page-title"><span class="icon-tile"><Icon name="image" size={26}/></span><div><span class="eyebrow">FREE · PRIVATE BROWSER TOOL</span><h1>Free Image Editor</h1><p>Crop, rotate, reposition and resize your photo, or create a blank canvas. Preview changes before downloading. No file uploads.</p></div></div></div></section>
+ <section class="wrap section tool-page editor-page">
+  <div class="workbench" data-image-editor>
+   <h2>Design your image</h2><p class="intro">Choose a photo or begin with a blank canvas. Everything is processed on your device.</p>
+   <noscript><p>Enable JavaScript to use this local editor.</p></noscript>
+   <form id="editor-form" autocomplete="off">
+    <div class="file-box editor-file"><span class="icon-tile soft"><Icon name="image"/></span><div><label for="editor-file">Choose one still JPG, PNG or WebP image</label><input id="editor-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"/><small>Up to 15 MB, 4096 px on either edge, 16 megapixels.</small></div></div>
+    <button class="button secondary" id="editor-blank" type="button">Create blank canvas</button>
+    <fieldset class="editor-panel"><legend>Canvas size &amp; background</legend>
+     <div class="preset-row" aria-label="Example canvas sizes"><button type="button" data-editor-size="200x230">200 × 230 px</button><button type="button" data-editor-size="140x60">140 × 60 px</button><button type="button" data-editor-size="1080x1080">1080 × 1080 px</button><button type="button" data-editor-size="1080x1350">1080 × 1350 px</button></div>
+     <small>Example sizes, not official requirements.</small>
+     <div class="editor-fields">
+      <div class="field"><label for="editor-width">Width (px)</label><input id="editor-width" type="number" min="1" max="4096" step="1" value="800" required inputmode="numeric"/></div>
+      <div class="field"><label for="editor-height">Height (px)</label><input id="editor-height" type="number" min="1" max="4096" step="1" value="600" required inputmode="numeric"/></div>
+      <div class="field"><label for="editor-format">Output format</label><select id="editor-format"><option value="image/png">PNG</option><option value="image/jpeg">JPG / JPEG</option></select></div>
+      <div class="field"><label for="editor-background">Canvas background colour</label><input id="editor-background" type="color" value="#ffffff"/></div>
+     </div>
+     <label class="editor-check"><input id="editor-transparent" type="checkbox"/> Transparent background (PNG only)</label>
+     <div class="field" id="editor-jpeg-quality" hidden><label for="editor-quality">JPEG quality <output id="editor-quality-value" for="editor-quality">90%</output></label><input id="editor-quality" type="range" min="1" max="100" step="1" value="90"/><small>Lower quality may produce a smaller file.</small></div>
+    </fieldset>
+    <fieldset class="editor-panel" id="editor-image-controls" disabled><legend>Photo editing</legend>
+     <div class="editor-fields"><div class="field"><label for="editor-fit">Fit mode</label><select id="editor-fit"><option value="contain">Fit whole selected area</option><option value="cover">Fill canvas (trim excess)</option></select></div><div class="field"><label for="editor-rotation">Rotate clockwise</label><select id="editor-rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div></div>
+     <div class="editor-flips"><label class="editor-check"><input id="editor-flip-x" type="checkbox"/> Flip horizontally</label><label class="editor-check"><input id="editor-flip-y" type="checkbox"/> Flip vertically</label></div>
+     <p class="intro">Crop the source photo first, then rotate, flip and fit the retained area. No stretching.</p>
+     <div class="editor-fields editor-sliders">
+      {['left','right','top','bottom'].map(side=><div class="field"><label for={'editor-'+side}>Trim {side} <output id={'editor-'+side+'-value'} for={'editor-'+side}>0%</output></label><input id={'editor-'+side} type="range" min="0" max="99" step="1" value="0"/><small>Percentage of original photo edge</small></div>)}
+      <div class="field"><label for="editor-x">Horizontal position <output id="editor-x-value" for="editor-x">50%</output></label><input id="editor-x" type="range" min="0" max="100" step="1" value="50"/><small>Left to right</small></div>
+      <div class="field"><label for="editor-y">Vertical position <output id="editor-y-value" for="editor-y">50%</output></label><input id="editor-y" type="range" min="0" max="100" step="1" value="50"/><small>Top to bottom</small></div>
+     </div>
+     <button type="button" class="button secondary" id="editor-original-size">Use cropped and rotated size</button>
+    </fieldset>
+    <div id="editor-workspace" class="editor-preview-grid" hidden>
+     <figure id="editor-original-box" hidden><figcaption>Original</figcaption><canvas id="editor-original" width="1" height="1" role="img" aria-label="Original image preview">Your browser cannot display a canvas.</canvas><small id="editor-source-info"></small></figure>
+     <figure><figcaption>Edited canvas · live preview</figcaption><canvas id="editor-preview" width="1" height="1" role="img" aria-label="Edited canvas preview">Your browser cannot display a canvas.</canvas><small id="editor-details" aria-live="polite"></small></figure>
+    </div>
+    <div class="tool-buttons"><button class="button primary" id="editor-generate" type="submit" disabled>Prepare image <Icon name="arrow" size={19}/></button><button class="button secondary" type="reset">Clear editor</button></div>
+    <p id="editor-status" class="tool-status" role="status" aria-live="polite">Choose an image or create a blank canvas.</p>
+   </form>
+   <div class="tool-output" id="editor-output" hidden><p id="editor-result-info"></p><a class="download" id="editor-download" download>Download edited image <Icon name="arrow" size={18}/></a></div>
+  </div>
+  <aside class="sidebar-card"><span class="icon-tile"><Icon name="lock" size={24}/></span><h2>Free, private editing</h2><p>The full editor works in your browser. No uploads, sign-in, remote AI or paid service. Your original image is not changed.</p><ul><li>Still JPG, PNG and WebP only; animated or invalid images are refused. Export JPG or PNG.</li><li>Preview is scaled to fit the screen. Download uses the exact selected canvas dimensions.</li><li>JPEG cannot store transparency. PNG can keep transparent padding.</li><li>Re-encoding does not copy the source metadata. Keep your original file.</li><li>The tool does not remove a subject's background, verify a photograph or certify application compliance.</li></ul><a class="text-link" href="/privacy/">Privacy policy <Icon name="arrow" size={16}/></a></aside>
+ </section>
+ <div class="wrap editorial-tool-content"><EditorialGuide guide={toolGuides['image-editor']}/></div>
+</Base>
+<script>import '../../lib/image-editor';</script>

@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {PDFDocument} from 'pdf-lib';
 import fs from 'node:fs/promises';
-const routes=['/','/jobs/','/results/','/admit-cards/','/schemes/','/policy/','/tools/','/tools/resize-image/','/tools/compress-image/','/tools/signature/','/tools/image-to-pdf/','/tools/word-to-pdf/','/tools/pdf-to-word/','/tools/merge-pdf/','/tools/split-pdf/','/tools/compress-pdf/','/tools/join-photo-signature/','/tools/organize-pdf/','/about/','/contact/','/privacy/','/terms/'];
+const routes=['/','/jobs/','/results/','/admit-cards/','/schemes/','/policy/','/tools/','/tools/image-editor/','/tools/resize-image/','/tools/compress-image/','/tools/signature/','/tools/image-to-pdf/','/tools/word-to-pdf/','/tools/pdf-to-word/','/tools/merge-pdf/','/tools/split-pdf/','/tools/compress-pdf/','/tools/join-photo-signature/','/tools/organize-pdf/','/about/','/contact/','/privacy/','/terms/'];
 for(const width of [320,390,1440]){
  test('all static routes, disclosure and responsive width '+width,async ({page})=>{
   await page.setViewportSize({width,height:900});
@@ -19,7 +19,7 @@ for(const width of [320,390,1440]){
 test('every discovered free tool has matching visible label and metadata, without opening indexing',async({page})=>{
  await page.goto('/tools/');
  const cards=await page.locator('.tools-grid .tool-card').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),label:a.querySelector('h2').textContent.trim()})));
- expect(cards.length).toBeGreaterThanOrEqual(15);
+ expect(cards.length).toBeGreaterThanOrEqual(16);
  expect(new Set(cards.map(c=>c.href)).size).toBe(cards.length);
  const titles=new Set(),descriptions=new Set();
  for(const card of cards){

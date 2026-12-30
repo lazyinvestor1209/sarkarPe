@@ -3,11 +3,11 @@ export const sectionHindi: Record<string, {label:string; short:string; descripti
   "jobs": {
     "label": "सरकारी नौकरियाँ",
     "short": "नौकरियाँ",
-    "description": "भर्ती की आधिकारिक सूचनाएँ, पात्रता और आवेदन पोर्टल खोजें।",
+    "description": "भर्ती के सरकारी नोटिस, कौन आवेदन कर सकता है और आवेदन कहाँ करें, देखें।",
     "guide": [
-      "भर्ती संस्था की मूल सूचना पढ़ें। पूरी विज्ञप्ति में पात्रता, उम्र की गणना की तारीख, आवेदन शुल्क और अंतिम समय देखें।",
-      "पदों और आरक्षण नियमों की पुष्टि उसी विज्ञप्ति से करें, सोशल मीडिया के स्क्रीनशॉट से नहीं।",
-      "भर्ती संस्था की आधिकारिक वेबसाइट से आवेदन करें। जमा किया हुआ आवेदन और रसीद सुरक्षित रखें।"
+      "भर्ती करने वाली संस्था का मूल नोटिस पढ़ें। उसमें योग्यता, उम्र गिनने की तारीख, आवेदन शुल्क और आखिरी समय देखें।",
+      "पदों और आरक्षण के नियम उसी नोटिस में जाँचें, सोशल मीडिया के स्क्रीनशॉट से नहीं।",
+      "भर्ती करने वाली संस्था की सरकारी वेबसाइट से आवेदन करें। जमा किया आवेदन और रसीद सुरक्षित रखें।"
     ]
   },
   "results": {
@@ -15,8 +15,8 @@ export const sectionHindi: Record<string, {label:string; short:string; descripti
     "short": "परिणाम",
     "description": "आधिकारिक परीक्षा परिणाम और मेरिट सूची के पेज खोलें।",
     "guide": [
-      "परिणाम खोलने से पहले परीक्षा का सही नाम, वर्ष, चरण और विज्ञापन संख्या पहचानें।",
-      "मूल परिणाम सूचना और बाद के संशोधन देखें। शॉर्टलिस्ट, स्कोरकार्ड और अंतिम चयन अलग-अलग चरण हैं।",
+      "रिज़ल्ट खोलने से पहले परीक्षा का सही नाम, साल, चरण और विज्ञापन नंबर जाँचें।",
+      "मूल रिज़ल्ट नोटिस और बाद में हुए बदलाव देखें। शॉर्टलिस्ट, स्कोरकार्ड और अंतिम चयन अलग-अलग चरण हैं।",
       "अपना रोल नंबर, अंक और निजी जानकारी सार्वजनिक न करें। लॉगिन केवल आधिकारिक पोर्टल पर करें।"
     ]
   },
@@ -26,17 +26,17 @@ export const sectionHindi: Record<string, {label:string; short:string; descripti
     "description": "परीक्षा शहर और प्रवेश पत्र की आधिकारिक जानकारी देखें।",
     "guide": [
       "आधिकारिक भर्ती वेबसाइट पर परीक्षा का सही नाम, चरण, तारीख और क्षेत्र देखें।",
-      "प्रवेश पत्र डाउनलोड करने के लिए आधिकारिक निर्देशों का पालन करें। अनधिकृत पेज पर पंजीकरण संख्या न डालें।",
+      "प्रवेश पत्र डाउनलोड करने के लिए आधिकारिक निर्देशों का पालन करें। गैर-आधिकारिक पेज पर रजिस्ट्रेशन नंबर न डालें।",
       "प्रवेश पत्र पर छपे रिपोर्टिंग समय, पहचान पत्र और अनुमत सामान के निर्देश पढ़ें।"
     ]
   },
   "schemes": {
     "label": "सरकारी योजनाएँ",
     "short": "योजनाएँ",
-    "description": "लाभ, छात्रवृत्तियाँ और पात्रता संबंधी आधिकारिक जानकारी खोजें।",
+    "description": "सरकारी लाभ, छात्रवृत्ति और कौन आवेदन कर सकता है, यह जानकारी देखें।",
     "guide": [
-      "योजना का आधिकारिक पोर्टल और वर्तमान दिशा-निर्देश पढ़ें। पात्रता राज्य, आयु, आय और अन्य शर्तों पर निर्भर हो सकती है।",
-      "देखें कि आपके आवेदक वर्ग के लिए आवेदन खुले हैं या नहीं और अंतिम तारीख क्या है।",
+      "योजना की सरकारी वेबसाइट और अभी लागू नियम पढ़ें। आवेदन करने की शर्तें राज्य, उम्र, आय और अन्य बातों पर निर्भर हो सकती हैं।",
+      "देखें कि आपकी श्रेणी के लिए आवेदन खुले हैं या नहीं और आखिरी तारीख क्या है।",
       "आधिकारिक प्रक्रिया अपनाएँ। आधार, बैंक लॉगिन या OTP किसी तीसरे पक्ष को न दें।"
     ]
   },
@@ -45,9 +45,9 @@ export const sectionHindi: Record<string, {label:string; short:string; descripti
     "short": "नीति",
     "description": "आधिकारिक घोषणाएँ, राजपत्र और सार्वजनिक जानकारी पढ़ें।",
     "guide": [
-      "जारी करने वाले मंत्रालय और मूल प्रकाशन तारीख की पहचान करें। प्रेस विज्ञप्ति, योजना के दिशा-निर्देश और कानून अलग दस्तावेज हैं।",
-      "मूल सूचना और संशोधन देखें। सारांश में कुछ शर्तें छूट सकती हैं या समय के साथ बदल सकती हैं।",
-      "औपचारिक आवश्यकताओं के लिए सरकारी प्रकाशन देखें और संदेह होने पर जारी करने वाली संस्था से पूछें।"
+      "नोटिस किस मंत्रालय ने और किस तारीख को जारी किया, यह जाँचें। प्रेस रिलीज़, योजना के नियम और कानून अलग दस्तावेज़ हैं।",
+      "मूल नोटिस और बाद के बदलाव देखें। छोटी जानकारी में कुछ शर्तें छूट सकती हैं या समय के साथ बदल सकती हैं।",
+      "ज़रूरी आधिकारिक शर्तों के लिए सरकारी दस्तावेज़ देखें। कोई बात साफ़ न हो तो जारी करने वाली संस्था से पूछें।"
     ]
   }
 };
@@ -66,7 +66,7 @@ export const sourceHindi: Record<string, string[]> = {
   "upsc-recruitment": [
     "UPSC भर्ती विज्ञापन",
     "UPSC",
-    "आयोग द्वारा भरे जाने वाले पदों के भर्ती विज्ञापन।"
+    "UPSC की भर्तियों के मूल विज्ञापन।"
   ],
   "upsc-results": [
     "UPSC परिणाम और अंकपत्र",
@@ -76,17 +76,17 @@ export const sourceHindi: Record<string, string[]> = {
   "rrb": [
     "रेलवे भर्ती बोर्ड, चंडीगढ़",
     "RRB चंडीगढ़",
-    "केंद्रीकृत रोजगार सूचनाएँ, अपडेट और परीक्षा चरण की जानकारी। अपने संबंधित बोर्ड की जाँच करें।"
+    "रेलवे की भर्ती सूचनाएँ, अपडेट और परीक्षा के चरण देखें। अपना संबंधित रेलवे भर्ती बोर्ड जाँचें।"
   ],
   "ncs": [
     "राष्ट्रीय करियर सेवा",
     "श्रम और रोजगार मंत्रालय",
-    "सरकारी रिक्तियों की सूची। सही शर्तों के लिए भर्ती संस्था की मूल विज्ञप्ति पढ़ें।"
+    "सरकारी खाली पदों की सूची। सही शर्तों के लिए भर्ती करने वाली संस्था का मूल नोटिस पढ़ें।"
   ],
   "nsp": [
     "राष्ट्रीय छात्रवृत्ति पोर्टल",
     "भारत सरकार",
-    "छात्रवृत्ति सूची और नए आवेदन, नवीनीकरण, छात्र और संस्था से संबंधित समय-सीमाएँ।"
+    "छात्रवृत्ति की सूची, नए आवेदन और पुराने आवेदन को आगे बढ़ाने की जानकारी। छात्र और संस्था की अलग-अलग तारीखें जाँचें।"
   ],
   "pmay": [
     "PMAY-U 2.0 दिशा-निर्देश",
@@ -106,13 +106,17 @@ export const sourceHindi: Record<string, string[]> = {
 };
 
 export const toolHindi: Record<string, string[]> = {
+  "image-editor": [
+    "मुफ़्त इमेज एडिटर",
+    "फोटो काटें, घुमाएँ, उसका आकार और जगह बदलें या अपने ब्राउज़र में खाली कैनवास बनाएँ। लाइव प्रीव्यू के साथ JPG या PNG डाउनलोड करें।"
+  ],
   "image-converter": [
     "इमेज फ़ॉर्मेट बदलें (WebP, JPG, PNG)",
     "WebP से JPG, PNG से JPG, JPG से PNG या समर्थित WebP आउटपुट बनाएँ।"
   ],
   "resize-image": [
     "फोटो या हस्ताक्षर का आकार बदलें",
-    "सटीक चौड़ाई, ऊँचाई और वैकल्पिक अधिकतम फ़ाइल आकार सेट करें।"
+    "सही चौड़ाई और ऊँचाई डालें। चाहें तो फ़ाइल का अधिकतम आकार भी तय करें।"
   ],
   "compress-image": [
     "इमेज का KB कम करें",
@@ -120,11 +124,11 @@ export const toolHindi: Record<string, string[]> = {
   ],
   "signature": [
     "हस्ताक्षर का आकार तय करें",
-    "बदल सकने वाले उदाहरण आकार से हस्ताक्षर तैयार करें।"
+    "उदाहरण के आकार को बदलकर अपना हस्ताक्षर तैयार करें।"
   ],
   "image-to-pdf": [
     "JPG से PDF बनाएँ",
-    "JPG या PNG इमेज को एक इमेज प्रति A4 पेज के साथ PDF में बदलें।"
+    "JPG या PNG इमेज से PDF बनाएँ। हर A4 पेज पर एक इमेज रहेगी।"
   ],
   "merge-pdf": [
     "PDF जोड़ें",
@@ -148,7 +152,7 @@ export const toolHindi: Record<string, string[]> = {
   ],
   "organize-pdf": [
     "PDF पेज व्यवस्थित करें",
-    "स्थानीय PDF के पेजों का क्रम बदलें, घुमाएँ और हटाएँ।"
+    "अपने डिवाइस पर PDF के पेजों का क्रम बदलें, घुमाएँ या हटाएँ।"
   ],
   "join-photo-signature": [
     "फोटो और हस्ताक्षर जोड़ें",
@@ -156,14 +160,14 @@ export const toolHindi: Record<string, string[]> = {
   ],
   "age-calculator": [
     "मुफ़्त आयु कैलकुलेटर",
-    "परीक्षा सूचना की आयु-सीमा की तारीख के अनुसार अपनी कैलेंडर आयु की तुलना करें।"
+    "परीक्षा के नोटिस में दी गई तारीख के अनुसार अपनी उम्र गिनें और आयु-सीमा से मिलाएँ।"
   ],
   "qr-code-generator": [
     "मुफ़्त QR कोड बनाएँ",
     "वेबसाइट लिंक या सादा टेक्स्ट से स्थानीय PNG QR कोड बनाएँ।"
   ],
   "deadline-planner": [
-    "मुफ़्त अंतिम तारीख प्लानर",
+    "मुफ़्त आखिरी तारीख प्लानर",
     "अपनी जाँची हुई तारीखें लिखें और कैलेंडर इवेंट डाउनलोड करें। चाहें तो इसी ब्राउज़र में सहेजें।"
   ]
 };
@@ -266,21 +270,21 @@ export const trustHindi: Record<string, {title:string;intro:string;blocks:string
 export const noticeHindi: Record<string, {enTitle:string;enSummary:string;title:string;summary:string}> = {
   "acc-cee-2027-admit-card": {
     "enTitle": "ACC CEE January 2027 admit card release",
-    "enSummary": "NTA announced admit cards for the Army Cadet College entrance examination for January 2027, with the examination scheduled on 4 January.",
+    "enSummary": "The 28 December NTA notice confirms admit cards for the January 2027 Army Cadet College entrance examination. The computer-based test is scheduled for 4 January, noon to 3 pm.",
     "title": "ACC CEE जनवरी 2027 प्रवेश पत्र",
-    "summary": "NTA ने जनवरी 2027 की Army Cadet College प्रवेश परीक्षा के प्रवेश पत्र की घोषणा की। परीक्षा 4 जनवरी को निर्धारित है।"
+    "summary": "NTA की 28 दिसंबर सूचना जनवरी 2027 आर्मी कैडेट कॉलेज प्रवेश परीक्षा के प्रवेश पत्रों की पुष्टि करती है। कंप्यूटर आधारित परीक्षा 4 जनवरी को दोपहर 12 से 3 बजे तक निर्धारित है।"
   },
   "cmat-2027-correction": {
     "enTitle": "CMAT 2027 application correction window",
-    "enSummary": "The 20 December extension set the 29–31 December correction dates. The NTA central notice list records the 28 December correction notice for CMAT 2027.",
+    "enSummary": "NTA’s 28 December notice sets a one-time CMAT correction window for 29–31 December, including permitted changes to educational details, category and examination city choices. The examination is scheduled for 11 February 2027.",
     "title": "CMAT 2027 आवेदन सुधार अवधि",
-    "summary": "20 दिसंबर के विस्तार नोटिस में 29–31 दिसंबर सुधार की तारीखें थीं। NTA की केंद्रीय सूची में 28 दिसंबर की CMAT 2027 सुधार सूचना है।"
+    "summary": "NTA की 28 दिसंबर सूचना CMAT में एक बार सुधार की अवधि 29–31 दिसंबर बताती है। अनुमति वाले बदलावों में शैक्षिक जानकारी, श्रेणी और परीक्षा शहर विकल्प शामिल हैं। परीक्षा 11 फरवरी 2027 को निर्धारित है।"
   },
   "swayam-2026-imb26-city": {
     "enTitle": "SWAYAM July 2026 exam city slip: IMB26_MG250",
-    "enSummary": "The city-intimation notice covers the named course code. The examination for this course is scheduled on 7–9 January 2027.",
+    "enSummary": "NTA’s 27 December notice says the advance city slip is available for course IMB26_MG250 only. The course examinations are scheduled for 7–9 January 2027; the separate admit card is not included.",
     "title": "SWAYAM जुलाई 2026 परीक्षा शहर पर्ची: IMB26_MG250",
-    "summary": "शहर की सूचना केवल बताए गए कोर्स कोड के लिए है। इस कोर्स की परीक्षा 7–9 जनवरी 2027 को निर्धारित है।"
+    "summary": "NTA की 27 दिसंबर सूचना कहती है कि अग्रिम परीक्षा शहर पर्ची केवल IMB26_MG250 पाठ्यक्रम के लिए उपलब्ध है। इसकी परीक्षाएँ 7–9 जनवरी 2027 निर्धारित हैं; अलग प्रवेश पत्र इसमें शामिल नहीं है।"
   },
   "ugc-net-2026-dec-provisional-key": {
     "enTitle": "UGC-NET December 2026 provisional answer keys",
@@ -464,8 +468,8 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
       "hi": "निर्धारित परीक्षा"
     },
     "nextStep": {
-      "en": "Locate the 28 December ACC admit card notice, use its official download instructions and check the printed centre and reporting time.",
-      "hi": "28 दिसंबर की ACC प्रवेश पत्र सूचना खोजें। उसके आधिकारिक डाउनलोड निर्देश मानें और छपे केंद्र तथा रिपोर्टिंग समय की पुष्टि करें।"
+      "en": "Use the ACC candidate service with your application number and password; preserve the downloaded card without altering any entry.",
+      "hi": "आवेदन संख्या और पासवर्ड से ACC उम्मीदवार सेवा खोलें। डाउनलोड किया प्रवेश पत्र सुरक्षित रखें और उसमें कोई जानकारी न बदलें।"
     },
     "agency": {
       "en": "National Testing Agency",
@@ -474,8 +478,8 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
   },
   "cmat-2027-correction": {
     "eligibility": {
-      "en": "Existing CMAT 2027 applicants; permitted changes are defined in the notice.",
-      "hi": "CMAT 2027 के मौजूदा आवेदक। कौन-से बदलाव हो सकते हैं, सूचना में बताया गया है।"
+      "en": "Registered CMAT 2027 candidates; only the fields in Annexure 1 may be corrected.",
+      "hi": "CMAT 2027 के पंजीकृत उम्मीदवार; केवल परिशिष्ट 1 में बताए फ़ील्ड सुधारे जा सकते हैं।"
     },
     "deadlineText": {
       "en": "31 December 2026, 11:50 pm IST",
@@ -486,8 +490,8 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
       "hi": "सुधार अवधि"
     },
     "nextStep": {
-      "en": "Read the 28 December correction notice and check the fields that may be edited. Review the final submitted form.",
-      "hi": "28 दिसंबर की सुधार सूचना पढ़ें और कौन-सी जानकारी बदली जा सकती है, देखें। अंतिम जमा फॉर्म की जाँच करें।"
+      "en": "Sign in to your existing account on the official CMAT candidate portal. Check the categories of permitted and locked fields below, pay any required difference and submit once.",
+      "hi": "आधिकारिक CMAT उम्मीदवार पोर्टल में अपने मौजूदा खाते से प्रवेश करें। अनुमति वाले और लॉक किए गए फ़ील्ड की श्रेणियाँ जाँचें, आवश्यक शुल्क का अंतर दें और केवल एक बार जमा करें।"
     },
     "agency": {
       "en": "National Testing Agency",
@@ -508,8 +512,8 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
       "hi": "निर्धारित परीक्षा"
     },
     "nextStep": {
-      "en": "Find the 27 December city notice. Confirm the applicable city and separately download the admit card when released; a city slip is not an admit card.",
-      "hi": "27 दिसंबर की शहर सूचना खोजें। संबंधित शहर की पुष्टि करें और प्रवेश पत्र जारी होने पर अलग से डाउनलोड करें। शहर पर्ची प्रवेश पत्र नहीं है।"
+      "en": "Sign in to the SWAYAM candidate service using your application number and password to download the allocated city slip. The admit card will be issued separately; a city slip is not an admit card.",
+      "hi": "आवंटित परीक्षा शहर पर्ची डाउनलोड करने के लिए आवेदन संख्या और पासवर्ड से SWAYAM उम्मीदवार सेवा में प्रवेश करें। प्रवेश पत्र अलग जारी होगा; शहर पर्ची प्रवेश पत्र नहीं है।"
     },
     "agency": {
       "en": "National Testing Agency",
@@ -574,8 +578,8 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
       "hi": "नियमित आवेदन अवधि"
     },
     "nextStep": {
-      "en": "Read the information bulletin, choose the correct test paper and verify your intended university’s eligibility. Submit on the official NTA portal; confirm any revised dates.",
-      "hi": "सूचना पुस्तिका पढ़ें, सही टेस्ट पेपर चुनें और जिस विश्वविद्यालय में जाना है उसकी पात्रता जाँचें। आधिकारिक NTA पोर्टल पर जमा करें; संशोधित तारीखों की पुष्टि करें।"
+      "en": "Select your institution and required test paper, sign in to My NTA and choose CUET PG 2027. Pay the applicable category fee and save the confirmation page.",
+      "hi": "अपना संस्थान और आवश्यक परीक्षा पेपर चुनें, My NTA में प्रवेश करके CUET PG 2027 चुनें। लागू श्रेणी शुल्क जमा करें और पुष्टि पेज सुरक्षित रखें।"
     },
     "agency": {
       "en": "National Testing Agency",
@@ -657,7 +661,7 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
     },
     "vacancy": {
       "en": "52 driver posts in the advertisement; vacancies are tentative.",
-      "hi": "विज्ञापन में 52 चालक पद; रिक्तियों की संख्या अनंतिम है।"
+      "hi": "विज्ञापन में 52 चालक पद; पदों की संख्या अभी पक्की नहीं है।"
     },
     "region": {
       "en": "Goa",
@@ -699,7 +703,7 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
     },
     "vacancy": {
       "en": "5 advertised posts; vacancies are tentative.",
-      "hi": "5 विज्ञापित पद; रिक्तियों की संख्या अनंतिम है।"
+      "hi": "5 विज्ञापित पद; पदों की संख्या अभी पक्की नहीं है।"
     },
     "region": {
       "en": "Goa",
@@ -741,7 +745,7 @@ export const noticeFieldHindi: Record<string,Record<string,{en:string;hi:string}
     },
     "vacancy": {
       "en": "27 advertised posts; vacancies are tentative.",
-      "hi": "27 विज्ञापित पद; रिक्तियों की संख्या अनंतिम है।"
+      "hi": "27 विज्ञापित पद; पदों की संख्या अभी पक्की नहीं है।"
     },
     "region": {
       "en": "Goa",

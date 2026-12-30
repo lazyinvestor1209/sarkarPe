@@ -29,7 +29,7 @@ for(const width of [320,390,1440])test('compact jobs list is full width and the 
  await expect(cards).toHaveCount(6);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
  const bounds=await cards.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,width:r.width,top:r.top,bottom:r.bottom}}));
  for(let i=1;i<bounds.length;i++){expect(Math.abs(bounds[i].x-bounds[0].x)).toBeLessThan(2);expect(Math.abs(bounds[i].width-bounds[0].width)).toBeLessThan(2);expect(bounds[i].top).toBeGreaterThanOrEqual(bounds[i-1].bottom);}
- for(const id of jobs){const row=page.locator('#action-'+id);await expect(row.getByRole('link',{name:/View job details/})).toHaveAttribute('href','/updates/'+id+'/');await expect(row.getByRole('link',{name:/Official source/})).toHaveAttribute('rel','noopener noreferrer');}
+ for(const id of jobs){const row=page.locator('#action-'+id);await expect(row.getByRole('link',{name:/View application dates|Check application status|View archived details|View recruitment details/})).toHaveAttribute('href','/updates/'+id+'/');await expect(row.getByRole('link',{name:/Official source/})).toHaveAttribute('rel','noopener noreferrer');}
  const first=page.locator('#action-upsc-16-2026');await first.scrollIntoViewIfNeeded();
  const rect=await first.locator('.job-summary').boundingBox();await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
  await expect(page).toHaveURL(/\/updates\/upsc-16-2026\/$/);
@@ -43,7 +43,18 @@ for(const width of [320,390,1440])test('compact jobs list is full width and the 
  await page.locator('#action-region').selectOption('Goa');await expect(cards).toHaveCount(3);
  await page.locator('#action-education').selectOption('class12');await expect(cards).toHaveCount(1);
  await toggle.click();await expect(page.locator('#job-filter-panel')).toBeHidden();await expect(cards).toHaveCount(1);
- await cards.first().getByRole('link',{name:/View job details/}).focus();await page.keyboard.press('Enter');
+ await cards.first().getByRole('link',{name:/View application dates|Check application status|View archived details|View recruitment details/}).focus();await page.keyboard.press('Enter');
  await expect(page).toHaveURL(/\/updates\/goa-gssc-06-2026-veterinary-assistant\/$/);
  await expect(page.getByText('Level 4;', {exact:false})).toBeVisible();
+});
+
+test('CMAT correction summary gives specific fields and places the original notice below the details',async({page})=>{
+ await page.goto('/updates/cmat-2027-correction/');
+ for(const text of ['Locked fields','Choose only one name field','Disability subcategory','Hatti community provision','Fee and payment','Final submission'])await expect(page.getByText(text,{exact:true})).toBeVisible();
+ await expect(page.getByText(/All four city preferences/)).toBeVisible();
+ await expect(page.getByText(/11 February 2027, computer-based test/)).toBeVisible();
+ const panel=page.locator('.notice-original-links');await expect(panel.getByRole('link',{name:'Open official source'})).toHaveAttribute('href','https://nta.ac.in/Download/Notice/Notice_20261228183106.pdf#page=1');
+ await expect(panel.getByRole('link',{name:'Supporting official reference'})).toHaveAttribute('href','https://www.nta.gov.in/exams/cmat/');
+ expect(await page.locator('.notice-original-links').evaluate(el=>Boolean(document.querySelector('#next-steps').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+ await expect(page.locator('a[href^="https://cmat.nta.nic.in"]')).toHaveCount(0);
 });
