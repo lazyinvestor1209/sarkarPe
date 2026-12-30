@@ -1,0 +1,16 @@
+---
+const {kind}=Astro.props as {kind:'photo'|'signature'};
+const label=kind==='photo'?'Photograph':'Signature';
+import '../styles/join-crop.css';
+---
+<fieldset class="join-crop-panel" data-crop={kind} hidden>
+ <legend>{label} crop and preview</legend>
+ <div class="join-preview-grid">
+  <figure><figcaption>Original and crop outline</figcaption><canvas data-crop-source aria-label={label+' original with retained area outlined'} width="1" height="1">Crop outline preview.</canvas></figure>
+  <figure><figcaption>Final placement preview</figcaption><canvas data-crop-preview aria-label={label+' placement in the finished image'} width="1" height="1">Placement preview.</canvas></figure>
+ </div>
+ <div class="field"><label for={kind+'-crop-mode'}>Crop and fit</label><select id={kind+'-crop-mode'} data-crop-mode><option value="contain" selected>Keep whole image (no crop)</option><option value="crop">Manual crop (keep selected area)</option><option value="fill">Crop to fill slot (cuts edges)</option></select><small>Choose a crop only after reviewing it. Keeping the whole image can leave padding.</small></div>
+ <div class="crop-edge-grid" data-crop-controls hidden>{(['left','top','right','bottom'] as const).map(side=><div class="crop-edge"><label for={kind+'-crop-'+side}>{side[0].toUpperCase()+side.slice(1)} edge <span data-crop-value={side}>0%</span></label><input type="range" id={kind+'-crop-'+side} min="0" max="99" step="1" value="0" data-crop-edge={side}/></div>)}</div>
+ <div class="crop-actions"><button type="button" class="button secondary" data-crop-reset>Reset {label.toLowerCase()} crop</button>{kind==='signature'&&<><button type="button" class="button secondary" data-trim-suggest>Suggest border trim</button><button type="button" class="button secondary" data-trim-apply hidden>Apply suggested trim</button></>}</div>
+ <p data-crop-status role="status" aria-live="polite" class="crop-status"></p>
+</fieldset>
