@@ -79,3 +79,31 @@ test('private reader never reads on previews, local or unrecognized builds',()=>
  assert.equal(canReadPrivateNoticeData(live),true);
  for(const env of [{},{NOTICE_DATA_ENABLED:'true'},{...live,WORKERS_CI_BRANCH:'feature/test'},{...live,WORKERS_CI_BRANCH:'refs/heads/main'},{...live,WORKERS_CI:'0'},{...live,NOTICE_DATA_ENABLED:'false'}])assert.equal(canReadPrivateNoticeData(env),false);
 });
+
+test('exact SHAR parser facts cross the independent static validator; fixture never publishes',()=>{
+ const script=`import json,datetime as dt
+from ingestion import auto_notices as a
+from ingestion.test_shar_html import NOW,spec,html,transport
+st=a.blank_state("fixture")
+a.poll_source(st,spec(),NOW,transport(html()),interval=30)
+first=a.export_state(st)
+a.poll_source(st,spec(),NOW+dt.timedelta(days=2),transport(html(closed=True)),interval=30)
+print(json.dumps([first,a.export_state(st)]))`;
+ const run=spawnSync('python',['-c',script],{encoding:'utf8'});
+ assert.equal(run.status,0,run.stderr);
+ const [before,after]=JSON.parse(run.stdout);
+ assert.equal(before.records.length,1);assert.equal(after.records.length,1);
+ const base=registry.sources.find(s=>s.id==='sdsc-shar-recruitment');
+ const testRegistry={version:1,sources:[{...base,automationApproved:true,publicationApproved:true,privacyReviewed:true,retentionApproved:true}]};
+ assert.throws(()=>validateAutoArtifact(before,testRegistry));
+ const options={now:new Date('2027-01-02T12:30:00Z'),today:'2027-01-02'};
+ const old={...before,mode:'live'},next={...after,mode:'live'};
+ assert.doesNotThrow(()=>validateAutoArtifact(old,testRegistry,options));assert.doesNotThrow(()=>validateAutoArtifact(next,testRegistry,options));
+ assert.throws(()=>validateAutoArtifact(old,registry));
+ assert.equal(next.records[0].notice.timing,'closed');assert.doesNotThrow(()=>validateReplacement(old,next));
+ for(const change of [
+  r=>{r.notice.sourceUrl='https://apps.shar.gov.in/Recruitment/css/images/Advt08_2026.pdf'},
+  r=>{r.notice.vacancy='19 invented vacancies'},
+  r=>{r.detail.sections[0].locator='unverified field'},
+ ]){const invalid=structuredClone(next);change(invalid.records[0]);invalid.digest=recordDigest(invalid.records);assert.throws(()=>validateAutoArtifact(invalid,testRegistry,options))}
+});

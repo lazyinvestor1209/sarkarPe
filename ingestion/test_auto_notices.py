@@ -11,7 +11,7 @@ def registry_spec():
 class Tests(unittest.TestCase):
     def test_all_real_sources_disabled(self):
         specs=a.load_registry()
-        self.assertEqual(set(specs),{"pib","nta","ssc","upsc","state-goa-gssc","state-meghalaya"})
+        self.assertEqual(set(specs),{"pib","nta","ssc","upsc","state-goa-gssc","state-meghalaya","sdsc-shar-recruitment"})
         for spec in specs.values():
             with self.assertRaises(ValueError):a.poll_source(a.blank_state("live"),spec,NOW,lambda *x:self.fail("unapproved source contacted"))
     def test_facts_and_model_untrusted(self):

@@ -17,13 +17,29 @@ const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.i
 function plain(v,max=1000){if(typeof v!=='string'||v.trim()!==v||v.length<1||v.length>max||/[\x00-\x1f<>\[\]@]|https?:\/\/|www\.|(?:\p{Nd}[ -]?){10,}|\b(?:roll|registration|aadhaar|phone|mobile)\s*(?:no\.?|number|#|:)\s*\p{Nd}/iu.test(v)||IDENTITY.test(v))throw Error('Unsafe auto-notice text')}
 function tags(v){if(!Array.isArray(v)||!v.length||v.length>7||new Set(v).size!==v.length||v.some(t=>!EDUCATION.has(t)))throw Error('Invalid auto education tags')}
 function allowedUrl(v,spec){const u=new URL(v);if(u.protocol!=='https:'||u.host!==spec.host||u.username||u.password||u.search||!u.pathname.startsWith(spec.noticePathPrefix)||u.pathname.includes('%')||u.pathname.includes('//')||v.includes('/../')||!/^\/[A-Za-z0-9_./-]+$/.test(u.pathname)||u.hash&&!/^#page=[1-9]\d{0,3}$/.test(u.hash)||u.href!==v||/(?:^|\/)(?:candidate|student|scorecard|individual-result|login|account|profile|merit-list|roll-number)(?:[/_.-]|$)|(?:\p{Nd}[ -]?){10,}/iu.test(u.pathname)||IDENTITY.test(u.pathname.replaceAll('/',' ')))throw Error('Unapproved automatic URL')}
+const SHAR_ID='sdsc-shar-recruitment',SHAR_MODE='shar-html-v1';
+const SHAR_HOST='apps.shar.gov.in',SHAR_FEED='https://apps.shar.gov.in/Recruitment/main.jsp',SHAR_POLICY='https://apps.shar.gov.in/Recruitment/copyright.jsp',SHAR_PREFIX='/Recruitment/css/images/';
+const SHAR_FIELDS=['title','agency','eligibility','howToApply','startDate','deadline','deadlineText'];
+const SHAR_ELIGIBILITY="Post-specific eligibility is stated in the linked detailed advertisement; this public listing does not establish an individual applicant's eligibility.";
+const SHAR_LOCATORS={title:'Recruitment main page: advertisement heading',agency:'Recruitment main page: issuer heading',eligibility:'Recruitment main page: detailed advertisement link',howToApply:'Recruitment main page: advertisement and important dates table',startDate:'Important dates: registration starts on',deadline:'Important dates: registration closes on',deadlineText:'Important dates: registration closes on'};
+function sharContract(spec){
+ if(spec.id!==SHAR_ID||spec.mode!==SHAR_MODE||spec.host!==SHAR_HOST||spec.feed!==SHAR_FEED||spec.robots!=='https://'+SHAR_HOST+'/robots.txt'||spec.policy!==SHAR_POLICY||spec.permissionEvidence!==SHAR_POLICY||spec.schemaEvidence!==SHAR_FEED||spec.noticePathPrefix!==SHAR_PREFIX||spec.robotsUnavailablePolicy!=='verified-404-only'||spec.pollIntervalMinutes!==30||canon(spec.allowedFieldsByKind)!==canon({job:SHAR_FIELDS}))throw Error('Invalid exact SHAR adapter contract');
+}
+function sharRecord(r){
+ const n=r.notice,d=r.detail,m=/^SDSC SHAR\/RMT\/(\d{2})\/(\d{4})$/.exec(r.reference);
+ if(!m||n.kind!=='job'||n.scope!=='central'||n.agency!=='Satish Dhawan Space Centre SHAR'||n.title!=='SDSC SHAR recruitment advertisement '+m[1]+'/'+m[2]||n.sourceUrl!=='https://'+SHAR_HOST+SHAR_PREFIX+'Advt'+m[1]+'_'+m[2]+'.pdf'||n.eligibility!==SHAR_ELIGIBILITY||n.publishedAt.slice(0,4)!==m[2]||!['window','closed'].includes(n.timing)||Object.keys(n).some(k=>!requiredNotice.includes(k)&&!['startDate','deadline','deadlineText'].includes(k))||!n.startDate||!n.deadline||n.deadlineText!==n.deadline+' (exact time not verified)'||n.publishedAt>n.startDate||n.startDate>n.deadline||n.timing==='closed'&&n.checkedAt<n.deadline||n.timing==='window'&&(n.checkedAt<n.startDate||n.checkedAt>n.deadline))throw Error('Unverified SHAR notice facts');
+ if(d.sections.length!==SHAR_FIELDS.length||d.sections.some(s=>!SHAR_FIELDS.includes(s.field)||SHAR_LOCATORS[s.field]!==s.locator))throw Error('Unverified SHAR fact locators');
+ const times=/^The portal lists registration from (\d{4}-\d{2}-\d{2}) at ((?:[01]\d|2[0-3]):[0-5]\d) hrs to (\d{4}-\d{2}-\d{2}) at ((?:[01]\d|2[0-3]):[0-5]\d) hrs and payment closing (\d{4}-\d{2}-\d{2}) at ((?:[01]\d|2[0-3]):[0-5]\d) hrs \(timezone not stated\)\. Read the linked advertisement and check the issuing recruitment portal before acting\.$/.exec(n.nextStep);
+ if(!times||times[1]!==n.startDate||times[3]!==n.deadline||!validDate(times[5])||times[5]<times[3]||Date.parse(times[5])-Date.parse(times[1])>180*86400000||times[1]===times[3]&&times[2]>=times[4]||times[3]===times[5]&&times[6]<times[4])throw Error('Unverified SHAR procedural dates');
+}
 function permission(spec,now,stage){
- if(!spec||!/^([a-z0-9][a-z0-9-]{1,63})$/.test(spec.id)||spec.mode!=='structured-json-v1'||spec.publicationApproved!==true||spec.retentionApproved!==true||spec.privacyReviewed!==true||spec.dataClassification!=='aggregate-public-notice-v1'||!/^[a-z0-9.-]+\.(gov|nic|ac)\.in$/.test(spec.host||'')||!/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/$/.test(spec.noticePathPrefix||''))throw Error('Source is not publication-approved');
+ if(!spec||!/^([a-z0-9][a-z0-9-]{1,63})$/.test(spec.id)||!['structured-json-v1',SHAR_MODE].includes(spec.mode)||spec.publicationApproved!==true||spec.retentionApproved!==true||spec.privacyReviewed!==true||spec.dataClassification!=='aggregate-public-notice-v1'||!/^[a-z0-9.-]+\.(gov|nic|ac)\.in$/.test(spec.host||'')||!/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/$/.test(spec.noticePathPrefix||''))throw Error('Source is not publication-approved');
  for(const k of ['feed','robots','policy','permissionEvidence','schemaEvidence'])allowedUrl(spec[k],{host:spec.host,noticePathPrefix:'/'});
  if(spec.robots!=='https://'+spec.host+'/robots.txt')throw Error('Unverified robots URL');
  const begin=Date.parse(spec.permissionReviewedAt),end=Date.parse(spec.permissionExpiresAt);
  if(![spec.permissionReviewedAt,spec.permissionExpiresAt].every(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(x))||!Number.isFinite(begin)||!Number.isFinite(end)||begin>+now||end<=begin||end-begin>30*86400000)throw Error('Unverified permission dates');
  if(stage==='publish'&&(spec.automationApproved!==true||+now>=end))throw Error('Source automation approval expired or revoked');
+ if(spec.mode===SHAR_MODE)sharContract(spec);else if(spec.id===SHAR_ID)throw Error('SHAR requires reviewed HTML mode');
  const fields=spec.allowedFieldsByKind;
  if(!obj(fields)||!Object.keys(fields).length)throw Error('Missing approved source field contract');
  for(const [kind,allowed] of Object.entries(fields)){
@@ -71,6 +87,7 @@ export function validateAutoArtifact(doc,registry,{stage='retain',now=new Date()
   if(!fields.has('howToApply')&&n.nextStep!=='Open the official announcement and follow its instructions.')throw Error('Unsupported next step');
   if(['job','exam-application','admission'].includes(n.kind)&&!fields.has('howToApply'))throw Error('Missing application procedure');
   for(const f of ['title','agency','eligibility','region','qualification','vacancy','fee','age','startDate','deadline','cutoffTime','deadlineText','educationTags'])if(own(n,f)&&!fields.has(f))throw Error('Missing fact locator');
+  if(spec.mode===SHAR_MODE)sharRecord(r);
   const normalized={id:n.id,sourceId:r.sourceId,reference:r.reference,kind:n.kind,scope:n.scope,publishedAt:n.publishedAt,sourceUrl:n.sourceUrl,revision:r.revision,timing:n.timing,facts:Object.fromEntries(d.sections.map(s=>[s.field,{value:s.value,locator:s.locator}]))};
   if(r.revision>1)normalized.supersedes=r.supersedes;
   if(n.id!=='auto-'+recordDigest([r.sourceId,r.reference.toLowerCase(),n.kind]).slice(0,24)||r.factDigest!==recordDigest(normalized))throw Error('Verified fact digest or identity mismatch');
@@ -83,6 +100,10 @@ export function validateReplacement(previous,next){
  for(const old of previous.records){
   const n=rows.get(old.notice.id);if(!n||n.sourceId!==old.sourceId||n.reference!==old.reference||n.revision<old.revision)throw Error('Cannot silently delete or regress a published notice');
   if(n.revision>old.revision&&(n.revision!==old.revision+1||n.supersedes!==old.factDigest))throw Error('Unconfirmed publication lineage');
+  if(n.sourceId===SHAR_ID&&n.revision>old.revision){
+   const before=old.notice,after=n.notice;
+   if(before.timing!=='window'||after.timing!=='closed'||canon({...after,timing:before.timing,windowLabel:before.windowLabel,checkedAt:before.checkedAt})!==canon(before)||canon({...n.detail,reviewedAt:old.detail.reviewedAt})!==canon(old.detail))throw Error('Unconfirmed SHAR correction');
+  }
   if(n.revision===old.revision){
    if(n.factDigest!==old.factDigest||canon({...n.notice,checkedAt:old.notice.checkedAt})!==canon(old.notice)||canon(n.detail)!==canon(old.detail)||n.notice.checkedAt<old.notice.checkedAt)throw Error('Unexpected same-revision mutation');
   }

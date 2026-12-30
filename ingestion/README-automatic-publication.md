@@ -32,3 +32,7 @@ Primary docs:
 - https://docs.github.com/en/rest/repos/contents
 - https://ai.google.dev/gemini-api/docs/structured-output
 - https://ai.google.dev/gemini-api/docs/rate-limits
+
+## Candidate source: SDSC SHAR
+
+See [source evidence](SHAR-SOURCE-REVIEW.md). The exact reviewed-shaped HTML listing adapter is not activated: the registry keeps all four approval flags false. Explicit audit-only `python -m ingestion.shar_proof --live-proof` reads only the robots resource and public listing, emits a fixture report, and never writes/deploys. Unknown layout or factual corrections are quarantined; only verified identical facts with an explicit open-to-closed status advance the revision. No candidate portal, PDF, fee/vacancy/eligibility estimate or AI-generated fact is collected. A future open layout is tested synthetically, not claimed observed live.

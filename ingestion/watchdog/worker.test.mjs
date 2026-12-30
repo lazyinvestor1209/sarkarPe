@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hourKey,decide,eligible,DispatchGuard} from './worker.mjs';
+import {hourKey,slotKey,decide,eligible,DispatchGuard} from './worker.mjs';
 const now=Date.parse('2026-12-29T12:37:00Z'),repo={id:1516419686,full_name:'lazyinvestor1209/sarkarPe',private:true,default_branch:'main'},state={version:1,slots:{}};
 const run=(status,conclusion,event='schedule')=>({status,conclusion,event,head_branch:'main',created_at:'2026-12-29T12:17:00Z'});
 const rs=(...workflow_runs)=>({total_count:workflow_runs.length,workflow_runs});
@@ -80,4 +80,12 @@ test('late second snapshot cannot dispatch beyond recovery window',async()=>{
   assert.equal(posts,0);
   assert.equal((await storage.get('claim:'+hourKey(now))).status,'withheld');
  }finally{globalThis.fetch=real;Date.now=clock}
+});
+
+test('optional half-hour recovery uses anchored keys, not the wall hour',()=>{
+ const a=Date.parse('2026-12-29T12:57:00Z'),b=a+8*60000;
+ assert.equal(slotKey(a,30),'2026-12-29T12:47Z');assert.equal(slotKey(b,30),slotKey(a,30));
+ assert.equal(eligible(a,30),true);assert.equal(eligible(b,30),true);assert.equal(eligible(a+17*60000,30),false);
+ assert.equal(decide(a,repo,{version:1,slots:{[slotKey(a,30)]:{status:'ok'}}},rs(),30),'already_recorded');
+ assert.equal(decide(a,repo,state,rs({...run('in_progress',null),created_at:'2026-12-29T12:48:00Z'}),30),'active_run');
 });
