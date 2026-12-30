@@ -12,7 +12,7 @@ test('homepage updates are actionable, searchable and above directory; no fake l
  await page.locator('#action-query').fill('CBI');
  await expect(board.locator('[data-action-card]:visible')).toHaveCount(1);
  await expect(board.locator('[data-action-card]:visible')).toContainText('not general applicants');
- await expect(board.locator('[data-action-card]:visible .source-action')).toHaveAttribute('href','https://www.upsc.gov.in/active-examinations/cbi-dsp-ldce-3/');
+ await expect(board.locator('[data-action-card]:visible .source-action').first()).toHaveAttribute('href','https://www.upsc.gov.in/active-examinations/cbi-dsp-ldce-3/');
  await page.locator('#action-query').fill('no-real-update-zzz');
  await expect(board.locator('[data-action-empty]')).toBeVisible();
  await board.getByRole('button',{name:'Clear filters'}).click();

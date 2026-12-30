@@ -5,7 +5,7 @@ import {actionDetails,actionDetailEntries,actionDetailFor,actionDetailHref,valid
 import {indexableRoute,PUBLIC_ROUTES,responseHeaderText} from '../src/lib/index-policy.mjs';
 const byId=id=>actionNotices.find(n=>n.id===id);
 test('only manually reviewed original details generate exact routes; details stay noindex',()=>{
- const entries=actionDetailEntries(actionNotices);assert.equal(entries.length,7);
+ const entries=actionDetailEntries(actionNotices);assert.equal(entries.length,11);
  assert.doesNotThrow(()=>validateActionDetails(actionDetails));
  const live={SITE_INDEXABLE:'true',WORKERS_CI:'1',WORKERS_CI_BRANCH:'main'};
  for(const {notice,detail} of entries){assert.equal(actionDetailFor(notice),detail);const route=actionDetailHref(notice);assert.equal(route,'/updates/'+notice.id+'/');assert.ok(!PUBLIC_ROUTES.includes(route));assert.equal(indexableRoute(route,live),false);assert.doesNotMatch(responseHeaderText('/*\n  X-Test: yes\n',live),new RegExp('/updates/'+notice.id+'/')); }
@@ -21,13 +21,33 @@ test('routine source rechecks do not invalidate details; substantive edits suppr
  assert.equal(actionDetailFor({...n,checkedAt:'2026-12-29'}),undefined);
  for(const delta of [{deadline:'2027-02-05'},{cutoffTime:'18:30'},{sourceUrl:'https://www.upsc.gov.in/'},{eligibility:'Changed'},{fee:'Changed'},{summary:'Changed'},{title:'Changed'},{windowLabel:'Changed'},{vacancy:'Changed'}]){
   const changed={...refreshed,...delta};assert.notEqual(actionDetailSourceStamp(changed),actionDetailSourceStamp(n));assert.equal(actionDetailFor(changed),undefined);assert.equal(actionDetailHref(changed),undefined);
-  const entries=actionDetailEntries(actionNotices.map(x=>x.id===n.id?changed:x));assert.equal(entries.length,6);assert.ok(!entries.some(x=>x.notice.id===n.id));
+  const entries=actionDetailEntries(actionNotices.map(x=>x.id===n.id?changed:x));assert.equal(entries.length,10);assert.ok(!entries.some(x=>x.notice.id===n.id));
  }
- const remaining=actionDetailEntries(actionNotices.filter(x=>x.id!==n.id));assert.equal(remaining.length,6);
+ const remaining=actionDetailEntries(actionNotices.filter(x=>x.id!==n.id));assert.equal(remaining.length,10);
 });
 test('verified particular details and separate phases remain exact',()=>{
  const upsc=actionDetailFor(byId('upsc-16-2026')),cuet=actionDetailFor(byId('cuet-pg-2027-application')),key=actionDetailFor(byId('ugc-net-2026-dec-provisional-key')),cbi=actionDetailFor(byId('upsc-cbi-dsp-ldce-2027'));
  assert.match(JSON.stringify(upsc.facts),/26121601426.*3 posts/);assert.match(JSON.stringify(upsc.facts),/26121602126.*14 posts/);
  assert.match(JSON.stringify(cuet.facts),/12–15 January 2027.*₹500/);assert.match(JSON.stringify(key.facts),/₹200 per challenged question/);assert.doesNotMatch(JSON.stringify(key.facts),/refund/i);
  assert.match(JSON.stringify(cbi.facts),/CBI headquarters by 20 January.*UPSC by 11 February/);assert.match(cbi.limitations,/not a general recruitment/);
+});
+
+test('all six curated job records have complete reviewed detail; education stamp is narrow and exact',()=>{
+ const jobs=actionNotices.filter(n=>n.kind==='job');
+ assert.equal(jobs.length,6);
+ for(const n of jobs){const d=actionDetailFor(n);assert.ok(d,n.id);assert.match(d.facts.map(([k])=>k).join(' '),/Pay|pay/);assert.match(d.facts.map(([k])=>k).join(' '),/Selection|selection/);assert.ok(d.facts.length>=8);assert.ok(d.checklist.length>=4);}
+ const n=byId('goa-gssc-05-2026-light-driver'),d=actionDetailFor(n);
+ assert.match(JSON.stringify(d.facts),/52|Level 2/);assert.match(JSON.stringify(d.facts),/traffic rules and vehicle maintenance 20/);
+ assert.equal(actionDetailFor({...n,checkedAt:'2027-01-01'}),d);
+ assert.equal(actionDetailFor({...n,educationTags:['class10']}),undefined);
+ for(const bad of [['iti','iti'],['bogus'],'iti',[],[{}]]){
+  const fields=JSON.parse(d.reviewedSource);fields.find(x=>x[0]==='educationTags')[1]=bad;
+  assert.throws(()=>validateActionDetails({[n.id]:{...d,reviewedSource:JSON.stringify(fields)}}));
+ }
+ const fields=JSON.parse(d.reviewedSource);fields.find(x=>x[0]==='summary')[1]=['changed'];
+ assert.throws(()=>validateActionDetails({[n.id]:{...d,reviewedSource:JSON.stringify(fields)}}));
+ assert.match(JSON.stringify(actionDetailFor(byId('goa-gssc-06-2026-food-safety-officer')).facts),/Level 5/);
+ assert.match(JSON.stringify(actionDetailFor(byId('goa-gssc-06-2026-veterinary-assistant')).facts),/Level 4/);
+ assert.match(JSON.stringify(actionDetailFor(byId('upsc-15-2026-assistant-legislative-counsel')).facts),/Level 11/);
+ assert.match(byId('upsc-cbi-dsp-ldce-2027').supportingUrl,/Notif-CBI-DSP-LDCE-2027/);
 });
