@@ -24,6 +24,8 @@ LINK_POLICIES={
 AUTOMATIC_PUBLICATION_SOURCES=frozenset()
 MAX_NOTICES=1000
 MAX_EVENTS=2000
+IDENTITY_RE=re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b|\b[A-Z]{3}[0-9]{7}\b|\b[A-Z][0-9]{7}\b|\b(?:pan|passport|voter|epic|aadhaar|aadhar|roll|registration|application|candidate|student)\s*(?:id\b|no\.?\b|number\b|#|:)\s*[:#]?\s*[\w-]+|\b(?:candidate|student|applicant)\s+(?:name|details|list|record|marks|score|rank|selected|[A-Z][a-z]+\s+[A-Z][a-z]+)\b|\b(?:selected|shortlisted|qualified)\s+candidate(?:s)?\s+(?:list|name|roll)\b",re.I)
+PRIVATE_PATH=re.compile(r"(?:^|/)(?:candidate|student|scorecard|individual-result|login|account|profile|merit-list|roll-number)(?:[/_.-]|$)|(?:^|/)\d{10,}(?:\.[A-Za-z0-9]+)?(?:/|$)",re.I)
 
 def utcstamp(value):
     result=dt.datetime.fromisoformat(value.replace("Z","+00:00"))
@@ -39,10 +41,10 @@ def blank_queue():return {"version":1,"notices":{},"events":{}}
 
 def clean(value,limit):
     if not isinstance(value,str) or not 1<=len(value.strip())<=limit:raise ValueError("field length invalid")
-    if any(ord(ch)<32 for ch in value) or re.search(r"[<>\[\]]|https?://|www\.|[\w.-]+@[\w.-]+",value,re.I):
+    if any(ord(ch)<32 or ord(ch)==127 for ch in value) or re.search(r"[<>\[\]@]|https?://|www\.|^#{1,6}\s",value,re.I):
         raise ValueError("unsafe text")
     # Avoid obvious candidate identity/contact sequences; human review remains mandatory.
-    if re.search(r"\b(?:\d[ -]?){10,12}\b|\b(?:roll|registration|aadhaar|phone|mobile)\s*(?:no\.?|number|#|:)\s*\d",value,re.I):
+    if re.search(r"(?<!\w)(?:\d[ -]?){10,}(?!\w)|\b(?:roll|registration|aadhaar|phone|mobile)\s*(?:no\.?|number|#|:)\s*\d",value,re.I) or IDENTITY_RE.search(value):
         raise ValueError("possible private identifying data")
     return value.strip()
 
@@ -55,6 +57,7 @@ def safe_source(raw):
         raise ValueError("unsupported source path")
     # Generic official source directory is not a verified individual notice.
     if path=="/":raise ValueError("specific official notice path required")
+    if PRIVATE_PATH.search(path) or IDENTITY_RE.search(path.replace("/"," ")):raise ValueError("possible candidate-specific source path")
     return urllib.parse.urlunsplit(("https",u.netloc.lower(),path,"",""))
 
 def parse_issue(body):
@@ -140,6 +143,8 @@ def checked_export(key,row,approval,now):
         raise ValueError("review approval mismatch")
     if key!=key_for(row["agency"],row["reference"],row["kind"]) or safe_source(row["sourceUrl"])!=row["sourceUrl"]:
         raise ValueError("reviewed identity or URL drift")
+    for field,limit in (("category",80),("agency",100),("reference",120),("title",140),("summary",500)):
+        if clean(row[field],limit)!=row[field]:raise ValueError("reviewed text drift")
     checked=approval.get("checkedAt")
     if not isinstance(checked,str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",checked) or dt.date.fromisoformat(checked)>now.date() or dt.date.fromisoformat(checked)<dt.date.fromisoformat(row["publishedAt"]):
         raise ValueError("invalid review date")
