@@ -3,7 +3,7 @@
 export const CANONICAL_ORIGIN = 'https://sarkarpe.com';
 export const PUBLIC_ROUTES = Object.freeze([
  '/', '/jobs/', '/results/', '/admit-cards/', '/schemes/', '/policy/',
- '/tools/', '/tools/resize-image/', '/tools/compress-image/', '/tools/signature/',
+ '/tools/', '/tools/age-calculator/', '/tools/resize-image/', '/tools/compress-image/', '/tools/signature/',
  '/tools/image-to-pdf/', '/tools/word-to-pdf/', '/tools/merge-pdf/', '/tools/split-pdf/',
  '/tools/compress-pdf/', '/tools/join-photo-signature/',
  '/about/', '/contact/', '/privacy/', '/terms/'

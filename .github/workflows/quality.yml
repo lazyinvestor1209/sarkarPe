@@ -117,6 +117,8 @@ jobs:
           }
           check_headers sarkarpe.com / 200 no
           check_headers sarkarpe.com /jobs/ 200 no
+          check_headers sarkarpe.com /tools/age-calculator/ 200 no
+          check_headers feature.sarkarpe.example.workers.dev /tools/age-calculator/ 200 yes
           check_headers sarkarpe.com /tools/word-to-pdf/ 200 no
           check_headers www.sarkarpe.com /tools/word-to-pdf/ 200 yes
           check_headers feature.sarkarpe.example.workers.dev /tools/word-to-pdf/ 200 yes
