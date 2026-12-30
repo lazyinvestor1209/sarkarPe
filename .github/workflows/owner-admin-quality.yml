@@ -24,6 +24,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest ingestion.test_owner_contract ingestion.test_scheduler -v
       - run: node --test owner_admin/admin.test.mjs
       - name: Verify isolated no-route config
         run: |

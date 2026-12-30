@@ -51,6 +51,23 @@
         "reviewConfirmation": "I verified the official source and wrote an original summary without personal data."
       },
       "key": "notice-55cd666f2753c85d65b51b67"
+    },
+    {
+      "name": "synthetic notice timestamp reference and prefixed filename",
+      "input": {
+        "action": "add",
+        "noticeId": "none",
+        "kind": "result",
+        "category": "Exam results",
+        "agency": "NTA",
+        "officialReference": "NOTICE_20310502102030",
+        "title": "Synthetic queue test",
+        "publishedDate": "2031-05-01",
+        "sourceUrl": "https://www.nta.gov.in/Example/Notice_20310502102030.pdf",
+        "summary": "A synthetic fixture; never published or fetched.",
+        "reviewConfirmation": "I verified the official source and wrote an original summary without personal data."
+      },
+      "key": "notice-d3e764846727436cfdd00198"
     }
   ],
   "invalid": [
@@ -242,6 +259,102 @@
         "title": "Synthetic queue test",
         "publishedDate": "1999-12-31",
         "sourceUrl": "https://www.nta.gov.in/Example/notice.pdf",
+        "summary": "A synthetic fixture; never published or fetched.",
+        "reviewConfirmation": "I verified the official source and wrote an original summary without personal data."
+      }
+    },
+    {
+      "name": "PAN-like candidate ID",
+      "input": {
+        "action": "add",
+        "noticeId": "none",
+        "kind": "result",
+        "category": "Exam results",
+        "agency": "NTA",
+        "officialReference": "TEST-NOTICE-1",
+        "title": "Synthetic queue test",
+        "publishedDate": "2031-05-01",
+        "sourceUrl": "https://www.nta.gov.in/Example/notice.pdf",
+        "summary": "Candidate PAN ABCDE1234F",
+        "reviewConfirmation": "I verified the official source and wrote an original summary without personal data."
+      }
+    },
+    {
+      "name": "labelled alphanumeric registration",
+      "input": {
+        "action": "add",
+        "noticeId": "none",
+        "kind": "result",
+        "category": "Exam results",
+        "agency": "NTA",
+        "officialReference": "TEST-NOTICE-1",
+        "title": "Synthetic queue test",
+        "publishedDate": "2031-05-01",
+        "sourceUrl": "https://www.nta.gov.in/Example/notice.pdf",
+        "summary": "Registration number: CND-42",
+        "reviewConfirmation": "I verified the official source and wrote an original summary without personal data."
+      }
+    },
+    {
+      "name": "passport-like ID",
+      "input": {
+        "action": "add",
+        "noticeId": "none",
+        "kind": "result",
+        "category": "Exam results",
+        "agency": "NTA",
+        "officialReference": "TEST-NOTICE-1",
+        "title": "Synthetic queue test",
+        "publishedDate": "2031-05-01",
+        "sourceUrl": "https://www.nta.gov.in/Example/notice.pdf",
+        "summary": "Passport A1234567",
+        "reviewConfirmation": "I verified the official source and wrote an original summary without personal data."
+      }
+    },
+    {
+      "name": "numeric source path",
+      "input": {
+        "action": "add",
+        "noticeId": "none",
+        "kind": "result",
+        "category": "Exam results",
+        "agency": "NTA",
+        "officialReference": "TEST-NOTICE-1",
+        "title": "Synthetic queue test",
+        "publishedDate": "2031-05-01",
+        "sourceUrl": "https://www.nta.gov.in/notices/123456789012.pdf",
+        "summary": "A synthetic fixture; never published or fetched.",
+        "reviewConfirmation": "I verified the official source and wrote an original summary without personal data."
+      }
+    },
+    {
+      "name": "candidate-specific source path",
+      "input": {
+        "action": "add",
+        "noticeId": "none",
+        "kind": "result",
+        "category": "Exam results",
+        "agency": "NTA",
+        "officialReference": "TEST-NOTICE-1",
+        "title": "Synthetic queue test",
+        "publishedDate": "2031-05-01",
+        "sourceUrl": "https://www.nta.gov.in/notices/candidate/record.pdf",
+        "summary": "A synthetic fixture; never published or fetched.",
+        "reviewConfirmation": "I verified the official source and wrote an original summary without personal data."
+      }
+    },
+    {
+      "name": "encoded candidate ID source path",
+      "input": {
+        "action": "add",
+        "noticeId": "none",
+        "kind": "result",
+        "category": "Exam results",
+        "agency": "NTA",
+        "officialReference": "TEST-NOTICE-1",
+        "title": "Synthetic queue test",
+        "publishedDate": "2031-05-01",
+        "sourceUrl": "https://www.nta.gov.in/notices/ABCDE1234F.pdf",
         "summary": "A synthetic fixture; never published or fetched.",
         "reviewConfirmation": "I verified the official source and wrote an original summary without personal data."
       }
