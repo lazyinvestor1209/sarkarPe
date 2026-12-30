@@ -7,6 +7,7 @@ REPO_ID=1516419686
 OWNER_ID="360935507"
 PUBLIC_CRON="17 * * * *"
 PUBLIC_INTERVAL=60
+OUTSIDE_WINDOW=75
 HEALTH_FIELDS={"status","last_attempt_at","next_check_at","last_success_at","failures","last_observation","last_observed_id","last_observed_digest"}
 STATUSES={"never_checked","ok","blocked_or_failed"}
 OBSERVATIONS={"historical_closed_ignored","validated_listing","unconfirmed_revision_held"}
@@ -66,17 +67,31 @@ def poll(document,spec,now,fetch=engine.request):
     if len(engine.canonical(result))>engine.MAX_STATE_BYTES:raise ValueError("public state bound")
     return result,status
 
-def main():
-    parser=argparse.ArgumentParser();parser.add_argument("--state",type=Path,required=True);parser.add_argument("--output",type=Path,required=True);args=parser.parse_args()
+def main(argv=None,env=None,clock=None):
+    parser=argparse.ArgumentParser();parser.add_argument("--state",type=Path,required=True);parser.add_argument("--output",type=Path,required=True);args=parser.parse_args(argv)
+    env=os.environ if env is None else env
+    stage="configuration"
     try:
-        if os.getenv("NOTICE_PUBLIC_SHAR_POLL_ARMED")!="true":raise ValueError("public polling disabled")
-        event_gate(os.environ,json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()))
-        now=dt.datetime.now(engine.UTC)
-        if not scheduler.poll_window(now,PUBLIC_INTERVAL):raise ValueError("outside public polling window")
+        if env.get("NOTICE_PUBLIC_SHAR_POLL_ARMED")!="true":raise ValueError("public polling disabled")
+        stage="event"
+        event_gate(env,json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text()))
+        now=(clock or (lambda:dt.datetime.now(engine.UTC)))()
+        # The authenticated event gate still precedes any timing skip. A skip
+        # cannot fetch the source, write a state snapshot or authorize release.
+        if not scheduler.poll_window(now,PUBLIC_INTERVAL):
+            print("Public SHAR poll skipped: outside allowed hourly UTC minute 17–54; wait for the next normal window")
+            return OUTSIDE_WINDOW
+        stage="state"
         if args.state.resolve()==args.output.resolve() or args.state.stat().st_size>engine.MAX_STATE_BYTES or args.output.resolve().is_relative_to(engine.ROOT/"src"):raise ValueError("invalid public output")
         doc=json.loads(args.state.read_text())
+        stage="source"
         result,status=poll(doc,engine.load_registry()[shar_html.ID],now)
+        stage="output"
         engine.write_json(args.output,result)
         print("Public SHAR poll: "+status+"; validated candidate records="+str(len(result["candidate"]["records"])))
-    except (ValueError,TypeError,KeyError,OSError):raise SystemExit("Public SHAR poll blocked; source or state unverified")
-if __name__=="__main__":main()
+        return 0
+    except (ValueError,TypeError,KeyError,OSError):
+        # Fixed labels only. Never print raw response, exception, URLs, headers,
+        # credentials, file contents or unexpected upstream information.
+        raise SystemExit("Public SHAR poll blocked; stage="+stage+"; source or state unverified")
+if __name__=="__main__":raise SystemExit(main())

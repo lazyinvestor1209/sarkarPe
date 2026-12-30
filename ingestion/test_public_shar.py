@@ -1,4 +1,8 @@
-import datetime as dt, unittest
+import datetime as dt, unittest, json, io
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from contextlib import redirect_stdout
+from unittest.mock import patch
 from ingestion import public_shar as p, auto_notices as a, shar_html as s
 from ingestion.test_shar_html import NOW,spec,html,transport
 def approved():return {**spec(),"publicSafeReviewed":True}
@@ -21,6 +25,45 @@ class PublicSHARTests(unittest.TestCase):
             with self.assertRaises(ValueError):p.event_gate(bad,event)
         with self.assertRaises(ValueError):p.event_gate(env,{"repository":{**event["repository"],"private":True}})
         with self.assertRaises(ValueError):a.scheduler.poll_event_gate(env,event)
+    def test_cli_outside_window_is_safe_skip_and_does_not_fetch_or_write(self):
+        with TemporaryDirectory() as temporary:
+            root=Path(temporary);state=root/"state.json";output=root/"output.json";event_path=root/"event.json"
+            state.write_text(json.dumps(p.empty()))
+            event={"schedule":p.PUBLIC_CRON,"repository":{"id":p.REPO_ID,"full_name":p.REPO,"private":False,"default_branch":"main"}}
+            event_path.write_text(json.dumps(event))
+            env={"GITHUB_REPOSITORY":p.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1","GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_ACTOR_ID":p.OWNER_ID,"GITHUB_EVENT_PATH":str(event_path),"NOTICE_PUBLIC_SHAR_POLL_ARMED":"true"}
+            arguments=["--state",str(state),"--output",str(output)]
+            before=state.read_bytes()
+            with patch.object(p,"poll",side_effect=AssertionError("must not contact source")):
+                for minute in (0,10,16,55,59):
+                    stream=io.StringIO()
+                    with redirect_stdout(stream):
+                        result=p.main(arguments,env,lambda:NOW.replace(minute=minute))
+                    self.assertEqual(result,p.OUTSIDE_WINDOW)
+                    self.assertIn("outside allowed hourly UTC minute 17",stream.getvalue())
+                    self.assertFalse(output.exists())
+                    self.assertEqual(state.read_bytes(),before)
+                with self.assertRaisesRegex(SystemExit,"stage=event"):
+                    p.main(arguments,{**env,"GITHUB_ACTOR_ID":"0"},lambda:NOW.replace(minute=10))
+                with self.assertRaisesRegex(SystemExit,"stage=configuration"):
+                    p.main(arguments,{**env,"NOTICE_PUBLIC_SHAR_POLL_ARMED":"false"},lambda:NOW.replace(minute=10))
+            # Both boundaries still perform the real guarded poll entry path.
+            for minute in (17,54):
+                with patch.object(p,"poll",return_value=(p.empty(),"ok")) as mocked:
+                    with redirect_stdout(io.StringIO()):
+                        self.assertEqual(p.main(arguments,env,lambda:NOW.replace(minute=minute)),0)
+                    mocked.assert_called_once()
+                    self.assertEqual(json.loads(output.read_text()),p.empty())
+                    output.unlink()
+            with patch.object(p,"poll",side_effect=ValueError("raw-body-with-secret")):
+                with self.assertRaisesRegex(SystemExit,"^Public SHAR poll blocked; stage=source; source or state unverified$"):
+                    p.main(arguments,env,lambda:NOW.replace(minute=17))
+                self.assertFalse(output.exists())
+            workflow=(a.ROOT/".github/workflows/public-shar-review.yml").read_text()
+            self.assertIn('if [ "$code" = 75 ]; then',workflow)
+            self.assertIn('test ! -e "$RUNNER_TEMP/new-shar-state.json"',workflow)
+            self.assertIn('echo "completed=false" >> "$GITHUB_OUTPUT"',workflow)
+            self.assertIn("if: steps.public_poll.outputs.completed == 'true' && vars.NOTICE_PUBLIC_SHAR_RELEASE_ARMED == 'true'",workflow)
     def test_closed_ignored_open_retained_and_revised(self):
         later=NOW+dt.timedelta(days=2)
         zero,status=p.poll(p.empty(),approved(),later,transport(html(closed=True)))
