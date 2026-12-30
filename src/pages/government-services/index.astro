@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import {governmentServices} from '../../data/government-services';
+import '../../styles/government-services.css';
+const categories=[...new Set(governmentServices.map(g=>g.category))];
+---
+<Base title="Government services and application guides" description="Independent guides for Aadhaar changes, PAN applications, land records and passports. Understand official steps and prepare the right documents." noindex={true}>
+ <section class="wrap service-hero"><span class="eyebrow">INDEPENDENT APPLICATION GUIDES</span><h1>Government services</h1><p>Find the right official process before sharing identity documents or paying a fee. These guides explain what to prepare, which route to use and how to check progress.</p><p class="service-disclosure">SarkarPe does not accept applications, retrieve records, collect fees or verify your identity.</p></section>
+ <div class="wrap service-list">
+  <nav aria-label="Guide categories" class="service-categories">{categories.map((category,i)=><a href={`#service-category-${i}`}>{category}</a>)}</nav>
+  {categories.map((category,i)=><section id={`service-category-${i}`} class="service-group"><h2>{category}</h2><div class="service-grid">{governmentServices.filter(g=>g.category===category).map(g=><a class="service-card" href={`/government-services/${g.id}/`}><h3>{g.title}</h3><p>{g.summary}</p><span>Read the guide →</span></a>)}</div></section>)}
+  <section class="service-disclosure"><h2>Need to prepare ordinary application files?</h2><p>Use our local browser tools for ordinary unsigned files only when the receiving authority permits editing. Keep the original and verify the output. Never alter an official record or digital signature.</p><a href="/tools/">Explore free document tools</a></section>
+ </div>
+</Base>

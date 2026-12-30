@@ -8,6 +8,19 @@ export const PUBLIC_ROUTES = Object.freeze([
  '/tools/compress-pdf/', '/tools/join-photo-signature/',
  '/about/', '/contact/', '/privacy/', '/terms/'
 ]);
+// Candidate guides are accessible by internal navigation, but intentionally excluded
+// from the reviewed sitemap and production header exceptions pending indexing approval.
+export const UNREVIEWED_GUIDE_ROUTES = Object.freeze([
+ "/government-services/",
+ "/government-services/aadhaar-mobile-update/",
+ "/government-services/aadhaar-address-update/",
+ "/government-services/aadhaar-photo-email-update/",
+ "/government-services/aadhaar-enrolment/",
+ "/government-services/instant-e-pan/",
+ "/government-services/land-records/",
+ "/government-services/land-mutation/",
+ "/government-services/fresh-passport/"
+]);
 export function productionIndexingEnabled(env=process.env) {
  return env.SITE_INDEXABLE==='true' && env.WORKERS_CI==='1' && env.WORKERS_CI_BRANCH==='main';
 }

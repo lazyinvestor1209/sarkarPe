@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import {governmentServices} from '../../data/government-services';
+import {tools} from '../../data/registry';
+import '../../styles/government-services.css';
+export function getStaticPaths(){return governmentServices.map(g=>({params:{guide:g.id},props:{g}}));}
+const {g}=Astro.props;
+const related=governmentServices.filter(x=>x.category===g.category&&x.id!==g.id);
+---
+<Base title={g.title} description={g.summary} noindex={true}>
+ <div class="wrap service-article">
+  <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/government-services/">Government services</a></nav>
+  <article>
+   <header><span class="eyebrow">{g.category}</span><h1>{g.title}</h1><p class="service-intro">{g.summary}</p><p class="service-date">Sources checked <time datetime={g.reviewed}>{g.reviewed}</time> · Verify current instructions before applying.</p></header>
+   <section class="service-disclosure"><h2>Which route should I use?</h2><p>{g.route}</p></section>
+   <section><h2>What to prepare and who can use it</h2><ul>{g.documents.map(x=><li>{x}</li>)}</ul></section>
+   <section><h2>How to proceed</h2><ol>{g.steps.map(x=><li>{x}</li>)}</ol></section>
+   <section><h2>Official charges and timing</h2><p>{g.fees}</p><p>No approval or completion date is guaranteed by this guide.</p></section>
+   <section><h2>After submission</h2><p>{g.followup}</p></section>
+   <section class="service-disclosure"><h2>Protect your information</h2><p>{g.privacy}</p><p>SarkarPe is an independent guide and does not handle government applications.</p></section>
+   <section><h2>Official sources checked</h2><ul>{g.sources.map(s=><li>{s.mode==='link'?<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title} (opens a new tab)</a>:<><strong>{s.title}</strong><br/><span>{new URL(s.url).hostname} · Find this page on the authority’s own site. Direct link withheld pending hyperlink-policy review or permission.</span></>}</li>)}</ul></section>
+   {g.tools.length>0&&<section><h2>Optional document preparation</h2><p>Only use these browser-local tools on ordinary unsigned copies when the official process permits changes. Avoid modifying identity records, digitally signed PDFs or official evidence.</p><ul>{g.tools.map(id=><li><a href={`/tools/${id}/`}>{tools.find(t=>t.id===id)?.label}</a></li>)}</ul></section>}
+   {related.length>0&&<section><h2>Related guides</h2><ul>{related.map(x=><li><a href={`/government-services/${x.id}/`}>{x.title}</a></li>)}</ul></section>}
+   <p class="service-date">Found a changed rule or broken source? <a href="/contact/">Report a correction</a>, without personal information.</p>
+  </article>
+ </div>
+</Base>

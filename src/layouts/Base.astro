@@ -5,7 +5,7 @@ import {indexableRoute} from '../lib/index-policy.mjs';
 const { title, description, noindex=false } = Astro.props;
 const indexable = indexableRoute(Astro.url.pathname) && !noindex;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const nav = [['/jobs/','Jobs'],['/results/','Results'],['/admit-cards/','Admit cards'],['/schemes/','Schemes'],['/policy/','Policy'],['/tools/','Free Document Tools']];
+const nav = [['/jobs/','Jobs'],['/results/','Results'],['/admit-cards/','Admit cards'],['/schemes/','Schemes'],['/policy/','Policy'],['/government-services/','Government services'],['/tools/','Free Document Tools']];
 ---
 <!doctype html>
 <html lang="en">
@@ -35,7 +35,7 @@ const nav = [['/jobs/','Jobs'],['/results/','Results'],['/admit-cards/','Admit c
  <footer class="footer"><div class="wrap footer-grid">
    <div><a class="brand footer-brand" href="/"><img src="/favicon.svg" alt="" width="42" height="42"/><span><b>Sarkar<span class="brand-accent">Pe</span></b><small>INDEPENDENT PUBLIC INFORMATION</small></span></a><p>Find official sources. Prepare your documents locally. Always verify rules and dates on the actual government website.</p></div>
    <nav aria-label="Website information"><h2>Information</h2><a href="/about/">About us</a><a href="/contact/">Contact &amp; corrections</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms &amp; disclaimer</a></nav>
-   <nav aria-label="Services"><h2>Browse</h2><a href="/jobs/">Government jobs</a><a href="/schemes/">Government schemes</a><a href="/tools/">Free Document Tools</a><a href="/policy/">Policy sources</a></nav>
+   <nav aria-label="Services"><h2>Browse</h2><a href="/jobs/">Government jobs</a><a href="/schemes/">Government schemes</a><a href="/tools/">Free Document Tools</a><a href="/policy/">Policy sources</a><a href="/government-services/">Government service guides</a></nav>
  </div><div class="wrap footer-bottom"><span>© {new Date().getFullYear()} SarkarPe. Independent educational and information resource.</span><span>No government affiliation · No application handling</span></div></footer>
 </body>
 </html>

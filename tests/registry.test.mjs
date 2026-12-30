@@ -47,3 +47,27 @@ test('do not directly link sources requiring prior authorization without evidenc
  for(const guide of Object.values(sectionGuides))assert.ok(!guide.sourceIds.some(id=>['aiims','myscheme'].includes(id)));
  assert.equal(tools.find(x=>x.id==='image-to-pdf').label,'JPG to PDF Converter');
 });
+
+import {governmentServices} from '../src/data/government-services.ts';
+import {UNREVIEWED_GUIDE_ROUTES,PUBLIC_ROUTES,indexableRoute,responseHeaderText} from '../src/lib/index-policy.mjs';
+test('government services are substantive, original, source-tiered and explicitly noindex pending review',()=>{
+ assert.equal(governmentServices.length,8);
+ assert.deepEqual(UNREVIEWED_GUIDE_ROUTES,['/government-services/',...governmentServices.map(g=>'/government-services/'+g.id+'/')]);
+ assert.equal(new Set(governmentServices.map(g=>g.id)).size,8);
+ const live={SITE_INDEXABLE:'true',WORKERS_CI:'1',WORKERS_CI_BRANCH:'main'};
+ const headers=responseHeaderText('/*\n  X-Content-Type-Options: nosniff\n',live);
+ assert.match(headers,/X-Robots-Tag: noindex, nofollow/);
+ for(const route of UNREVIEWED_GUIDE_ROUTES){assert.ok(!headers.includes('https://sarkarpe.com'+route+'\n'));assert.ok(!PUBLIC_ROUTES.includes(route));assert.equal(indexableRoute(route,{SITE_INDEXABLE:'true',WORKERS_CI:'1',WORKERS_CI_BRANCH:'main'}),false);}
+ for(const g of governmentServices){
+  assert.match(g.id,/^[a-z0-9-]+$/);assert.match(g.reviewed,/^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(g.documents.length>=3&&g.steps.length>=4&&g.privacy.length>=60);
+  assert.ok([g.summary,g.route,...g.documents,...g.steps,g.fees,g.followup,g.privacy].join(' ').split(/\s+/).length>=200,g.id);
+  for(const s of g.sources){const url=new URL(s.url);assert.equal(url.protocol,'https:');assert.ok(!url.username&&!url.password&&!url.search&&!url.hash);assert.ok(['link','citation'].includes(s.mode));if(s.mode==='link')assert.ok(['uidai.gov.in','www.uidai.gov.in','dilrmp.gov.in'].includes(url.hostname));}
+  for(const id of g.tools)assert.ok(tools.some(t=>t.id===id));
+ }
+});
+
+test('email update guide reflects July rollout and explicitly limited app-only waiver',()=>{
+ const g=governmentServices.find(x=>x.id==='aadhaar-photo-email-update');
+ assert.match(g.route,/Email: official Aadhaar app/);assert.match(g.route,/otherwise use a centre/);assert.match(g.fees,/31 December 2026/);assert.match(g.fees,/After that date, check the current app fee/);assert.match(g.steps.join(' '),/announced online email updates from 1 July 2026/);
+});
