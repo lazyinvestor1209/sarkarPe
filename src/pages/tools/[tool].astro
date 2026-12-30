@@ -9,8 +9,8 @@ export function getStaticPaths(){return tools.filter(tool=>tool.id!=='image-edit
 const {tool}=Astro.props;
 const image=tool.type==='image', signature=tool.id==='signature', compress=tool.id==='compress-image', convert=tool.id==='image-to-pdf', merge=tool.id==='merge-pdf', split=tool.id==='split-pdf', pdfCompress=tool.id==='compress-pdf', join=tool.id==='join-photo-signature', word=tool.id==='word-to-pdf', pdfWord=tool.id==='pdf-to-word';
 ---
-<Base title={'Free '+tool.label} description={tool.summary+' Free local browser tool. Process files privately without uploading them.'}>
- <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/tools/">Free PDF &amp; Image Tools</a><span>/</span>{tool.label}</div><div class="page-title"><span class="icon-tile"><Icon name={tool.symbol} size={26}/></span><div><span class="eyebrow">FREE · LOCAL DOCUMENT TOOL</span><h1>{convert?'Free JPG to PDF Converter':tool.label}</h1><p>{tool.summary} Free to use. No file uploads.</p></div></div></div></section>
+<Base title={tool.label} description={tool.seoDescription}>
+ <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/tools/">Free PDF &amp; Image Tools</a><span>/</span>{tool.label}</div><div class="page-title"><span class="icon-tile"><Icon name={tool.symbol} size={26}/></span><div><span class="eyebrow">FREE · LOCAL DOCUMENT TOOL</span><h1>{tool.label}</h1><p>{tool.summary} No file uploads. No account required.</p></div></div></div></section>
  <section class="wrap section tool-page">
   <div class="workbench" data-tool={tool.id}><h2>{image?'Choose and prepare an image':'Choose and prepare your documents'}</h2><p class="intro">{tool.guide}</p>
   <noscript><p>JavaScript is necessary to process files locally. Enable JavaScript to use this tool.</p></noscript>

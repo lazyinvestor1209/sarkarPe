@@ -4,7 +4,7 @@ const KEY='sarkarpe-local-deadlines-v1';
 for(const width of [320,390,1440])test('local deadline planner and genuine ICS '+width,async({page,context})=>{
  const requests=[];page.on('request',r=>requests.push({url:r.url(),method:r.method()}));
  await page.setViewportSize({width,height:900});await page.goto('/tools/deadline-planner/');
- await expect(page.getByRole('heading',{level:1})).toHaveText('Application Deadline Planner');await expect(page.locator('#deadline-fields')).toBeEnabled();
+ await expect(page.getByRole('heading',{level:1})).toHaveText('Free Application Deadline Planner');await expect(page.locator('#deadline-fields')).toBeEnabled();
  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sarkarpe.com/tools/deadline-planner/');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);

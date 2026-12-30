@@ -3,10 +3,12 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import EditorialGuide from '../../components/EditorialGuide.astro';
 import {toolGuides} from '../../data/guides';
+import {tools} from '../../data/registry';
 import '../../styles/pdf-organizer.css';
+const tool=tools.find(t=>t.id==='organize-pdf')!;
 ---
-<Base title="Free Organize PDF – Reorder, Rotate and Remove Pages" description="Organize pages from up to 10 ordinary PDF files in your browser. Rearrange, rotate or remove pages and download a new PDF. No upload or account.">
- <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/tools/">Free PDF &amp; Image Tools</a><span>/</span>Organize PDF</div><div class="page-title"><span class="icon-tile"><Icon name="merge" size={26}/></span><div><span class="eyebrow">FREE · LOCAL DOCUMENT TOOL</span><h1>Organize PDF pages</h1><p>Reorder, rotate or remove pages from selected documents. Make a new PDF without uploading your original files. No file uploads.</p></div></div></div></section>
+<Base title={tool.label} description={tool.seoDescription}>
+ <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/tools/">Free PDF &amp; Image Tools</a><span>/</span>Organize PDF</div><div class="page-title"><span class="icon-tile"><Icon name="merge" size={26}/></span><div><span class="eyebrow">FREE · LOCAL DOCUMENT TOOL</span><h1>{tool.label}</h1><p>Reorder, rotate or remove pages from selected documents. Make a new PDF without uploading your original files. No file uploads.</p></div></div></div></section>
  <section class="wrap section tool-page">
  <div class="workbench organizer" data-organizer>
  <h2>Build your new PDF</h2><p class="intro">Choose ordinary, trusted PDFs: up to 10 files, 30 MB total and 120 total input pages. The page list uses physical page numbers and dimensions, not page previews.</p>

@@ -16,6 +16,27 @@ for(const width of [320,390,1440]){
   }
  });
 }
+test('every discovered free tool has matching visible label and metadata, without opening indexing',async({page})=>{
+ await page.goto('/tools/');
+ const cards=await page.locator('.tools-grid .tool-card').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),label:a.querySelector('h2').textContent.trim()})));
+ expect(cards.length).toBeGreaterThanOrEqual(16);
+ expect(new Set(cards.map(c=>c.href)).size).toBe(cards.length);
+ const titles=new Set(),descriptions=new Set();
+ for(const card of cards){
+  expect(card.label).toMatch(/^Free /);
+  await page.goto(card.href);await expect(page.locator('h1')).toHaveText(/^Free /);
+  const title=await page.title();expect(title).toMatch(/^Free /);expect(title).not.toMatch(/Free Free/i);
+  const desc=await page.locator('meta[name=description]').getAttribute('content');expect(desc).toMatch(/\bfree\b/i);
+  titles.add(title);descriptions.add(desc);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content',title);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content',desc);
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sarkarpe.com'+card.href);
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
+ }
+ expect(titles.size).toBe(cards.length);expect(descriptions.size).toBe(cards.length);
+ await page.goto('/');const home=await page.locator('.home-tools .tool-card').evaluateAll(links=>links.map(a=>({href:a.getAttribute('href'),label:a.querySelector('h3').textContent.trim()})));
+ expect(home).toEqual(cards);
+});
 test('official source search and navigation',async({page})=>{
  await page.goto('/');
  await expect(page.locator('#search-status')).toContainText('10 official source links');

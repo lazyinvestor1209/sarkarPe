@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 for(const width of [320,390,1440])test('private date calculator at '+width,async({page,context})=>{
  const requests=[];page.on('request',r=>requests.push({url:r.url(),method:r.method()}));
  await page.setViewportSize({width,height:900});await page.goto('/tools/age-calculator/');
- await expect(page.getByRole('heading',{level:1})).toHaveText('Age Calculator for Exam Cutoff Dates');
+ await expect(page.getByRole('heading',{level:1})).toHaveText('Free Age Calculator for Exam Cutoff Dates');
  await expect(page.locator('#age-fields')).toBeEnabled();
  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sarkarpe.com/tools/age-calculator/');
  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
