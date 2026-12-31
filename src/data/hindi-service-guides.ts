@@ -260,20 +260,23 @@ const translations:Record<string,{original:ServiceGuide;translated:HindiBody}>={
       "category": "PAN and identity",
       "title": "Apply for Instant e-PAN using Aadhaar and DigiLocker",
       "summary": "The current free route includes DigiLocker date-of-birth proof; it is not for people already allotted a PAN.",
-      "route": "Online through the Income Tax Department’s e-filing service, if all conditions are met.",
+      "route": "Apply online before signing in, if you meet all the conditions below.",
       "documents": [
-        "An individual applicant with no PAN already allotted; not a minor and not within the department’s excluded representative-assessee category.",
-        "Valid Aadhaar, active registered mobile for authentication and access to DigiLocker.",
-        "One acceptable date-of-birth proof available for use through DigiLocker, for example an issuer-issued birth certificate, Class X certificate/marksheet, driving licence or CGHS card, depending on the department’s current list."
+        "You are 18 or older, applying for yourself and have never been allotted a PAN. This service also excludes people covered by the Representative Assessee definition in section 160 of the Income Tax Act, 1961 or section 303 of the Income Tax Act, 2025.",
+        "Keep your valid Aadhaar and its active linked mobile handy. You need a DigiLocker account; you can create one during the application.",
+        "Have one accepted birth-date proof: birth certificate, Class 10 passing certificate or marksheet (including compartment marksheet), driving licence, or CGHS card."
       ],
       "steps": [
-        "Navigate yourself to the Income Tax Department’s e-filing portal, Quick Links, Instant e-PAN, and select the new application option. Read each eligibility declaration before authorising the process.",
-        "Use the official DigiLocker handoff to authenticate, select the relevant date-of-birth evidence and grant only the requested consent. If more than one document is selected, the department’s current process uses the first after alphabetical sorting; select the intended one only where possible.",
-        "Complete Aadhaar verification with the linked mobile, review the details and complete the remaining prescribed fields and declarations. Save the acknowledgement after submission.",
-        "If your birth proof cannot be obtained through an accepted DigiLocker method or the data does not match, resolve the source record or use the department’s regular PAN application route. Do not try to obtain a second PAN."
+        "Type www.incometax.gov.in into your browser. On the e-filing homepage, find Quick Links → Instant e-PAN → Get New e-PAN.",
+        "Confirm the four eligibility statements and consent to the use of DigiLocker and Aadhaar e-KYC details. Continue after reading the instructions.",
+        "When sent to DigiLocker, enter Aadhaar or VID and captcha, verify the linked-mobile OTP, then enter your six-digit security PIN. Create an account if needed. If your Aadhaar mobile is not active, update it first.",
+        "Find your accepted birth-date proof in DigiLocker. If missing, fetch it from the issuing authority. For a physical document, a self-attested scan with e-sign is an option only where supported for that document type. If neither works, use the regular PAN route.",
+        "Select just the intended document, check the consent validity date and allow sharing. If you select several proofs, the portal uses the first in alphabetical order.",
+        "Back on the PAN portal, enter Aadhaar and request the next OTP. Verify it; if records do not match or PAN is already allotted, stop and resolve that issue instead of applying for a second PAN.",
+        "Check your Aadhaar details, enter your father’s name, accept the declaration and submit. Email linking or validation is optional at this stage. Keep the acknowledgement number from the success screen."
       ],
-      "fees": "The department describes Instant e-PAN generation as free. Other PAN services are separate and may have different fees.",
-      "followup": "Open the same official service’s status/download option and use the required Aadhaar-linked authentication. Once allotted, the e-PAN can be downloaded; save it securely. Email validation may become required when later registering an e-filing account.",
+      "fees": "Instant e-PAN is free. Regular PAN services may charge separately.",
+      "followup": "Return to the same website and open Quick Links → Instant e-PAN → Check Status / Download e-PAN. Enter Aadhaar and verify its linked-mobile OTP. If PAN is allotted, use Download e-PAN. No login is needed for status or download. Any email validation still outstanding is compulsory if you later register an e-filing account.",
       "privacy": "Never enter Aadhaar, PAN, OTP, DigiLocker password or security PIN on SarkarPe. Do not send your e-PAN to anyone offering to activate it for a fee.",
       "sources": [
         {
@@ -285,27 +288,65 @@ const translations:Record<string,{original:ServiceGuide;translated:HindiBody}>={
           "title": "Income Tax Department: Instant e-PAN user manual",
           "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/instant-e-pan/instant-UM",
           "mode": "citation"
+        },
+        {
+          "title": "UIDAI: mobile number update scenarios",
+          "url": "https://uidai.gov.in/en/1474-english-uk/faqs/your-aadhaar/aadhaar-app/19854-how-to-update-a-mobile-number-through-the-aadhaar-app.html",
+          "mode": "link"
+        },
+        {
+          "title": "DigiLocker: frequently asked questions",
+          "url": "https://www.digilocker.gov.in/web/about/faq",
+          "mode": "link"
         }
       ],
       "tools": [],
-      "reviewed": "2026-12-30"
+      "reviewed": "2026-12-31",
+      "stepSources": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ]
     },
     "translated": {
-      "route": "सभी शर्तें पूरी होने पर आयकर विभाग की ई-फाइलिंग सेवा से ऑनलाइन।",
+      "route": "नीचे दी गई सभी शर्तें पूरी हों तो बिना लॉगिन किए ऑनलाइन आवेदन करें।",
       "documents": [
-        "ऐसा व्यक्तिगत आवेदक जिसे पहले PAN आवंटित नहीं हुआ हो, जो नाबालिग न हो और विभाग के अपवर्जित प्रतिनिधि करदाता वर्ग में न आता हो।",
-        "वैध आधार, सत्यापन के लिए सक्रिय पंजीकृत मोबाइल और DigiLocker तक पहुँच।",
-        "DigiLocker के माध्यम से उपलब्ध एक स्वीकृत जन्मतिथि प्रमाण, जैसे जारीकर्ता द्वारा दिया गया जन्म प्रमाणपत्र, कक्षा 10 प्रमाणपत्र या अंकपत्र, ड्राइविंग लाइसेंस या CGHS कार्ड। विभाग की वर्तमान सूची देखें।"
+        "आपकी उम्र कम से कम 18 साल हो, आवेदन अपने लिए कर रहे हों और पहले कभी PAN नहीं मिला हो। आयकर कानून 1961 की धारा 160 या 2025 की धारा 303 में बताए गए Representative Assessee वर्ग के लोग भी इस सेवा का इस्तेमाल नहीं कर सकते।",
+        "मान्य आधार और उससे जुड़ा चालू मोबाइल नंबर रखें। DigiLocker खाता चाहिए; आवेदन के दौरान नया खाता भी बनाया जा सकता है।",
+        "जन्म तारीख का एक मान्य प्रमाण रखें: जन्म प्रमाण पत्र, 10वीं का पास सर्टिफिकेट या मार्कशीट (कम्पार्टमेंट मार्कशीट भी), ड्राइविंग लाइसेंस या CGHS कार्ड।"
       ],
       "steps": [
-        "स्वयं आयकर विभाग के ई-फाइलिंग पोर्टल पर जाएँ। Quick Links में Instant e-PAN खोलकर नए आवेदन का विकल्प चुनें। आगे बढ़ने की अनुमति देने से पहले हर पात्रता घोषणा पढ़ें।",
-        "आधिकारिक DigiLocker प्रक्रिया में सत्यापन करें, संबंधित जन्मतिथि प्रमाण चुनें और केवल माँगी गई सहमति दें। एक से अधिक दस्तावेज़ चुनने पर विभाग की वर्तमान प्रक्रिया वर्णमाला के क्रम में पहले दस्तावेज़ का उपयोग करती है; संभव हो तो केवल सही प्रमाण चुनें।",
-        "आधार से जुड़े मोबाइल द्वारा सत्यापन पूरा करें, विवरण जाँचें और बाकी निर्धारित फ़ील्ड तथा घोषणाएँ पूरी करें। जमा करने के बाद रसीद सुरक्षित रखें।",
-        "स्वीकृत DigiLocker तरीके से जन्म प्रमाण न मिले या जानकारी का मेल न हो तो मूल रिकॉर्ड ठीक करवाएँ या विभाग की सामान्य PAN आवेदन प्रक्रिया अपनाएँ। दूसरा PAN बनवाने की कोशिश न करें।"
+        "अपने ब्राउज़र में www.incometax.gov.in टाइप करें। ई-फाइलिंग के होम पेज पर Quick Links → Instant e-PAN → Get New e-PAN खोलें।",
+        "पात्रता की चार शर्तें पढ़कर टिक करें और DigiLocker व आधार e-KYC की जानकारी इस्तेमाल करने की सहमति दें। निर्देश पढ़कर आगे बढ़ें।",
+        "DigiLocker खुलने पर आधार या VID और कैप्चा डालें। आधार से जुड़े मोबाइल का OTP और फिर छह अंकों का सुरक्षा PIN डालें। जरूरत हो तो नया खाता बनाएं। आधार से जुड़ा मोबाइल चालू नहीं है तो पहले उसे अपडेट करें।",
+        "DigiLocker में जन्म तारीख का मान्य प्रमाण ढूंढें। नहीं मिल रहा है तो उसे जारी करने वाले विभाग से DigiLocker में मंगाएं। कागज़ी प्रमाण की खुद हस्ताक्षर की हुई स्कैन कॉपी और e-sign का विकल्प केवल तभी चुनें, जब उस दस्तावेज़ के लिए सुविधा हो। दोनों तरीके न चलें तो सामान्य PAN आवेदन का तरीका अपनाएं।",
+        "सिर्फ सही दस्तावेज़ चुनें, सहमति की आखिरी तारीख देखें और शेयर करने की अनुमति दें। कई प्रमाण चुनने पर पोर्टल नाम के अक्षर क्रम में सबसे पहला प्रमाण इस्तेमाल करता है।",
+        "PAN पोर्टल पर वापस आने के बाद आधार नंबर डालकर अगला OTP मंगाएं और सत्यापन करें। जानकारी न मिले या PAN पहले से जारी है तो रुकें और समस्या ठीक करें। दूसरा PAN बनाने की कोशिश न करें।",
+        "आधार की जानकारी जांचें, पिता का नाम डालें, घोषणा स्वीकार करें और आवेदन जमा करें। इस समय ईमेल जोड़ना या उसका सत्यापन जरूरी नहीं है। सफल आवेदन का रसीद नंबर सुरक्षित रखें।"
       ],
-      "fees": "विभाग Instant e-PAN बनाने को मुफ़्त बताता है। अन्य PAN सेवाएँ अलग हैं और उनका शुल्क अलग हो सकता है।",
-      "followup": "उसी आधिकारिक सेवा की स्थिति या डाउनलोड का विकल्प खोलें और आधार से जुड़े आवश्यक सत्यापन का पालन करें। PAN आवंटित होने पर e-PAN डाउनलोड किया जा सकता है; सुरक्षित रखें। आगे ई-फाइलिंग खाता पंजीकृत करते समय ईमेल सत्यापन की जरूरत हो सकती है।",
-      "privacy": "SarkarPe पर आधार, PAN, OTP, DigiLocker पासवर्ड या सुरक्षा PIN कभी न डालें। शुल्क लेकर e-PAN सक्रिय करने का दावा करने वाले किसी व्यक्ति को e-PAN न भेजें।"
+      "fees": "Instant e-PAN बिल्कुल मुफ्त है। सामान्य PAN सेवाओं का अलग शुल्क हो सकता है।",
+      "followup": "उसी वेबसाइट पर Quick Links → Instant e-PAN → Check Status / Download e-PAN खोलें। आधार नंबर और उससे जुड़े मोबाइल का OTP डालें। PAN जारी हो गया है तो Download e-PAN से डाउनलोड करें। स्थिति देखने या डाउनलोड के लिए लॉगिन जरूरी नहीं है। बाद में ई-फाइलिंग खाता बनाते समय बाकी ईमेल सत्यापन करना जरूरी होगा।",
+      "privacy": "SarkarPe पर आधार, PAN, OTP, DigiLocker का पासवर्ड या सुरक्षा PIN कभी न डालें। पैसे लेकर e-PAN चालू करने का दावा करने वाले व्यक्ति को अपना e-PAN न भेजें।"
     }
   },
   "land-records": {

@@ -1,7 +1,7 @@
 // Original independent guides; no personal-data form, no scraped content.
 // Sources with prior-link permission pending are rendered as title + host only.
 export type ServiceSource = {title:string;url:string;mode:'link'|'citation'};
-export type ServiceGuide = {id:string;category:string;title:string;summary:string;route:string;documents:string[];steps:string[];fees:string;followup:string;privacy:string;sources:ServiceSource[];tools:string[];reviewed:string};
+export type ServiceGuide = {id:string;category:string;title:string;summary:string;route:string;documents:string[];steps:string[];stepSources?:number[][];fees:string;followup:string;privacy:string;sources:ServiceSource[];tools:string[];reviewed:string};
 export const governmentServices: ServiceGuide[] = [
   {
     "id": "aadhaar-mobile-update",
@@ -181,20 +181,23 @@ export const governmentServices: ServiceGuide[] = [
     "category": "PAN and identity",
     "title": "Apply for Instant e-PAN using Aadhaar and DigiLocker",
     "summary": "The current free route includes DigiLocker date-of-birth proof; it is not for people already allotted a PAN.",
-    "route": "Online through the Income Tax Department’s e-filing service, if all conditions are met.",
+    "route": "Apply online before signing in, if you meet all the conditions below.",
     "documents": [
-      "An individual applicant with no PAN already allotted; not a minor and not within the department’s excluded representative-assessee category.",
-      "Valid Aadhaar, active registered mobile for authentication and access to DigiLocker.",
-      "One acceptable date-of-birth proof available for use through DigiLocker, for example an issuer-issued birth certificate, Class X certificate/marksheet, driving licence or CGHS card, depending on the department’s current list."
+      "You are 18 or older, applying for yourself and have never been allotted a PAN. This service also excludes people covered by the Representative Assessee definition in section 160 of the Income Tax Act, 1961 or section 303 of the Income Tax Act, 2025.",
+      "Keep your valid Aadhaar and its active linked mobile handy. You need a DigiLocker account; you can create one during the application.",
+      "Have one accepted birth-date proof: birth certificate, Class 10 passing certificate or marksheet (including compartment marksheet), driving licence, or CGHS card."
     ],
     "steps": [
-      "Navigate yourself to the Income Tax Department’s e-filing portal, Quick Links, Instant e-PAN, and select the new application option. Read each eligibility declaration before authorising the process.",
-      "Use the official DigiLocker handoff to authenticate, select the relevant date-of-birth evidence and grant only the requested consent. If more than one document is selected, the department’s current process uses the first after alphabetical sorting; select the intended one only where possible.",
-      "Complete Aadhaar verification with the linked mobile, review the details and complete the remaining prescribed fields and declarations. Save the acknowledgement after submission.",
-      "If your birth proof cannot be obtained through an accepted DigiLocker method or the data does not match, resolve the source record or use the department’s regular PAN application route. Do not try to obtain a second PAN."
+      "Type www.incometax.gov.in into your browser. On the e-filing homepage, find Quick Links → Instant e-PAN → Get New e-PAN.",
+      "Confirm the four eligibility statements and consent to the use of DigiLocker and Aadhaar e-KYC details. Continue after reading the instructions.",
+      "When sent to DigiLocker, enter Aadhaar or VID and captcha, verify the linked-mobile OTP, then enter your six-digit security PIN. Create an account if needed. If your Aadhaar mobile is not active, update it first.",
+      "Find your accepted birth-date proof in DigiLocker. If missing, fetch it from the issuing authority. For a physical document, a self-attested scan with e-sign is an option only where supported for that document type. If neither works, use the regular PAN route.",
+      "Select just the intended document, check the consent validity date and allow sharing. If you select several proofs, the portal uses the first in alphabetical order.",
+      "Back on the PAN portal, enter Aadhaar and request the next OTP. Verify it; if records do not match or PAN is already allotted, stop and resolve that issue instead of applying for a second PAN.",
+      "Check your Aadhaar details, enter your father’s name, accept the declaration and submit. Email linking or validation is optional at this stage. Keep the acknowledgement number from the success screen."
     ],
-    "fees": "The department describes Instant e-PAN generation as free. Other PAN services are separate and may have different fees.",
-    "followup": "Open the same official service’s status/download option and use the required Aadhaar-linked authentication. Once allotted, the e-PAN can be downloaded; save it securely. Email validation may become required when later registering an e-filing account.",
+    "fees": "Instant e-PAN is free. Regular PAN services may charge separately.",
+    "followup": "Return to the same website and open Quick Links → Instant e-PAN → Check Status / Download e-PAN. Enter Aadhaar and verify its linked-mobile OTP. If PAN is allotted, use Download e-PAN. No login is needed for status or download. Any email validation still outstanding is compulsory if you later register an e-filing account.",
     "privacy": "Never enter Aadhaar, PAN, OTP, DigiLocker password or security PIN on SarkarPe. Do not send your e-PAN to anyone offering to activate it for a fee.",
     "sources": [
       {
@@ -206,10 +209,45 @@ export const governmentServices: ServiceGuide[] = [
         "title": "Income Tax Department: Instant e-PAN user manual",
         "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/instant-e-pan/instant-UM",
         "mode": "citation"
+      },
+      {
+        "title": "UIDAI: mobile number update scenarios",
+        "url": "https://uidai.gov.in/en/1474-english-uk/faqs/your-aadhaar/aadhaar-app/19854-how-to-update-a-mobile-number-through-the-aadhaar-app.html",
+        "mode": "link"
+      },
+      {
+        "title": "DigiLocker: frequently asked questions",
+        "url": "https://www.digilocker.gov.in/web/about/faq",
+        "mode": "link"
       }
     ],
     "tools": [],
-    "reviewed": "2026-12-30"
+    "reviewed": "2026-12-31",
+    "stepSources": [
+      [
+        1
+      ],
+      [
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        1
+      ]
+    ]
   },
   {
     "id": "land-records",
