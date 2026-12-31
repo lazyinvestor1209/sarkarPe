@@ -1,8 +1,99 @@
 {
   "version": 1,
   "sourceId": "uppsc-recruitment",
-  "lastCollectionSlot": null,
-  "status": "never_checked",
-  "attemptedAt": null,
-  "review": null
+  "lastCollectionSlot": "2026-12-31:pm",
+  "status": "ok",
+  "attemptedAt": "2026-12-31T18:56:35Z",
+  "review": {
+    "version": 1,
+    "mode": "review-only",
+    "sourceId": "uppsc-recruitment",
+    "observedAt": "2026-12-31T18:56:35Z",
+    "observations": [
+      {
+        "sourceRecordId": "34a0f3d54ea32c82db73b259c9fddbee25a250b3bea871f686a5972d3d316224",
+        "sourceFingerprint": "157bb5177a8272c32535d0ab8ee21ef963cc0d1b733cbd12b84288164ff264e9",
+        "candidateId": "auto-15ddbc0be8f4ccc912cd45f4"
+      }
+    ],
+    "candidate": {
+      "version": 1,
+      "mode": "candidate",
+      "records": [
+        {
+          "notice": {
+            "id": "auto-15ddbc0be8f4ccc912cd45f4",
+            "kind": "job",
+            "scope": "state",
+            "agency": "Uttar Pradesh Public Service Commission",
+            "title": "UPPSC Judicial Service Civil Judge (Junior Division) Examination 2026 (A-6/E-1/2026)",
+            "summary": "Uttar Pradesh Public Service Commission issued a notice for UPPSC Judicial Service Civil Judge (Junior Division) Examination 2026 (A-6/E-1/2026). Check the official announcement and any later changes before acting.",
+            "eligibility": "This public advertisement table does not state eligibility, vacancies, age, salary or the fee amount.",
+            "nextStep": "The table lists fee deposit closing 2027-01-02, fee reconciliation closing 2027-01-08, and modification from 2026-11-20 to 2027-01-08. View the matching advertisement on the official table before applying.",
+            "windowLabel": "Stated application or action deadline",
+            "timing": "window",
+            "publishedAt": "2026-11-20",
+            "checkedAt": "2027-01-01",
+            "sourceUrl": "https://uppsc.up.nic.in/CandidatePages/Notifications.aspx",
+            "region": "Uttar Pradesh",
+            "startDate": "2026-11-20",
+            "deadline": "2027-01-02",
+            "deadlineText": "2027-01-02 (exact time not verified)"
+          },
+          "detail": {
+            "reviewedAt": "2027-01-01",
+            "intro": "Uttar Pradesh Public Service Commission issued a notice for UPPSC Judicial Service Civil Judge (Junior Division) Examination 2026 (A-6/E-1/2026). Check the official announcement and any later changes before acting.",
+            "sourceUrl": "https://uppsc.up.nic.in/CandidatePages/Notifications.aspx",
+            "sections": [
+              {
+                "field": "title",
+                "value": "UPPSC Judicial Service Civil Judge (Junior Division) Examination 2026 (A-6/E-1/2026)",
+                "locator": "Table row A-6/E-1/2026: examination and reference"
+              },
+              {
+                "field": "agency",
+                "value": "Uttar Pradesh Public Service Commission",
+                "locator": "Official UPPSC page: issuer heading"
+              },
+              {
+                "field": "eligibility",
+                "value": "This public advertisement table does not state eligibility, vacancies, age, salary or the fee amount.",
+                "locator": "Table row A-6/E-1/2026: eligibility not listed"
+              },
+              {
+                "field": "howToApply",
+                "value": "The table lists fee deposit closing 2027-01-02, fee reconciliation closing 2027-01-08, and modification from 2026-11-20 to 2027-01-08. View the matching advertisement on the official table before applying.",
+                "locator": "Table row A-6/E-1/2026: fee, reconciliation and modification dates"
+              },
+              {
+                "field": "region",
+                "value": "Uttar Pradesh",
+                "locator": "Official UPPSC page: issuing commission and state"
+              },
+              {
+                "field": "startDate",
+                "value": "2026-11-20",
+                "locator": "Table row A-6/E-1/2026: application start date"
+              },
+              {
+                "field": "deadline",
+                "value": "2027-01-02",
+                "locator": "Table row A-6/E-1/2026: application last date"
+              },
+              {
+                "field": "deadlineText",
+                "value": "2027-01-02 (exact time not verified)",
+                "locator": "Table row A-6/E-1/2026: application last date"
+              }
+            ]
+          },
+          "sourceId": "uppsc-recruitment",
+          "reference": "A-6/E-1/2026",
+          "revision": 1,
+          "factDigest": "134119d87e6837c9e149b3766c5b879805771ca7eeec28fa9c67dc5173ffd315"
+        }
+      ],
+      "digest": "8f5a1967b92e28f1f20dc13ed580e630cdebeedf5a662af8180786f47f70730b"
+    }
+  }
 }
