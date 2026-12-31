@@ -3,12 +3,14 @@ import {RELATED_RESOURCE_PAGES,relatedResourceLinks} from '../../src/lib/related
 import {PUBLIC_ROUTES,UNREVIEWED_GUIDE_ROUTES} from '../../src/lib/index-policy.mjs';
 import {HINDI_ROUTES,hindiPath,englishPath} from '../../src/lib/locale.mjs';
 import {governmentServices} from '../../src/data/government-services.ts';
-const existing=new Set([...PUBLIC_ROUTES,...UNREVIEWED_GUIDE_ROUTES,...HINDI_ROUTES]);
+const heldQuality=['/results/','/schemes/','/policy/'];
+const existing=new Set([...PUBLIC_ROUTES,...heldQuality,...UNREVIEWED_GUIDE_ROUTES,...HINDI_ROUTES]);
 const localized=RELATED_RESOURCE_PAGES.map(hindiPath).filter(Boolean);
 const pages=[...RELATED_RESOURCE_PAGES,...localized];
 
 test('contextual resource paths are exact existing pages; guide relations and locale boundaries are preserved',()=>{
- const expected=PUBLIC_ROUTES.filter(path=>path.startsWith('/tools/')||['/jobs/','/results/','/admit-cards/','/schemes/','/policy/'].includes(path));
+ const expected=[...PUBLIC_ROUTES.filter(path=>path.startsWith('/tools/')||['/jobs/','/admit-cards/'].includes(path)),...heldQuality];
+ for(const path of heldQuality)expect(PUBLIC_ROUTES).not.toContain(path);
  for(const path of [...expected,...UNREVIEWED_GUIDE_ROUTES])expect(RELATED_RESOURCE_PAGES).toContain(path);
  for(const path of pages){const links=relatedResourceLinks(path);expect(links.length,path).toBeGreaterThanOrEqual(2);expect(links.length,path).toBeLessThanOrEqual(5);expect(new Set(links.map(x=>x.href)).size,path).toBe(links.length);for(const link of links){expect(existing.has(link.href),path+' '+link.href).toBe(true);expect(englishPath(link.href)).not.toBe(englishPath(path));expect(link.label.trim().length).toBeGreaterThan(0);if(path.startsWith('/hi/')){if(hindiPath(englishPath(link.href)))expect(link.href.startsWith('/hi/')).toBe(true);else expect(link.englishOnly).toBe(true);}}}
  for(const guide of governmentServices){const actual=relatedResourceLinks('/government-services/'+guide.id+'/').map(x=>x.href);for(const other of governmentServices.filter(x=>x.id!==guide.id&&x.category===guide.category))expect(actual).toContain('/government-services/'+other.id+'/');}
@@ -33,6 +35,7 @@ test('all contextual routes expose ordinary internal links without JavaScript',a
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
  }
  for(const href of seenTargets){const res=await request.get(href);expect(res.status(),href).toBe(200);}
+ const sitemap=await request.get('/sitemap.xml');expect(sitemap.status()).toBe(200);const sitemapXml=await sitemap.text();for(const route of heldQuality){expect(sitemapXml).not.toContain('https://sarkarpe.com'+route+'</loc>');const response=await page.goto(route);expect(response.status(),route).toBe(200);await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sarkarpe.com'+route);}
  for(const route of ['/','/hi/','/privacy/','/updates/acc-cee-2027-admit-card/']){await page.goto(route);await expect(page.locator('.related-resources')).toHaveCount(0);}
  await page.goto('/hi/government-services/instant-e-pan/');const target=page.locator('.related-resources a[href="/hi/government-services/aadhaar-mobile-update/"]');await target.focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/hi\/government-services\/aadhaar-mobile-update\/$/);
  await ctx.close();

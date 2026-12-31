@@ -4,13 +4,13 @@ import {sources,sections,tools,trust,supportEmail} from '../src/data/registry.ts
 import {trustHindi} from '../src/data/hindi.ts';
 import {sectionGuides,toolGuides} from '../src/data/guides.ts';
 import {pageIndices} from '../src/lib/pdf-range.ts';
-test('official source registry is unique, link-only and category-complete',()=>{
+test('official source registry is unique, link-only except exact named RRB citation and category-complete',()=>{
  assert.equal(new Set(sources.map(s=>s.id)).size,sources.length);
  for(const source of sources){
   const url=new URL(source.url);
   assert.equal(url.protocol,'https:');
   assert.ok(/(?:^|\.)(gov\.in|nic\.in|ac\.in)$/.test(url.hostname),source.id);
-  assert.equal(source.method,'link-only');
+  assert.equal(source.method,source.id==='rrb'?'citation-only':'link-only');if(source.id==='rrb')assert.equal(source.url,'https://rrb.indianrailways.gov.in/');
   assert.ok(source.sections.every(id=>sections.some(s=>s.id===id)));
   assert.ok(!url.username&&!url.password&&!url.search&&!url.hash);
  }
@@ -38,7 +38,7 @@ test('original guides cover all sections and tools with meaningful content and p
   const text=guide.blocks.flatMap(b=>b.paragraphs).join(' ');
   assert.ok(text.split(/\s+/).length>=130,id);
   assert.ok(guide.blocks.some(b=>/illustrative|example|private/i.test(b.heading)),id);
-  for(const sourceId of guide.sourceIds??[])assert.ok(sources.some(s=>s.id===sourceId&&s.method==='link-only'&&s.sections.includes(id)),id);
+  for(const sourceId of guide.sourceIds??[])assert.ok(sources.some(s=>s.id===sourceId&&(s.method==='link-only'||s.id==='rrb'&&s.method==='citation-only'&&s.url==='https://rrb.indianrailways.gov.in/')&&s.sections.includes(id)),id);
   if(sectionGuides[id])assert.ok(guide.sourceIds.length>=2,id);
  }
 });
@@ -95,6 +95,7 @@ test('bilingual About disclosure distinguishes automated source checks and publi
  assert.match(en,/Checking a source does not publish a notice/);
  assert.match(en,/If an automatically checked update is published, its details explain that the facts were checked automatically/);
  assert.match(en,/not an exhaustive live feed/);
+ assert.match(en,/not a claim that a source was checked today/);assert.doesNotMatch(en,/show when the source was checked/);assert.doesNotMatch(hi,/स्रोत जाँचने की तारीख दिखाती हैं/);
  assert.doesNotMatch(en,/do not automatically collect notices/);
  assert.match(hi,/सीमित स्वचालित परीक्षण.*SDSC SHAR/);
  assert.match(hi,/स्रोत की जाँच होने से सूचना अपने आप वेबसाइट पर प्रकाशित नहीं होती/);

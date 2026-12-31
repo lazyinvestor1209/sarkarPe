@@ -124,6 +124,10 @@ jobs:
           assert_absent 'name="robots" content="noindex,follow"' dist/tools/qr-code-generator/index.html
           grep -Fq 'name="robots" content="index,follow"' dist/index.html
           assert_absent 'name="robots" content="noindex,follow"' dist/index.html
+          for held in results schemes policy; do
+            grep -Fq 'name="robots" content="noindex,follow"' "dist/$held/index.html"
+            assert_absent "<loc>https://sarkarpe.com/$held/</loc>" dist/sitemap.xml
+          done
           grep -Fq 'name="robots" content="noindex,follow"' dist/404.html
           grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
           npx --yes wrangler@4.176.1 dev --local --config wrangler.jsonc --ip 127.0.0.1 --port 8791 >"$RUNNER_TEMP/sarkarpe-worker-test.log" 2>&1 &
@@ -145,6 +149,9 @@ jobs:
           }
           check_headers sarkarpe.com / 200 no
           check_headers sarkarpe.com /jobs/ 200 no
+          check_headers sarkarpe.com /results/ 200 yes
+          check_headers sarkarpe.com /schemes/ 200 yes
+          check_headers sarkarpe.com /policy/ 200 yes
           check_headers sarkarpe.com /tools/deadline-planner/ 200 no
           check_headers feature.sarkarpe.example.workers.dev /tools/deadline-planner/ 200 yes
           check_headers sarkarpe.com /tools/qr-code-generator/ 200 no

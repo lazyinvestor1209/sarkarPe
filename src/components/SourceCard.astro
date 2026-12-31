@@ -4,5 +4,5 @@ const { source } = Astro.props;
 ---
 <article class="source-card" data-search={`${source.title} ${source.agency} ${source.summary}`.toLowerCase()}>
  <div><span class="eyebrow source-label">Official source • {source.agency}</span><h3>{source.title}</h3><p>{source.summary}</p></div>
- <a class="source-action" href={source.url} target="_blank" rel="noopener noreferrer">Open official page <Icon name="external" size={16}/></a>
+ {source.method==='citation-only'?<p class="source-citation">{new URL(source.url).hostname} · Find on the official site (direct link pending policy review).</p>:<a class="source-action" href={source.url} target="_blank" rel="noopener noreferrer">Open official page <Icon name="external" size={16}/></a>}
 </article>

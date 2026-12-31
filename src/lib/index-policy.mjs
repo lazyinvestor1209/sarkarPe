@@ -2,7 +2,7 @@
 // explicitly updates this list and confirms the sitemap agrees.
 export const CANONICAL_ORIGIN = 'https://sarkarpe.com';
 export const PUBLIC_ROUTES = Object.freeze([
- '/', '/jobs/', '/results/', '/admit-cards/', '/schemes/', '/policy/',
+ '/', '/jobs/', '/admit-cards/',
  '/tools/', '/tools/age-calculator/', '/tools/deadline-planner/', '/tools/qr-code-generator/', '/tools/image-converter/', '/tools/image-editor/', '/tools/resize-image/', '/tools/compress-image/', '/tools/signature/',
  '/tools/image-to-pdf/', '/tools/word-to-pdf/', '/tools/pdf-to-word/', '/tools/merge-pdf/', '/tools/split-pdf/',
  '/tools/compress-pdf/', '/tools/join-photo-signature/', '/tools/organize-pdf/',
@@ -10,6 +10,9 @@ export const PUBLIC_ROUTES = Object.freeze([
 ]);
 // Candidate guides are accessible by internal navigation, but intentionally excluded
 // from the reviewed sitemap and production header exceptions pending indexing approval.
+// Quality holds: live pages remain browseable and crawlable, but do not
+// advertise them for indexing until the current content is substantive.
+export const HELD_QUALITY_ROUTES=Object.freeze(['/results/','/schemes/','/policy/']);
 export const UNREVIEWED_GUIDE_ROUTES = Object.freeze([
  "/government-services/",
  "/government-services/aadhaar-mobile-update/",

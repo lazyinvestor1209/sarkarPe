@@ -1,12 +1,15 @@
 ---
 import Icon from './Icon.astro';
-import {resultCategories,resultSources} from '../data/public-notices';
+import {resultCategories,resultSources,resultNotices} from '../data/public-notices';
+import {automatedNotices} from '../data/automated-notices';
 import {resultSourceHindi,resultCategoryHindi} from '../data/hindi';
 import '../styles/results.css';
 import '../styles/action-notices.css';
+const hasVerifiedResult=[...resultNotices.filter(n=>n.status==='verified'),...automatedNotices].some(n=>['result','cutoff','scorecard','merit-list'].includes(n.kind));
 ---
 <section aria-labelledby="hi-result-directory" class="hi-result-directory">
  <div class="section-heading notice-list-heading"><div><h2 id="hi-result-directory">अपनी परीक्षा या बोर्ड का स्रोत खोजें</h2><p>अपना रिज़ल्ट सिर्फ सरकारी वेबसाइट पर देखें।</p></div><button type="button" id="hi-result-filter-toggle" class="button secondary notice-filter-toggle" aria-expanded="false" aria-controls="hi-result-filter-panel" aria-label="परीक्षा स्रोत फ़िल्टर" title="परीक्षा के स्रोत खोजें और फ़िल्टर करें" hidden><Icon name="search" size={18}/><span>फ़िल्टर</span><span class="filter-active-dot" id="hi-result-filter-active" hidden aria-hidden="true"></span></button></div>
+ {!hasVerifiedResult&&<p id="hi-result-availability" class="category-source-note" role="status">अभी इस सूची में तारीख वाला कोई जाँचा हुआ परिणाम, स्कोरकार्ड, कटऑफ या मेरिट सूची नहीं है। अस्थायी उत्तर कुंजी परिणाम नहीं है। सही परिणाम मूल सरकारी वेबसाइट पर ही देखें।</p>}
  <div class="result-filter-panel" id="hi-result-filter-panel" hidden>
  <form class="result-filters hi-result-filters" id="hi-result-filters" hidden>
   <div class="field result-search"><label for="hi-result-search">खोजें</label><div class="searchbox"><Icon name="search" size={20}/><input id="hi-result-search" type="search" placeholder="CBSE, SSC, NEET…" autocomplete="off" maxlength="90"/></div></div>
@@ -15,7 +18,7 @@ import '../styles/action-notices.css';
  </form><p id="hi-result-filter-status" class="search-status filter-match-status" aria-live="polite">{resultSources.length} स्रोत</p></div>
  <p class="result-empty" id="hi-result-no-match" hidden>कोई मिलता-जुलता स्रोत नहीं मिला। फ़िल्टर हटाएँ या परीक्षा का सही नाम लिखें।</p>
  <nav aria-label="परीक्षा श्रेणियाँ" class="service-categories">{resultCategories.map(c=><a href={'#hi-result-'+c.id} data-hi-result-choice={c.id}>{resultCategoryHindi[c.id]??c.label}</a>)}</nav>
- {resultCategories.map(c=><section id={'hi-result-'+c.id} class="section" data-hi-result-group><h3>{resultCategoryHindi[c.id]??c.label}</h3><div class="source-grid">{resultSources.filter(r=>r.category===c.id).map(r=>{const t=resultSourceHindi[r.id];return <article class="source-card" data-hi-result-entry data-category={r.category} data-search={[r.title,r.summary,resultCategoryHindi[c.id],c.label,...(t??[])].join(' ').toLowerCase()}><div><span class="eyebrow">आधिकारिक निर्देशिका</span><h3 lang={t?'hi':'en'}>{t?.[0]??r.title}</h3><p lang={t?'hi':'en'}>{t?.[1]??r.summary}</p></div><a class="source-action" target="_blank" rel="noopener noreferrer" href={r.sourceUrl}>मूल स्रोत खोलें <Icon name="external" size={16}/></a></article>})}</div></section>)}
+ {resultCategories.map(c=><section id={'hi-result-'+c.id} class="section" data-hi-result-group><h3>{resultCategoryHindi[c.id]??c.label}</h3><div class="source-grid">{resultSources.filter(r=>r.category===c.id).map(r=>{const t=resultSourceHindi[r.id];return <article class="source-card" data-hi-result-entry data-category={r.category} data-search={[r.title,r.summary,resultCategoryHindi[c.id],c.label,...(t??[])].join(' ').toLowerCase()}><div><span class="eyebrow">आधिकारिक निर्देशिका</span><h3 lang={t?'hi':'en'}>{t?.[0]??r.title}</h3><p lang={t?'hi':'en'}>{t?.[1]??r.summary}</p></div>{r.linkMode==='citation'?<p class="source-citation">{new URL(r.sourceUrl).hostname} · इस सरकारी वेबसाइट पर खोजें। सीधे लिंक की नीति की जाँच बाकी है।</p>:<a class="source-action" target="_blank" rel="noopener noreferrer" href={r.sourceUrl}>मूल स्रोत खोलें <Icon name="external" size={16}/></a>}</article>})}</div></section>)}
 </section>
 <script>
 const form=document.querySelector<HTMLFormElement>('#hi-result-filters');
