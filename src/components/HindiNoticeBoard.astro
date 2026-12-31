@@ -3,6 +3,7 @@ import Icon from './Icon.astro';
 import NoticeBadges from './NoticeBadges.astro';
 import CompactNoticeTable from './CompactNoticeTable.astro';
 import {presentation} from '../lib/notice-presentation';
+import {noticePreview} from '../lib/notice-preview';
 import {actionNotices,istDate,istTime,noticeStatus,isClosingSoon,deadlineNotices,type ActionNotice} from '../data/action-notices';
 import {jobDetailLabel} from '../data/job-cta';
 import {actionDetailHref} from '../data/action-details';
@@ -47,14 +48,16 @@ const availableKinds=[...new Set(chosen.map(n=>n.kind))],availableScopes=[...new
  if(view.windowStart)facts.push({label:view.application?'आवेदन शुरू':n.kind==='correction'?'सुधार शुरू':'अवधि शुरू',text:view.startText||view.windowStart,lang:'hi'});
  if(view.examText&&n.windowLabel!=='Exam scheduled')facts.push({label:'परीक्षा की तारीख',text:view.examText,lang:'en'});
  if(view.pay)facts.push({label:'वेतन',text:view.pay,lang:'en'});
- const agency=field(n,'agency'),fallback=tr.lang==='en'||agency.lang==='en'||facts.some(v=>v.lang==='en');
- return <article id={`hi-action-${n.id}`} class:list={["action-card","source-card",{"action-job-card":jobsList}]} data-notice-id={n.id} data-hi-action-card data-search={[
+ const preview=noticePreview(n),shown=preview.facts.map(v=>({label:v.field==='deadlineText'?(view.dateLabelHi||field(n,'windowLabel').text):v.hi,...(v.field?field(n,v.field):{text:v.value,lang:'en'})}));
+ const agency=field(n,'agency'),fallback=tr.lang==='en'||agency.lang==='en'||shown.some(v=>v.lang==='en');
+ return <article id={`hi-action-${n.id}`} class:list={["action-card","source-card","notice-preview-card",{"action-job-card":jobsList}]} data-notice-id={n.id} data-hi-action-card data-search={[
  n.title,n.summary,n.agency,n.eligibility,n.region,n.qualification,tr.title,tr.summary,agency.text,...facts.map(v=>v.text),kinds[n.kind]].join(' ').toLowerCase()} data-kind={n.kind} data-scope={n.scope} data-published={n.publishedAt} data-region={n.region||''} data-education={(n.educationTags||[]).join(',')} data-cutoff={n.cutoffTime||''} data-checked={n.checkedAt} data-deadline={n.deadline||''} data-start={n.startDate||''} data-start-time={presentation(n).startTime||''} data-timing={n.timing}>
- <div class:list={[{"job-card-main":jobsList}]}><div class="action-meta"><span class="action-type">{kinds[n.kind]}</span><span class="action-type">{scopes[n.scope]}</span><span data-hi-state class="action-state">{states[noticeStatus({...n,startTime:presentation(n).startTime},today,time)]??'स्रोत जाँचें'}</span><NoticeBadges value={view} hi={true}/></div>
- {fallback&&<p class="locale-fallback">कुछ नई या बदली जानकारी का हिन्दी अनुवाद अभी जाँचा नहीं गया है। वह मूल अंग्रेज़ी में दिखाई गई है।</p>}
- <h3 lang={tr.lang}>{tr.title}</h3><p class="action-agency"><span lang={agency.lang}>{agency.text}</span> · प्रकाशित <time datetime={n.publishedAt}>{n.publishedAt}</time></p>
- <dl class:list={[{"job-meta":jobsList}]}>{facts.map(v=><div><dt>{v.label}</dt><dd lang={v.lang}>{v.text}</dd></div>)}</dl><p class:list={[{"job-summary":jobsList}]} lang={tr.lang}>{tr.summary}</p><p class="action-checked">तारीखें बदल सकती हैं। मूल नोटिस देखें।</p></div>
- {jobsList?<div class="job-card-end"><a class="job-detail-label job-stretched-link" href={detail||n.sourceUrl} target={detail?undefined:'_blank'} rel={detail?undefined:'noopener noreferrer'}><span data-hi-job-cta={detail?"":undefined}>{detail?jobDetailLabel(noticeStatus({...n,startTime:presentation(n).startTime},today,time),true)+' (English)':'असली सरकारी नोटिस'}</span> <Icon name="arrow" size={18}/><span class="sr-only"> {tr.title}</span></a>{detail&&<a class="source-action job-source-link" href={n.sourceUrl} target="_blank" rel="noopener noreferrer">असली सरकारी नोटिस <Icon name="arrow" size={15}/><span class="sr-only"> {tr.title}</span></a>}</div>:<>{detail&&<a class="button primary action-detail-link" href={detail}>पूरी जानकारी (English) <Icon name="arrow" size={17}/></a>}<a class="source-action" href={n.sourceUrl} target="_blank" rel="noopener noreferrer">असली सरकारी नोटिस <Icon name="arrow" size={17}/></a>{n.supportingUrl&&<a class="source-action" href={n.supportingUrl} target="_blank" rel="noopener noreferrer">अन्य आधिकारिक जानकारी <Icon name="arrow" size={17}/></a>}</>}
+ <div class="job-card-main"><div class="action-meta">{!jobsList&&<span class="action-type">{kinds[n.kind]}</span>}<span class="action-type">{scopes[n.scope]}</span><span data-hi-state class="action-state">{states[noticeStatus({...n,startTime:view.startTime},today,time)]??'स्रोत जाँचें'}</span><NoticeBadges value={view} hi={true}/></div>
+ <h3 lang={tr.lang}>{tr.title}</h3><p class="action-agency"><span lang={agency.lang}>{agency.text}</span> · <time datetime={n.publishedAt}>{n.publishedAt}</time></p>
+ {shown.length>0&&<dl class="job-meta notice-preview-facts">{shown.map(v=><div><dt>{v.label}</dt><dd lang={v.lang}>{v.text}</dd></div>)}</dl>}
+ {(preview.note||!detail||!shown.length)&&<p class="job-summary" lang={preview.note?'hi':tr.lang}>{preview.note?.hi||tr.summary}</p>}
+ {fallback&&<p class="locale-fallback">कुछ जानकारी अंग्रेज़ी में है।</p>}</div>
+ <div class="job-card-end"><a class:list={["job-detail-label","job-stretched-link",detail?"action-detail-link":"source-action"]} href={detail||n.sourceUrl} target={detail?undefined:'_blank'} rel={detail?undefined:'noopener noreferrer'}><span data-hi-job-cta={detail&&n.kind==='job'?"":undefined}>{detail?(n.kind==='job'?jobDetailLabel(noticeStatus({...n,startTime:view.startTime},today,time),true)+' (English)':'पूरी जानकारी (English)'):'असली सरकारी नोटिस'}</span><Icon name="arrow" size={18}/><span class="sr-only"> {tr.title}</span></a></div>
  </article>})}</div>
  <p class="action-empty" data-hi-empty hidden={chosen.length>0}>कोई मेल खाती सूचना नहीं। फ़िल्टर केवल दर्ज जानकारी खोजते हैं। फ़िल्टर हटाएँ या मूल स्रोत की सूची देखें।</p>
  <p class="action-disclaimer">चुनी हुई सूचनाएँ; पूरी या लाइव सूची नहीं। यहाँ दी गई तारीख से आवेदन खुला होने की गारंटी नहीं मिलती। पात्रता, समय और बदलाव का पता मूल आधिकारिक स्रोत से लगाएँ। यहाँ निजी जानकारी देने की आवश्यकता नहीं है।</p>

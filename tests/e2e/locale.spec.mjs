@@ -15,11 +15,12 @@ for(const width of [320,390,1440])test('language choice, exact deep route and re
  expect(await page.evaluate(k=>localStorage.getItem(k),LANGUAGE_KEY)).toBe('hi');
  await expect(page.locator('dialog.locale-dialog')).toBeHidden();
  await expect(page.locator('[data-notice-id="upsc-16-2026"]')).toContainText('भर्ती विज्ञापन');
- await expect(page.locator('[data-notice-id="upsc-16-2026"] a[href^="https://www.upsc.gov.in/"]')).toBeVisible();
+ await expect(page.locator('[data-notice-id="upsc-16-2026"] a[href="/updates/upsc-16-2026/"]')).toBeVisible();
  await expect(page.locator('.action-grid.action-job-list')).toHaveCount(1);
  await expect(page.locator('[data-notice-id="upsc-16-2026"] .job-stretched-link')).toContainText(/आवेदन की तारीखें देखें|आवेदन की स्थिति जाँचें|पुरानी भर्ती की जानकारी|भर्ती की जानकारी देखें/);
- await expect(page.locator('[data-notice-id="upsc-16-2026"] .job-source-link')).toHaveAttribute('target','_blank');
- await expect(page.locator('[data-notice-id="goa-gssc-06-2026-food-safety-officer"]')).toContainText('₹400');
+ await expect(page.locator('[data-notice-id="upsc-16-2026"] a')).toHaveCount(1);
+ await expect(page.locator('[data-notice-id="goa-gssc-06-2026-food-safety-officer"]')).not.toContainText('₹400');
+ const food=await ctx.request.get('/updates/goa-gssc-06-2026-food-safety-officer/');expect(await food.text()).toContain('₹400');
  const toggle=page.locator('[data-hi-job-filter-toggle]');await expect(toggle).toBeVisible();await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(page.locator('#hi-job-filter-panel')).toBeHidden();await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');await expect(page.locator('#hi-job-filter-panel')).toBeVisible();
  await page.locator('#hi-action-query').fill('UPSC');
  await expect(page.locator('[data-notice-id="upsc-16-2026"]')).toBeVisible();
