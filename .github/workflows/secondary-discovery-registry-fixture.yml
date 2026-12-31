@@ -1,0 +1,19 @@
+name: Secondary discovery inventory fixture
+on:
+  pull_request:
+    paths:
+      - ingestion/secondary-discovery-registry.json
+      - ingestion/test_secondary_discovery_registry.py
+      - .github/workflows/secondary-discovery-registry-fixture.yml
+      - docs/secondary-discovery-review.md
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s ingestion -p test_secondary_discovery_registry.py

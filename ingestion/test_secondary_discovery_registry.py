@@ -1,0 +1,30 @@
+import json
+from pathlib import Path
+import unittest
+
+class SecondaryDiscoveryRegistryTest(unittest.TestCase):
+    def test_watchlist_is_unarmed_and_separate(self):
+        registry = json.loads(Path(__file__).with_name("secondary-discovery-registry.json").read_text())
+        self.assertEqual(registry["schemaVersion"], 1)
+        self.assertEqual({item["agency"] for item in registry["officialVerificationPriorities"]}, {"Railway Recruitment Boards", "United India Insurance Company"})
+        self.assertEqual(registry["officialVerificationPriorities"][0]["officialUrl"], "https://rrb.indianrailways.gov.in/")
+        for item in registry["officialVerificationPriorities"]:
+            self.assertIs(item["automationApproved"], False)
+            self.assertIs(item["publicationApproved"], False)
+        entries = registry["entries"]
+        ids = {entry["id"] for entry in entries}
+        self.assertEqual(ids, {"freejobalert-india", "sarkariresult-cm", "sarkariresult-com", "resultbharat", "adda247", "testbook", "careerpower", "jagran-josh", "careers360", "indian-express", "hindustan-times", "times-of-india", "himachaljobs", "gdelt", "newsmcp", "fairgazette"})
+        self.assertEqual(len(ids), len(entries))
+        for entry in entries:
+            self.assertIs(entry["automationApproved"], False)
+            self.assertIs(entry["publicationApproved"], False)
+            self.assertEqual(entry["scope"], "official-source-discovery-only")
+            self.assertIn(entry["status"], {"manual-link-only", "held", "restricted", "candidate-held"})
+            self.assertTrue(entry["url"].startswith("https://"))
+            self.assertTrue(entry["evidence"])
+            self.assertTrue(entry["robotsObservation"])
+            if entry["status"] in {"restricted", "candidate-held"}:
+                self.assertTrue(entry["policyUrl"].startswith("https://"))
+
+if __name__ == "__main__":
+    unittest.main()
