@@ -64,6 +64,61 @@ class PublicSHARTests(unittest.TestCase):
             self.assertIn('test ! -e "$RUNNER_TEMP/new-shar-state.json"',workflow)
             self.assertIn('echo "completed=false" >> "$GITHUB_OUTPUT"',workflow)
             self.assertIn("if: steps.public_poll.outputs.completed == 'true' && vars.NOTICE_PUBLIC_SHAR_RELEASE_ARMED == 'true'",workflow)
+    def test_delayed_native_schedule_polls_when_due_and_skips_durable_cooldown(self):
+        # Replay the real CLI event path with a synthetic transport; never hit
+        # an official site or publication hook in CI.
+        with TemporaryDirectory() as temporary:
+            root=Path(temporary);state=root/"state.json";output=root/"output.json";event_path=root/"event.json"
+            state.write_text(json.dumps(p.empty()))
+            event={"schedule":p.PUBLIC_CRON,"repository":{"id":p.REPO_ID,"full_name":p.REPO,"private":False,"default_branch":"main"}}
+            event_path.write_text(json.dumps(event))
+            env={"GITHUB_REPOSITORY":p.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1","GITHUB_EVENT_NAME":"schedule","GITHUB_EVENT_PATH":str(event_path),"NOTICE_PUBLIC_SHAR_POLL_ARMED":"true","NOTICE_PUBLIC_SHAR_RELEASE_ARMED":"true"}
+            arguments=["--state",str(state),"--output",str(output)]
+            delayed=(NOW+dt.timedelta(days=1)).replace(hour=1,minute=2)
+            calls=[]
+            actual_poll=p.poll
+            def run(at,robots=404,expected=0):
+                with patch.object(p,"poll",side_effect=lambda doc,source,now:actual_poll(doc,source,now,transport(html(),robots=robots,calls=calls))):
+                    stream=io.StringIO()
+                    with redirect_stdout(stream):
+                        self.assertEqual(p.main(arguments,env,lambda:at),expected)
+                    if expected==p.POLL_SKIPPED:
+                        self.assertIn("durable source cooldown",stream.getvalue())
+                        self.assertFalse(output.exists())
+                    else:
+                        state.write_bytes(output.read_bytes());output.unlink()
+                return json.loads(state.read_text())
+            first=run(delayed)
+            self.assertEqual(first["health"]["status"],"ok")
+            self.assertEqual(len(calls),2)
+            self.assertEqual(len(first["candidate"]["records"]),1)
+            prior=state.read_bytes()
+            for offset in (15,30,59):
+                self.assertEqual(run(delayed+dt.timedelta(minutes=offset),expected=p.POLL_SKIPPED),first)
+                self.assertEqual(state.read_bytes(),prior)
+                self.assertEqual(len(calls),2)
+            # One full hour later, still outside the nominal minute window.
+            second=run(delayed+dt.timedelta(hours=1))
+            self.assertEqual(len(calls),4)
+            self.assertEqual(second["candidate"],first["candidate"])
+            # Failure backoff survives a new delayed invocation and cannot
+            # turn an earlier observation into a fresh release authorization.
+            failed=run(delayed+dt.timedelta(hours=2),robots=403)
+            self.assertEqual(failed["health"]["status"],"blocked_or_failed")
+            self.assertEqual(failed["candidate"],first["candidate"])
+            self.assertEqual(len(calls),5)
+            self.assertEqual(run(delayed+dt.timedelta(hours=3),expected=p.POLL_SKIPPED),failed)
+            self.assertEqual(len(calls),5)
+            self.assertEqual(run(delayed+dt.timedelta(hours=4))["health"]["status"],"ok")
+            self.assertEqual(len(calls),7)
+            with patch.object(p,"poll",side_effect=AssertionError("must not contact source")):
+                for bad in (dict(env,GITHUB_RUN_ATTEMPT="2"),dict(env,NOTICE_PUBLIC_SHAR_POLL_ARMED="false")):
+                    with self.assertRaises(SystemExit):
+                        p.main(arguments,bad,lambda:delayed)
+                event_path.write_text(json.dumps({**event,"schedule":"47 * * * *"}))
+                with self.assertRaisesRegex(SystemExit,"stage=event"):
+                    p.main(arguments,env,lambda:delayed)
+            self.assertFalse(output.exists())
     def test_closed_ignored_open_retained_and_revised(self):
         later=NOW+dt.timedelta(days=2)
         zero,status=p.poll(p.empty(),approved(),later,transport(html(closed=True)))
