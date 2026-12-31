@@ -20,7 +20,7 @@ import Icon from '../../components/Icon.astro';
 </Base>
 <style>
 #qr-form{display:grid;gap:14px}
-#qr-value{box-sizing:border-box;width:100%;min-height:100px;padding:12px;border:1px solid var(--border,#cdd7e0);border-radius:8px;resize:vertical;background:var(--white,#fff);color:var(--ink,#15283a);font:inherit;overflow-wrap:anywhere}
+#qr-value{box-sizing:border-box;width:100%;min-height:100px;padding:var(--control-padding);border:1px solid var(--field-border);border-radius:var(--control-radius);resize:vertical;background:var(--white,#fff);color:var(--ink,#15283a);font-size:var(--input-font);line-height:1.4;overflow-wrap:anywhere}
 #qr-preview{display:block;max-width:min(100%,400px);width:auto;height:auto;image-rendering:pixelated;border:1px solid var(--border,#cdd7e0);margin:12px 0}
 #qr-output[hidden],#qr-encoded[hidden]{display:none}
 #qr-encoded{overflow-wrap:anywhere}

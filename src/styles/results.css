@@ -2,20 +2,20 @@
 .results-page{padding-block:26px 46px}
 .results-page .notice-strip{margin-bottom:26px}
 .results-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.results-category-grid .result-category{min-height:96px;padding:15px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.results-category-grid .result-category{min-height:84px;padding:var(--card-pad);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
 .result-category h3{margin:0;font-size:16px;overflow-wrap:anywhere;letter-spacing:-.015em}
 .result-category p{margin:4px 0 0;font-size:12px;line-height:1.4}
 .result-category>svg{color:var(--saffron)}
 .results-content{padding-top:37px}
-.result-filters{display:grid;grid-template-columns:2fr 1.25fr 1.25fr 1fr auto;align-items:end;gap:10px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:15px;margin:0 0 14px;box-shadow:var(--shadow)}
-.result-filters .field{margin:0;min-width:0}.result-filters .searchbox{height:48px;min-width:0;width:100%}.result-filters .field select{height:48px;text-overflow:ellipsis}
-.result-filters button{min-height:48px;white-space:nowrap}
+.result-filters{display:grid;grid-template-columns:2fr 1.25fr 1.25fr 1fr auto;align-items:end;gap:10px;background:var(--white);border:1px solid var(--border);border-radius:var(--panel-radius);padding:var(--compact-pad);margin:0 0 var(--space-3);box-shadow:var(--shadow)}
+.result-filters .field{margin:0;min-width:0}.result-filters .searchbox{height:var(--control-height);min-width:0;width:100%}.result-filters .field select{height:var(--control-height);min-height:var(--control-height);text-overflow:ellipsis;font-size:var(--input-font)}
+.result-filters button{min-height:var(--control-height);white-space:nowrap}
 .result-group{margin-top:25px}
 .result-group>h3{margin:0 0 12px;font-size:20px}
 .result-group-description{font-size:14px;margin:-4px 0 13px}
 .result-empty{display:flex;align-items:flex-start;gap:10px;background:#edf2f4;border:1px solid #dce4e8;border-radius:12px;padding:15px;font-size:14px;color:var(--muted);line-height:1.55}
 .result-empty svg{flex:none;color:var(--saffron)}
-.public-notice-card{border-radius:var(--radius);overflow-wrap:anywhere;scroll-margin-top:20px}
+.public-notice-card{border-radius:var(--panel-radius);overflow-wrap:anywhere;scroll-margin-top:20px}
 .public-notice-card .notice-card-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-bottom:10px}
 .notice-source,.notice-state{font-size:11px;line-height:1.4;font-weight:800}
 .notice-source{color:var(--green);display:inline-flex;align-items:center;gap:4px}
@@ -28,5 +28,5 @@
 .public-notice-card:focus-within{border-color:var(--saffron)}
 @media(hover:hover) and (pointer:fine){.public-notice-card:hover{transform:translateY(-2px);border-color:#c5ced3;box-shadow:0 12px 26px #12283e0e}}
 @media(max-width:900px){.results-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.result-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.result-search{grid-column:1/-1}}
-@media(max-width:640px){.results-page{padding-block:20px 32px}.results-category-grid{gap:8px}.results-category-grid .result-category{min-height:106px;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px}.result-category .icon-tile{width:33px;height:33px;grid-column:1/-1}.result-category .icon-tile svg{width:19px;height:19px}.result-category h3{font-size:14px}.result-category p{font-size:11px}.result-category>svg{width:15px}.result-filters{padding:12px}.result-filters .field select{font-size:13px;padding-inline:7px}.result-filters button{width:100%;grid-column:1/-1}.results-content{padding-top:27px}}
+@media(max-width:640px){.results-page{padding-block:20px 32px}.results-category-grid{gap:8px}.results-category-grid .result-category{min-height:96px;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:var(--card-pad)}.result-category .icon-tile{width:33px;height:33px;grid-column:1/-1}.result-category .icon-tile svg{width:19px;height:19px}.result-category h3{font-size:14px}.result-category p{font-size:11px}.result-category>svg{width:15px}.result-filters{padding:var(--compact-pad)}.result-filters .field select{font-size:var(--input-font);padding-inline:var(--space-2)}.result-filters button{width:100%;grid-column:1/-1}.results-content{padding-top:27px}}
 @media(prefers-reduced-motion:reduce){.public-notice-card:hover,.result-category:hover{transform:none}}
