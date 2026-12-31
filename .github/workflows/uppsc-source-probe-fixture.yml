@@ -1,0 +1,52 @@
+name: UPPSC source probe fixture
+on:
+  pull_request:
+    paths:
+      - 'ingestion/uppsc_public_probe.py'
+      - 'ingestion/test_uppsc_public_probe.py'
+      - '.github/workflows/uppsc-source-probe-fixture.yml'
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest ingestion.test_uppsc_public_probe -v
+
+  real-read-only:
+    if: github.repository == 'lazyinvestor1209/sarkarPe' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'review/uppsc-public-notice-probe-20261231'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: One bounded real source session and repeat comparison
+        run: |
+          python - <<'PY'
+          import json
+          from ingestion.uppsc_public_probe import run_probe, ProbeFailure
+          try:
+              r=run_probe()
+              summary={key:r[key] for key in ("boardStatus","robotsStatus","copyrightStatus","linkPolicyStatus","inspected","count","repeatNewOrChanged")}
+              summary["newFromEmpty"]=len(r["changes"])
+              summary["ids"]=[x["id"] for x in r["state"]]
+              print(json.dumps(summary))
+              if r["boardStatus"]!=200 or r["robotsStatus"]!=404 or r["copyrightStatus"]!=200 or r["linkPolicyStatus"]!=200 or not 1<=r["inspected"]<=20 or r["count"]<1 or len(r["changes"])!=r["count"] or r["repeatNewOrChanged"]!=0:
+                  raise ValueError("No eligible real source proof")
+          except ProbeFailure as error:
+              print(str(error))
+              raise SystemExit("UPPSC real source unavailable; no state or publication.") from None
+          except Exception:
+              raise SystemExit("UPPSC real source proof failed; no state or publication.") from None
+          PY
