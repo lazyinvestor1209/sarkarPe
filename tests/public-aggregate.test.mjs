@@ -102,7 +102,7 @@ test('pending UPPSC whole-record changed checked date cannot retry',()=>{
  const d=JSON.parse(execFileSync('python',['-c','import json;from datetime import datetime,timezone;from ingestion.test_uppsc_public_probe import table;from ingestion.uppsc_public_probe import parse_board;from ingestion.uppsc_notice_candidate import project_snapshot;print(json.dumps(project_snapshot(parse_board(table()),datetime(2026,12,31,22,35,tzinfo=timezone.utc))))'],{encoding:'utf8'}));
  const next={...uppsc,lastCollectionSlot:nextSlot,attemptedAt:d.observedAt,review:d};
  assert.equal(advanceAggregate({state:first.state,shar:failedShar,uppsc:next,registry:r,slot:nextSlot,now:tomorrow,actual:baseline,actualVerifiedBound:true}).action,'pending_source_changed');
- const changed=structuredClone(first.state),row=changed.pending.partitions.uppsc.records[0],factDigest=row.factDigest;
+ const changed=JSON.parse(JSON.stringify(first.state)),row=changed.pending.partitions.uppsc.records[0],factDigest=row.factDigest;
  row.notice.checkedAt='2026-12-30';row.detail.reviewedAt='2026-12-30';
  changed.pending.partitions.uppsc.digest=recordDigest(changed.pending.partitions.uppsc.records);changed.marker.digest=changed.pending.partitions.uppsc.digest;
  assert.equal(row.factDigest,factDigest);assert.notEqual(recordDigest(row),recordDigest(first.state.pending.partitions.uppsc.records[0]));
