@@ -9,7 +9,7 @@ for(const width of [320,390,1440])test('result discovery and safe source navigat
  await expect(page.locator('[data-status="archived"]:visible')).toHaveCount(0);
  await expect(page.locator('[data-kind="answer-key"]:visible')).toContainText('not a final result');
  await expect(page.locator('[data-kind="answer-key"] time[datetime="2026-12-27"]')).toBeVisible();
- await expect(page.locator('[data-kind="answer-key"] time[datetime="2026-12-30"]')).toBeVisible();
+ await expect(page.locator('[data-kind="answer-key"] time[datetime="2026-12-30"]')).toHaveCount(0);await expect(page.locator('[data-kind="answer-key"] time')).toHaveCount(1);
  const all=await page.locator('[data-public-entry] a').evaluateAll(nodes=>nodes.map(a=>({url:a.href,rel:a.rel,target:a.target})));
  expect(all.every(x=>/^https:\/\/[^/]+\.(?:gov|nic|ac)\.in\//.test(x.url)&&x.rel.includes('noopener')&&x.rel.includes('noreferrer')&&x.target==='_blank')).toBeTruthy();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);

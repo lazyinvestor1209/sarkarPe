@@ -10,7 +10,7 @@ for(const width of [320,390,1440])test('reviewed details have useful content, of
   const response=await page.goto('/updates/'+id+'/');expect(response.status()).toBe(200);
   await expect(page.locator('h1')).toHaveCount(1);await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sarkarpe.com/updates/'+id+'/');
-  await expect(page.getByRole('heading',{name:'Your next-step checklist'})).toBeVisible();await expect(page.getByText('Detail reviewed',{exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Your next-step checklist'})).toBeVisible();await expect(page.locator('#overview')).toBeVisible();await expect(page.locator('[aria-labelledby="overview"] time')).toHaveCount(0);await expect(page.locator('.notice-byline time')).toHaveAttribute('datetime',/^20\d\d-\d\d-\d\d$/);await expect(page.locator('[data-detail-status]')).toHaveAttribute('data-checked',/^20\d\d-\d\d-\d\d$/);
   await expect(page.getByRole('link',{name:'Open official source'})).toHaveAttribute('href',original);await expect(page.getByRole('link',{name:'Open official source'})).toHaveAttribute('rel','noopener noreferrer');
   const article=page.locator('article.notice-article');
   await expect(article).toHaveCount(1);await expect(page.locator('.notice-detail-sidebar,.notice-detail-tools,.notice-detail-panel')).toHaveCount(0);

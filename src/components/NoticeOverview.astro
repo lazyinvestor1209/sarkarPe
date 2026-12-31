@@ -1,9 +1,8 @@
 ---
 import {actionKinds,scopeLabels,type ActionNotice} from '../data/action-notices';
-const {notice,reviewedAt,automatic=false}=Astro.props as {notice:ActionNotice;reviewedAt:string;automatic?:boolean};
+const {notice}=Astro.props as {notice:ActionNotice};
 ---
 <section class="notice-article-section" aria-labelledby="overview"><h2 id="overview">Key information</h2><dl class="notice-facts">
      <div><dt>Update type</dt><dd>{actionKinds[notice.kind]}</dd></div><div><dt>Audience</dt><dd>{scopeLabels[notice.scope]}</dd></div>
-     <div><dt>Source checked</dt><dd><time datetime={notice.checkedAt}>{notice.checkedAt}</time></dd></div><div><dt>{automatic?'Facts checked':'Detail reviewed'}</dt><dd><time datetime={reviewedAt}>{reviewedAt}</time></dd></div>
      <div class="notice-window-fact"><dt>{notice.windowLabel}</dt><dd>{notice.deadlineText||'Check original source'}</dd></div><div class="notice-eligibility-fact"><dt>Who should check</dt><dd>{notice.eligibility}</dd></div>
     </dl></section>

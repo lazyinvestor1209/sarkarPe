@@ -12,7 +12,6 @@ const humanDate=(date:string)=>new Intl.DateTimeFormat('en-IN',{day:'numeric',mo
   <h3>{entry.title}</h3><p class="notice-agency">{entry.agency}</p>
   {dated && entry.publishedAt && <p class="notice-date"><Icon name="clock" size={14}/><span>Published <time datetime={entry.publishedAt}>{humanDate(entry.publishedAt)}</time></span></p>}
   <p>{entry.summary}</p>
-  {dated && entry.checkedAt && <p class="notice-checked">Source checked <time datetime={entry.checkedAt}>{humanDate(entry.checkedAt)}</time></p>}
  </div>
  <a class="source-action" href={entry.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`${dated?'Read official notice':'Open official page'}: ${entry.title}`}>{dated?'Read official notice':'Open official page'} <Icon name="external" size={16}/></a>
 </article>

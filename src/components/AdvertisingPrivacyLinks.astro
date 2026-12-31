@@ -1,0 +1,7 @@
+---
+const {hi=false}=Astro.props as {hi?:boolean};
+---
+<ul class="advertising-privacy-links">
+ <li><a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">{hi?'Google वेबसाइटों और ऐप से मिलने वाली जानकारी कैसे इस्तेमाल करता है':'How Google uses information from sites and apps'}</a></li>
+ <li><a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">{hi?'Google My Ad Center में अपनी पसंद के विज्ञापन बंद करें या बदलें':'Manage or turn off personalized Google ads in My Ad Center'}</a></li>
+</ul>
