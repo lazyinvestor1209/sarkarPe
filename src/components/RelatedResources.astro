@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+import {isHindi} from '../lib/locale.mjs';
+import {relatedResourceLinks} from '../lib/related-resources';
+const {path}=Astro.props as {path:string};
+const links=relatedResourceLinks(path),hi=isHindi(path);
+---
+{links.length>0&&<nav class="wrap related-resources" aria-labelledby="related-resources-title">
+ <h2 id="related-resources-title">{hi?'और काम की जानकारी':'Related guides and tools'}</h2>
+ <ul>{links.map(link=><li><a href={link.href}><span><span lang={link.lang}>{link.label}</span>{link.englishOnly&&<small lang="en"> (English)</small>}</span><Icon name="arrow" size={16}/></a></li>)}</ul>
+</nav>}
+<style>
+.related-resources{margin-block:var(--space-3) var(--space-6);padding-top:var(--space-4);border-top:1px solid var(--border)}
+.related-resources h2{font-size:clamp(20px,2vw,25px);margin-bottom:var(--space-2)}
+.related-resources ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-5)}
+.related-resources li{min-width:0;border-bottom:1px solid var(--border)}
+.related-resources a{min-height:var(--control-height);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-2) 0;color:var(--navy);font-weight:700;font-size:var(--button-font);line-height:1.5;overflow-wrap:anywhere}
+.related-resources a:hover{text-decoration:underline}.related-resources a>span{min-width:0}.related-resources a small{font-size:12px;color:var(--muted);font-weight:600}.related-resources a>svg{flex:none;color:var(--saffron)}
+@media(max-width:640px){.related-resources ul{grid-template-columns:minmax(0,1fr)}.related-resources{margin-bottom:var(--space-5)}}
+</style>

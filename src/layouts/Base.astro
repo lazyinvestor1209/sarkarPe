@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/portal-ui.css';
 import Icon from '../components/Icon.astro';
 import LanguageSelector from '../components/LanguageSelector.astro';
+import RelatedResources from '../components/RelatedResources.astro';
 import {isHindi,hindiPath} from '../lib/locale.mjs';
 import {CANONICAL_ORIGIN,indexableRoute} from '../lib/index-policy.mjs';
 const { title, description, noindex=false } = Astro.props;
@@ -42,7 +43,7 @@ const nav = [['/jobs/','Jobs','नौकरियाँ'],['/results/','Results'
   <div class="locale-head-actions"><a class="top-link" href={href("/tools/")}><Icon name="lock" size={16}/> {choose("Free Document Tools","मुफ़्त दस्तावेज़ उपकरण")}</a><LanguageSelector lang={lang}/></div>
  </div></header>
  <nav class="main-nav" aria-label={choose("Main navigation","मुख्य नेविगेशन")}><div class="wrap nav-inner"><a class:list={[Astro.url.pathname===href('/') && 'active']} href={href('/')} aria-current={Astro.url.pathname===href('/')?'page':undefined}>{choose("Home","होम")}</a>{nav.map(([path,en,hn])=><a class:list={[Astro.url.pathname.startsWith(href(path)) && 'active']} href={href(path)} aria-current={Astro.url.pathname===href(path)?'page':undefined}>{choose(en,hn)}</a>)}</div></nav>
- <main id="main"><slot/></main>
+ <main id="main"><slot/><RelatedResources path={Astro.url.pathname}/></main>
  <footer class="footer"><div class="wrap footer-grid">
    <div><a class="brand footer-brand" href={href("/")}><img src="/favicon.svg" alt="" width="42" height="42"/><span><b>Sarkar<span class="brand-accent">Pe</span></b><small>{choose("INDEPENDENT PUBLIC INFORMATION","स्वतंत्र सार्वजनिक जानकारी")}</small></span></a><p>{choose("Find official sources. Prepare your documents locally. Always verify rules and dates on the actual government website.","आधिकारिक स्रोत खोजें। अपने दस्तावेज़ स्थानीय रूप से तैयार करें। नियम और तारीख हमेशा मूल सरकारी वेबसाइट पर जाँचें।")}</p></div>
    <nav aria-label={choose("Website information","वेबसाइट जानकारी")}><h2>{choose("Information","जानकारी")}</h2><a href={href("/about/")}>{choose("About us","हमारे बारे में")}</a><a href={href("/contact/")}>{choose("Contact & corrections","संपर्क और सुधार")}</a><a href={href("/privacy/")}>{choose("Privacy policy","गोपनीयता नीति")}</a><a href={href("/terms/")}>{choose("Terms & disclaimer","शर्तें और अस्वीकरण")}</a></nav>
