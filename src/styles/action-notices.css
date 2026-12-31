@@ -78,3 +78,40 @@
 }
 html[lang=hi] .home-actions .action-overview span{line-height:1.55}
 html[lang=hi] .home-actions .action-filters select{font-size:13px;line-height:1.5}
+
+/* The homepage stream is visible before optional controls; native details work
+   with keyboard and without JS. Jobs/other category filters keep their layout. */
+.action-board-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:8px}
+.action-board-home>:is(.section-heading,.search-status,.action-grid,.action-empty,.action-disclaimer){grid-column:1/-1}
+.action-board-home .section-heading{margin-bottom:0;align-items:center}
+.action-board-home .section-heading h2{margin:2px 0;font-size:clamp(21px,2.3vw,28px)}
+.action-board-home .section-heading p{font-size:13px;line-height:1.5}
+.action-board-home .section-heading .eyebrow{margin-bottom:2px}
+.action-board-home .search-status{margin:0}
+.action-board-home .home-disclosure{display:block;min-width:0;margin:0;padding:0;border:1px solid var(--border);border-radius:10px;background:var(--white);overflow-wrap:anywhere}
+.action-board-home .deadline-panel{background:#fff4e1;border-color:#e9d4b1}
+.home-disclosure>summary{display:flex;align-items:center;gap:7px;min-height:48px;padding:9px 12px;cursor:pointer;font-size:14px;font-weight:750;color:var(--navy);list-style:none}
+.home-disclosure>summary::-webkit-details-marker{display:none}
+.home-disclosure>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline-start:auto;margin-inline-end:4px;flex:none}
+.home-disclosure[open]>summary::after{transform:rotate(225deg)}
+.home-disclosure>summary:focus-visible{outline:3px solid #be741e;outline-offset:-3px;border-radius:9px}
+.home-disclosure[open]>summary{border-bottom:1px solid var(--border)}
+.home-disclosure-count{display:inline-block;vertical-align:middle;padding:2px 7px;border-radius:8px;background:#e8f1f7;color:var(--navy);font-size:11px;font-weight:750;line-height:1.45}
+.home-disclosure h3{font-size:14px;line-height:1.45;margin:0}
+.home-disclosure.deadline-panel>p{margin:7px 12px 0;line-height:1.5}
+.home-disclosure.deadline-panel>ul{margin:6px 9px 2px}
+.home-disclosure.deadline-panel>p:last-child{margin-bottom:8px}
+.home-disclosure.home-filter-disclosure[open]{grid-column:1/-1}
+.home-disclosure.home-filter-disclosure>.action-overview{margin:10px 12px 8px}
+.home-disclosure.home-filter-disclosure>.action-filters{margin:0 12px 12px}
+.action-board-home .home-filter-disclosure .action-filters select{font-size:13px}
+.action-board-home .action-disclaimer,.action-board-home .action-empty{margin-top:3px}
+.action-board-home .home-disclosure.deadline-panel[open]{grid-column:1/-1}
+.action-board-home .action-card .action-detail-link.button.primary{justify-content:space-between;align-items:center}
+@media(max-width:640px){
+ .action-board-home{grid-template-columns:minmax(0,1fr);gap:6px}
+ .action-board-home .section-heading{gap:3px;align-items:flex-start}
+ .action-board-home .section-heading .text-link{min-height:44px}
+ .action-board-home .home-filter-disclosure .action-filters select{font-size:12px}
+ .home-disclosure>summary{padding:7px 10px;min-height:44px}
+}

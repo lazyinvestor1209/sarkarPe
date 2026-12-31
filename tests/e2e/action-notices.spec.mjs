@@ -5,7 +5,10 @@ test('homepage updates are actionable, searchable and above directory; no fake l
  await expect(board.locator('[data-action-card]')).toHaveCount(12);
  expect(await page.locator('.home-tools').evaluate(el=>el.compareDocumentPosition(document.querySelector('.source-band'))&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
  await expect(board.getByText('not a live feed',{exact:false})).toBeVisible();
+ const filters=board.locator('.home-filter-disclosure');await expect(filters).not.toHaveAttribute('open','');
+ await filters.locator('summary').click();await expect(filters).toHaveAttribute('open','');
  await page.locator('#action-kind').selectOption('job');
+ await expect(board.locator('[data-filter-active]')).toBeVisible();
  await expect(board.locator('[data-action-card]:visible')).toHaveCount(6);
  await page.locator('#action-scope').selectOption('departmental');
  await expect(board.locator('[data-action-card]:visible')).toHaveCount(1);
@@ -17,6 +20,7 @@ test('homepage updates are actionable, searchable and above directory; no fake l
  await expect(board.locator('[data-action-empty]')).toBeVisible();
  await board.getByRole('button',{name:'Clear filters'}).click();
  await expect(board.locator('[data-action-card]:visible')).toHaveCount(12);
+ await expect(board.locator('[data-filter-active]')).toBeHidden();
  await page.goto('/jobs/');
  await expect(page.locator('[data-action-card]')).toHaveCount(6);
  await page.goto('/admit-cards/');
@@ -35,6 +39,7 @@ test('dated notice content and links exist without JavaScript',async({browser})=
 
 test('state, qualification and date filters use only documented records',async({page})=>{
  await page.goto('/');
+ await page.locator('.home-filter-disclosure summary').click();
  await expect(page.locator('[data-action-total]')).toHaveText('12');
  await page.locator('#action-region').selectOption('Goa');
  await expect(page.locator('[data-action-card]:visible')).toHaveCount(4);

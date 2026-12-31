@@ -16,6 +16,7 @@ const stateHi:Record<string,string>={'Past stated window':'बताई अव�
 const answer=latest(['answer-key']),apply=latest(['exam-application','admission','counselling','correction']);
 const links=[
  {label:tr('Latest jobs','नई भर्तियाँ'),icon:'briefcase',href:prefix+'/jobs/',note:tr(kinds(['job'])+' dated records',kinds(['job'])+' तारीख वाली सूचनाएँ')},
+ {label:tr('Free tools','मुफ़्त उपकरण'),icon:'compress',href:prefix+'/tools/',note:tr('PDF, image and application tools','PDF, इमेज और आवेदन उपकरण')},
  {label:tr('Results','परिणाम'),icon:'list',href:prefix+'/results/',note:tr('Board and exam sources','बोर्ड और परीक्षा स्रोत')},
  {label:tr('Admit cards','प्रवेश पत्र'),icon:'ticket',href:prefix+'/admit-cards/',note:tr('Card, city and exam dates','प्रवेश पत्र, शहर और परीक्षा तारीखें')},
  ...(answer?[{label:tr('Latest answer key','नई उत्तर कुंजी'),icon:'document',href:'#'+anchor+answer.id,note:tr('Dated official notice','तारीख वाली आधिकारिक सूचना')}]:[]),
@@ -23,8 +24,7 @@ const links=[
  {label:tr('Last date reminder','आखिरी तारीख याद रखें'),icon:'clock',href:'#'+(hi?'hi-deadlines-title':'deadline-heading'),note:tr('Dates in the notices','नोटिस में दी गई आखिरी तारीखें')},
  {label:tr('Schemes & scholarships','योजनाएँ और छात्रवृत्ति'),icon:'shield',href:prefix+'/schemes/',note:tr('Official source directory','मूल स्रोतों की सूची')},
  {label:tr('Government services','सरकारी सेवाएँ'),icon:'document',href:prefix+'/government-services/',note:tr('Aadhaar, PAN and more','आधार, PAN और अन्य')},
- {label:tr('Free tools','मुफ़्त उपकरण'),icon:'compress',href:prefix+'/tools/',note:tr('PDF, image and application tools','PDF, इमेज और आवेदन उपकरण')},
-];
+ ];
 // Search uses only records already exposed on this page. No network, storage or user data.
 const services=[
  ...sections.map(s=>({title:hi?sectionHindi[s.id].label:s.label,summary:hi?sectionHindi[s.id].description:s.description,search:s.label+' '+s.description,href:prefix+'/'+s.id+'/',lang:hi?'hi':'en'})),
@@ -37,7 +37,7 @@ const services=[
 
 ---
 <section class="portal-overview wrap" aria-labelledby="portal-overview-heading">
- <div class="portal-overview-head"><div><span class="eyebrow">{tr('QUICK ACCESS','सीधे जानकारी देखें')}</span><h2 id="portal-overview-heading">{tr('What are you looking for?','आप क्या खोज रहे हैं?')}</h2></div><span class="portal-notice-count">{tr(rows.length+' updates checked · not a live feed',rows.length+' जाँची गई सूचनाएँ · लाइव नहीं')}</span></div>
+ <div class="portal-overview-head"><div><span class="eyebrow">{tr('LATEST NOTICES','नई सूचनाएँ')}</span><h2 id="portal-overview-heading">{tr('Latest notices & quick links','नई सूचनाएँ और ज़रूरी लिंक')}</h2></div><span class="portal-notice-count">{tr(rows.length+' updates checked · not a live feed',rows.length+' जाँची गई सूचनाएँ · लाइव नहीं')}</span></div>
  {digest.length>0&&<div class="portal-digest" aria-label={tr('Latest dated notices','नई तारीख वाली सूचनाएँ')}>{digest.map(n=>{const copy=noticeHindi[n!.id],localized=hi&&copy&&copy.enTitle===n!.title&&copy.enSummary===n!.summary;const state=noticeStatus(n!,today,time);return <a href={'#'+anchor+n!.id} class="portal-digest-link"><strong lang={localized?'hi':'en'}>{localized?copy.title:n!.title}{hi&&!localized?' (English)':''}</strong><span><time datetime={n!.publishedAt}>{n!.publishedAt}</time> · {tr('Source checked','स्रोत जाँचा')} {n!.checkedAt}</span><small data-portal-state={state} data-checked={n!.checkedAt} data-deadline={n!.deadline||''} data-start={n!.startDate||''} data-cutoff={n!.cutoffTime||''} data-timing={n!.timing}>{hi?stateHi[state]??'स्रोत जाँचें':state}</small><Icon name="arrow" size={17}/></a>})}</div>}
  <div class="portal-search" data-portal-search hidden>
   <label for="portal-search-input">{tr('Search notices and free tools','सूचनाएँ और मुफ़्त उपकरण खोजें')}</label>
@@ -47,6 +47,7 @@ const services=[
   {rows.map(n=>{const copy=noticeHindi[n.id],localized=hi&&copy&&copy.enTitle===n.title&&copy.enSummary===n.summary;return <template data-portal-template data-search={[n.title,n.agency,n.kind,n.summary,n.region,n.qualification,localized?copy.title:'',localized?copy.summary:''].join(' ').toLowerCase()}><li data-portal-item><a href={'#'+anchor+n.id}><strong lang={localized?'hi':'en'}>{localized?copy.title:n.title}{hi&&!localized?' (English)':''}</strong><small>{n.agency} · {tr('Published','प्रकाशित')} <time datetime={n.publishedAt}>{n.publishedAt}</time> · {tr('Source checked','स्रोत जाँचा')} <time datetime={n.checkedAt}>{n.checkedAt}</time></small><Icon name="arrow" size={17}/></a></li></template>})}
   {services.map(s=><template data-portal-template data-search={(s.title+' '+s.summary+' '+s.search).toLowerCase()}><li data-portal-item><a href={s.href}><strong lang={s.lang}>{s.title}{'fallback' in s&&s.fallback?' (English)':''}</strong><small lang={s.lang}>{s.summary}</small><Icon name="arrow" size={17}/></a></li></template>)}
  </div>
+ <p class="portal-mobile-hint">{tr("More categories: scroll sideways","और श्रेणियों के लिए दाएँ स्क्रॉल करें")}</p>
  <nav class="portal-quick-grid" aria-label={tr('Quick categories','त्वरित श्रेणियाँ')}>{links.map(l=><a class="portal-quick-link" href={l.href}><span class="portal-quick-icon"><Icon name={l.icon} size={20}/></span><span><strong>{l.label}</strong><small>{l.note}</small></span><Icon name="arrow" size={16}/></a>)}</nav>
 </section>
 <script>
@@ -69,7 +70,9 @@ for(const root of document.querySelectorAll<HTMLElement>('[data-portal-search]')
 }
 for(const portal of document.querySelectorAll('.portal-overview'))portal.addEventListener('click',e=>{
  const link=(e.target as Element).closest('a[href^="#"]');if(!link)return;
- const id=link.getAttribute('href')?.slice(1)||'';if(!id.startsWith('action-')&&!id.startsWith('hi-action-'))return;
+ const id=link.getAttribute('href')?.slice(1)||'';
+ if(id==='deadline-heading'||id==='hi-deadlines-title'){const panel=document.getElementById(id)?.closest('details');if(panel)panel.open=true;return;}
+ if(!id.startsWith('action-')&&!id.startsWith('hi-action-'))return;
  document.dispatchEvent(new CustomEvent('portal:reveal-notice',{detail:id}));
 });
 </script>
