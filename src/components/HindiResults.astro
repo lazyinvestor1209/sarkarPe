@@ -2,9 +2,31 @@
 import Icon from './Icon.astro';
 import {resultCategories,resultSources} from '../data/public-notices';
 import {resultSourceHindi,resultCategoryHindi} from '../data/hindi';
+import '../styles/results.css';
+import '../styles/action-notices.css';
 ---
-<section aria-labelledby="hi-result-directory">
- <div class="section-heading"><div><span class="eyebrow">परीक्षा निर्देशिका</span><h2 id="hi-result-directory">अपनी परीक्षा या बोर्ड का स्रोत खोजें</h2><p>यह किसी विद्यार्थी का परिणाम नहीं निकालता। सही परीक्षा, वर्ष और मूल नोटिस आधिकारिक वेबसाइट पर जाँचें।</p></div></div>
- <nav aria-label="परीक्षा श्रेणियाँ" class="service-categories">{resultCategories.map(c=><a href={'#hi-result-'+c.id}>{resultCategoryHindi[c.id]??c.label}</a>)}</nav>
- {resultCategories.map(c=><section id={'hi-result-'+c.id} class="section"><h3>{resultCategoryHindi[c.id]??c.label}</h3><div class="source-grid">{resultSources.filter(r=>r.category===c.id).map(r=>{const t=resultSourceHindi[r.id];return <article class="source-card"><div><span class="eyebrow">आधिकारिक निर्देशिका</span><h3 lang={t?'hi':'en'}>{t?.[0]??r.title}</h3><p lang={t?'hi':'en'}>{t?.[1]??r.summary}</p></div><a class="source-action" target="_blank" rel="noopener noreferrer" href={r.sourceUrl}>मूल स्रोत खोलें <Icon name="external" size={16}/></a></article>})}</div></section>)}
+<section aria-labelledby="hi-result-directory" class="hi-result-directory">
+ <div class="section-heading notice-list-heading"><div><h2 id="hi-result-directory">अपनी परीक्षा या बोर्ड का स्रोत खोजें</h2><p>अपना रिज़ल्ट सिर्फ सरकारी वेबसाइट पर देखें।</p></div><button type="button" id="hi-result-filter-toggle" class="button secondary notice-filter-toggle" aria-expanded="false" aria-controls="hi-result-filter-panel" aria-label="परीक्षा स्रोत फ़िल्टर" title="परीक्षा के स्रोत खोजें और फ़िल्टर करें" hidden><Icon name="search" size={18}/><span>फ़िल्टर</span><span class="filter-active-dot" id="hi-result-filter-active" hidden aria-hidden="true"></span></button></div>
+ <div class="result-filter-panel" id="hi-result-filter-panel" hidden>
+ <form class="result-filters hi-result-filters" id="hi-result-filters" hidden>
+  <div class="field result-search"><label for="hi-result-search">खोजें</label><div class="searchbox"><Icon name="search" size={20}/><input id="hi-result-search" type="search" placeholder="CBSE, SSC, NEET…" autocomplete="off" maxlength="90"/></div></div>
+  <div class="field"><label for="hi-result-category">परीक्षा</label><select id="hi-result-category"><option value="">सभी परीक्षाएँ</option>{resultCategories.map(c=><option value={c.id}>{resultCategoryHindi[c.id]??c.label}</option>)}</select></div>
+  <button class="button secondary" type="reset">फ़िल्टर हटाएँ</button>
+ </form><p id="hi-result-filter-status" class="search-status filter-match-status" aria-live="polite">{resultSources.length} स्रोत</p></div>
+ <p class="result-empty" id="hi-result-no-match" hidden>कोई मिलता-जुलता स्रोत नहीं मिला। फ़िल्टर हटाएँ या परीक्षा का सही नाम लिखें।</p>
+ <nav aria-label="परीक्षा श्रेणियाँ" class="service-categories">{resultCategories.map(c=><a href={'#hi-result-'+c.id} data-hi-result-choice={c.id}>{resultCategoryHindi[c.id]??c.label}</a>)}</nav>
+ {resultCategories.map(c=><section id={'hi-result-'+c.id} class="section" data-hi-result-group><h3>{resultCategoryHindi[c.id]??c.label}</h3><div class="source-grid">{resultSources.filter(r=>r.category===c.id).map(r=>{const t=resultSourceHindi[r.id];return <article class="source-card" data-hi-result-entry data-category={r.category} data-search={[r.title,r.summary,resultCategoryHindi[c.id],c.label,...(t??[])].join(' ').toLowerCase()}><div><span class="eyebrow">आधिकारिक निर्देशिका</span><h3 lang={t?'hi':'en'}>{t?.[0]??r.title}</h3><p lang={t?'hi':'en'}>{t?.[1]??r.summary}</p></div><a class="source-action" target="_blank" rel="noopener noreferrer" href={r.sourceUrl}>मूल स्रोत खोलें <Icon name="external" size={16}/></a></article>})}</div></section>)}
 </section>
+<script>
+const form=document.querySelector<HTMLFormElement>('#hi-result-filters');
+if(form){
+ const search=document.querySelector<HTMLInputElement>('#hi-result-search')!,category=document.querySelector<HTMLSelectElement>('#hi-result-category')!,toggle=document.querySelector<HTMLButtonElement>('#hi-result-filter-toggle')!,panel=document.querySelector<HTMLElement>('#hi-result-filter-panel')!,active=document.querySelector<HTMLElement>('#hi-result-filter-active')!,message=document.querySelector<HTMLElement>('#hi-result-filter-status')!,empty=document.querySelector<HTMLElement>('#hi-result-no-match')!;
+ const entries=[...document.querySelectorAll<HTMLElement>('[data-hi-result-entry]')],groups=[...document.querySelectorAll<HTMLElement>('[data-hi-result-group]')];
+ function setOpen(open:boolean){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));}
+ function apply(){const q=search.value.trim().toLowerCase();let count=0;for(const e of entries){e.hidden=!(e.dataset.search?.includes(q)&&(!category.value||category.value===e.dataset.category));if(!e.hidden)count++;}for(const g of groups)g.hidden=![...g.querySelectorAll<HTMLElement>('[data-hi-result-entry]')].some(e=>!e.hidden);message.textContent=count+' मेल खाते स्रोत';empty.hidden=count>0;const on=!!(q||category.value);active.hidden=!on;toggle.setAttribute('aria-description',on?'फ़िल्टर लगे हैं':'');toggle.title=on?'परीक्षा के स्रोत खोजें और फ़िल्टर करें — फ़िल्टर लगे हैं':'परीक्षा के स्रोत खोजें और फ़िल्टर करें';}
+ toggle.hidden=false;form.hidden=false;toggle.addEventListener('click',()=>setOpen(panel.hidden));form.addEventListener('submit',e=>e.preventDefault());form.addEventListener('input',apply);form.addEventListener('change',apply);form.addEventListener('reset',()=>setTimeout(apply,0));
+ // Keep the native hash links useful with JavaScript disabled. When filters are
+ // active, selecting an exam replaces the old choice rather than hiding its destination.
+ for(const choice of document.querySelectorAll<HTMLAnchorElement>('[data-hi-result-choice]'))choice.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();category.value=choice.dataset.hiResultChoice||'';search.value='';setOpen(true);apply();category.focus();});apply();
+}
+</script>

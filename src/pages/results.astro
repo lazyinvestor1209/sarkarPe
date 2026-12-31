@@ -8,20 +8,18 @@ import EditorialGuide from '../components/EditorialGuide.astro';
 import {sectionGuides} from '../data/guides';
 import {resultCategories,resultSources,resultNotices} from '../data/public-notices';
 import '../styles/results.css';
+import '../styles/action-notices.css';
 const automatedResults=automatedNotices.filter(n=>['result','cutoff','scorecard','merit-list','answer-key'].includes(n.kind));
 const recent=resultNotices.filter(n=>n.status==='verified').sort((a,b)=>(b.publishedAt||'').localeCompare(a.publishedAt||''));
 const history=resultNotices.filter(n=>n.status==='archived').sort((a,b)=>(b.publishedAt||'').localeCompare(a.publishedAt||''));
 ---
 <Base title="Exam results & official notices" description="Find official CBSE, state board, NEET, JEE, SSC, Railway, UPSC and AIIMS result sources, with independently reviewed dated public notices. No candidate details collected.">
- <section class="page-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span>Results</div><div class="page-title"><span class="icon-tile"><Icon name="list" size={26}/></span><div><span class="eyebrow">EXAM RESULTS · OFFICIAL SOURCES</span><h1>Exam results &amp; notices</h1><p>Find the right result portal. Review dated official announcements and check your own examination on the issuing authority’s website.</p></div></div></div></section>
+ <section class="page-head notice-category-head"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a><span>/</span>Results</div><div class="page-title"><span class="icon-tile"><Icon name="list" size={26}/></span><div><span class="eyebrow">EXAM RESULTS · OFFICIAL SOURCES</span><h1>Exam results &amp; notices</h1><p>Find the right result portal. Review dated official announcements and check your own examination on the issuing authority’s website.</p></div></div></div></section>
  <div class="wrap results-page">
-  <section class="notice-strip inner" aria-label="Important result information"><Icon name="shield" size={21}/><p><strong>Check the original source.</strong> SarkarPe is an independent directory, not a results authority. Enter your roll number, date of birth or login details only on the official website.</p></section>
   {automatedResults.length>0&&<div class="category-actions"><ActionBoard mode="results" rows={automatedResults}/></div>}
-  <section aria-labelledby="result-categories"><div class="section-heading"><div><span class="eyebrow">BROWSE BY EXAM</span><h2 id="result-categories">Choose your examination</h2><p>Open a category to find reviewed links and notices. We only show links when provenance and publication conditions are checked.</p></div></div>
-   <div class="results-category-grid">{resultCategories.map(category=><a class="result-category category-card" href={`#${resultSources.find(s=>s.category===category.id)?.id||'result-directory-title'}`} data-category-choice={category.id}><span class="icon-tile"><Icon name={category.symbol} size={22}/></span><div><h3>{category.label}</h3><p>{category.detail}</p></div><Icon name="arrow" size={18}/></a>)}</div>
-  </section>
   <section class="results-content" aria-labelledby="result-directory-title">
-   <div class="section-heading"><div><span class="eyebrow">LINKS &amp; REVIEWED NOTICES</span><h2 id="result-directory-title">Find a result source</h2><p>Search by exam or organisation. Results below are public-source references, not personal result lookups.</p></div></div>
+   <div class="section-heading notice-list-heading"><div><h2 id="result-directory-title">Latest result notices &amp; links</h2><p>Check personal results only on the official website.</p></div><button type="button" id="result-filter-toggle" class="button secondary notice-filter-toggle" aria-expanded="false" aria-controls="result-filter-panel" aria-label="Filters for result sources and notices" title="Search and filter results" hidden><Icon name="search" size={18}/><span>Filters</span><span class="filter-active-dot" id="result-filter-active" hidden aria-hidden="true"></span></button></div>
+   <div id="result-filter-panel" class="result-filter-panel" hidden>
    <form id="result-filters" class="result-filters" hidden>
     <div class="field result-search"><label for="result-search">Search</label><div class="searchbox"><Icon name="search" size={20}/><input id="result-search" type="search" placeholder="CBSE, SSC, NEET…" autocomplete="off" maxlength="90"/></div></div>
     <div class="field"><label for="result-category">Examination</label><select id="result-category"><option value="">All examinations</option>{resultCategories.map(c=><option value={c.id}>{c.label}</option>)}</select></div>
@@ -29,12 +27,17 @@ const history=resultNotices.filter(n=>n.status==='archived').sort((a,b)=>(b.publ
     <div class="field"><label for="result-order">Date order (notices)</label><select id="result-order"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
     <button class="button secondary" type="reset">Clear filters</button>
    </form>
-   <p id="result-filter-status" class="search-status" aria-live="polite">{resultSources.length+resultNotices.length} sources and notices</p>
+   <p id="result-filter-status" class="search-status filter-match-status" aria-live="polite">{resultSources.length+resultNotices.length} sources and notices</p>
+   </div>
    <p id="result-no-match" class="result-empty" hidden>No matching reviewed links or notices. Try a different search or check the issuing authority directly.</p>
-   <section class="result-group" data-result-group="verified" aria-labelledby="new-results-heading"><h3 id="new-results-heading">Reviewed dated notices</h3><p id="result-freshness" class="result-empty"><Icon name="clock" size={21}/><span>{recent.length?'Reviewed notices from official sources. Provisional answer keys are not final results. Always confirm the date and source.':'No reviewed dated notices yet. Use the official links below to check current announcements. This directory does not monitor results in real time.'}</span></p><div class="source-grid" data-result-grid>{recent.map(entry=><PublicNoticeCard entry={entry}/>)}</div></section>
+   <section class="result-group" data-result-group="verified" aria-labelledby="new-results-heading"><h3 id="new-results-heading">Latest notices</h3><div class="source-grid" data-result-grid>{recent.map(entry=><PublicNoticeCard entry={entry}/>)}</div><p id="result-freshness" class:list={[recent.length?"category-source-note":"result-empty"]}><Icon name="clock" size={21}/><span>{recent.length?'Reviewed notices from official sources. Provisional answer keys are not final results. Always confirm the date and source.':'No reviewed dated notices yet. Use the official links below to check current announcements. This directory does not monitor results in real time.'}</span></p></section>
+  <section aria-labelledby="result-categories"><div class="section-heading"><div><h2 id="result-categories">Browse by exam</h2></div></div>
+   <div class="results-category-grid">{resultCategories.map(category=><a class="result-category category-card" href={`#${resultSources.find(s=>s.category===category.id)?.id||'result-directory-title'}`} data-category-choice={category.id}><span class="icon-tile"><Icon name={category.symbol} size={22}/></span><div><h3>{category.label}</h3><p>{category.detail}</p></div><Icon name="arrow" size={18}/></a>)}</div>
+  </section>
    <section class="result-group" data-result-group="directory" aria-labelledby="source-results-heading"><h3 id="source-results-heading">Official result links</h3><div class="source-grid" data-result-grid>{resultSources.map(entry=><PublicNoticeCard entry={entry}/>)}</div></section>
    <section class="result-group" data-result-group="archived" aria-labelledby="archived-results-heading"><h3 id="archived-results-heading">Archived result announcements</h3><p class="result-group-description">Earlier dated releases, retained for reference. These are not new results.</p>{!history.length&&<p class="result-empty">No reviewed archived releases yet.</p>}<div class="source-grid" data-result-grid>{history.map(entry=><PublicNoticeCard entry={entry}/>)}</div></section>
   </section>
+  <p class="category-source-note"><Icon name="shield" size={17}/> Selected notices; not a complete or live list. SarkarPe is independent, not a results authority. Enter your roll number, date of birth or login details only on the official website.</p>
   <article class="guide"><h2>Before checking a result</h2><ol><li>Confirm the exam, year, stage and relevant board or region.</li><li>Open the official result or notice. A shortlist, scorecard and final selection are not interchangeable; check subsequent corrigenda.</li><li>Do not send candidate identifiers, marks or credentials to this website or public feedback channels.</li></ol><p><a href="/contact/">Report an incorrect source link</a> using the public page URL, without any personal result information.</p></article>
   <EditorialGuide guide={sectionGuides.results}/>
  </div>
@@ -43,16 +46,20 @@ const history=resultNotices.filter(n=>n.status==='archived').sort((a,b)=>(b.publ
   if(form){
    const search=document.querySelector<HTMLInputElement>('#result-search')!,category=document.querySelector<HTMLSelectElement>('#result-category')!,status=document.querySelector<HTMLSelectElement>('#result-status')!,order=document.querySelector<HTMLSelectElement>('#result-order')!;
    const entries=[...document.querySelectorAll<HTMLElement>('[data-public-entry]')],groups=[...document.querySelectorAll<HTMLElement>('[data-result-group]')],message=document.querySelector<HTMLElement>('#result-filter-status')!,noMatch=document.querySelector<HTMLElement>('#result-no-match')!;
+   const toggle=document.querySelector<HTMLButtonElement>('#result-filter-toggle')!,panel=document.querySelector<HTMLElement>('#result-filter-panel')!,active=document.querySelector<HTMLElement>('#result-filter-active')!;
+   const setOpen=(open:boolean)=>{panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));};
+   toggle.hidden=false;toggle.addEventListener('click',()=>setOpen(panel.hidden));
    const apply=()=>{
     const q=search.value.toLowerCase().trim();let count=0;
     for(const entry of entries){entry.hidden=!(entry.dataset.search?.includes(q)&&(!category.value||entry.dataset.category===category.value)&&(!status.value||entry.dataset.status===status.value));if(!entry.hidden)count++}
     for(const group of groups){const grid=group.querySelector('[data-result-grid]')!;const shown=[...grid.querySelectorAll<HTMLElement>('[data-public-entry]')];if(group.dataset.resultGroup!=='directory'){shown.sort((a,b)=>order.value==='oldest'?a.dataset.date!.localeCompare(b.dataset.date!):b.dataset.date!.localeCompare(a.dataset.date!));grid.append(...shown)}group.hidden=((group.dataset.resultGroup==='verified'||group.dataset.resultGroup==='archived')&&!shown.length)?!!(q||category.value||status.value&&status.value!==group.dataset.resultGroup):!shown.some(e=>!e.hidden)}
     message.textContent=count+' matching '+(count===1?'source or notice':'sources and notices');
+    const filtered=!!(q||category.value||status.value||order.value!=='newest');active.hidden=!filtered;toggle.setAttribute('aria-description',filtered?'Filters on':'');toggle.title=filtered?'Search and filter results — filters on':'Search and filter results';
     noMatch.hidden=count>0||(!q&&!category.value&&['verified','archived'].includes(status.value));
    };
    form.addEventListener('submit',e=>e.preventDefault());
    form.addEventListener('input',apply);form.addEventListener('change',apply);form.addEventListener('reset',()=>setTimeout(apply,0));
-   for(const choice of document.querySelectorAll<HTMLAnchorElement>('[data-category-choice]'))choice.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();category.value=choice.dataset.categoryChoice||'';search.value='';status.value='';apply();category.focus();});
+   for(const choice of document.querySelectorAll<HTMLAnchorElement>('[data-category-choice]'))choice.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();category.value=choice.dataset.categoryChoice||'';search.value='';status.value='';setOpen(true);apply();category.focus();});
    form.hidden=false;apply();
   }
  </script>

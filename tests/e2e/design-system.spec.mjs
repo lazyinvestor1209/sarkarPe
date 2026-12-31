@@ -7,7 +7,7 @@ for(const width of [320,390,1440])test('shared control, spacing and panel consis
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
   if(route==='/'||route==='/hi/')await page.locator('details.home-filter-disclosure summary').click();
-  if(route==='/jobs/'||route==='/hi/jobs/')await page.locator('.job-filter-toggle').click();
+  for(const toggle of await page.locator('.notice-filter-toggle:visible').all())await toggle.click();
   const sizes=await page.evaluate(()=>{
    const visible=e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0&&getComputedStyle(e).visibility==='visible'&&!e.closest('[hidden]')&&(!e.closest('details:not([open])')||e.tagName==='SUMMARY');
    const dims=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {name:e.id||e.className||e.tagName+' '+(e.getAttribute('href')||e.textContent?.trim().slice(0,40)||''),h:r.height,w:r.width,radius:parseFloat(s.borderTopLeftRadius),font:parseFloat(s.fontSize),pad:parseFloat(s.paddingTop),clipped:e.scrollWidth>e.clientWidth+2&&e.tagName!=='SELECT'&&e.tagName!=='INPUT'&&e.tagName!=='TEXTAREA'}};
