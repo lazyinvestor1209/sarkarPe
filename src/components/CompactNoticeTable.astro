@@ -53,7 +53,7 @@ const entries=rows.filter(r=>!('recordType' in r)||r.recordType==='notice').map(
 </div>}
 <script>
 for(const control of document.querySelectorAll<HTMLElement>('[data-notice-table-switch]')){
- const grid=control.nextElementSibling;
+ const grid=control.parentElement?.querySelector(':scope > .action-grid, :scope > [data-result-grid]');
  if(!grid)continue;
  const body=control.querySelector('tbody')!,empty=control.querySelector<HTMLElement>('[data-notice-table-empty]')!;
  const tableRows=new Map([...body.querySelectorAll<HTMLElement>('[data-notice-table-row]')].map(r=>[r.dataset.noticeTableRow,r]));

@@ -24,7 +24,8 @@ for(const width of [320,390,1440])test('result discovery and safe source navigat
  await page.getByRole('button',{name:'Clear filters'}).click();await expect(page.locator('[data-public-entry]:visible')).toHaveCount(16);
  await context.setOffline(true);await page.locator('#result-search').fill('NEET');await expect(page.locator('[data-public-entry]:visible')).toHaveCount(1);await expect(page.locator('[data-status="directory"]:visible a')).toHaveAttribute('href','https://nta.gov.in/notices/');
  expect(posts).toEqual([]);expect(external).toEqual([]);expect(await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])))).toEqual({'sarkarpe-language-v1':'en'});
- expect(await page.locator('input').count()).toBe(1); // only a local search field
+ expect(await page.locator('input:not([type=radio])').count()).toBe(1); // only a local search field
+ expect(await page.locator('input[type=radio]').evaluateAll(nodes=>nodes.map(n=>({name:n.name,value:n.value,view:n.dataset.nview})))).toEqual([{name:'result-recent-view',value:'cards',view:'cards'},{name:'result-recent-view',value:'table',view:'table'}]); // fixed local display choice, no personal-data fields
 });
 test('native result directory and empty notices work without JavaScript',async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false});const page=await context.newPage();await page.goto('/results/');

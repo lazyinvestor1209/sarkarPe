@@ -1,4 +1,4 @@
-.notice-table-switch{margin-block:0 12px;max-width:100%;min-width:0}
+.notice-table-switch{margin-block:0 12px;width:100%;max-width:100%;min-width:0;contain:inline-size}
 .notice-view-choice{min-width:0;border:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
 .notice-view-choice legend{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;padding:0}
 .notice-view-choice label{position:relative;display:inline-flex;align-items:center;cursor:pointer;min-height:44px}
@@ -6,9 +6,9 @@
 .notice-view-choice span{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:8px 13px;font-weight:700;font-size:14px;color:var(--navy)}
 .notice-view-choice input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
 .notice-view-choice input:focus-visible+span{outline:3px solid var(--saffron);outline-offset:2px}
-.notice-table-region{display:none;max-width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff;scrollbar-width:thin}
+.notice-table-region{display:none;width:100%;max-width:100%;min-width:0;contain:inline-size;overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff;scrollbar-width:thin}
 .notice-table-switch:has(input[data-nview=table]:checked) .notice-table-region{display:block}
-.notice-table-switch:has(input[data-nview=table]:checked)+.action-grid,.notice-table-switch:has(input[data-nview=table]:checked)+[data-result-grid]{display:none}
+.action-board:has(>.notice-table-switch input[data-nview=table]:checked)>.action-grid,.result-group:has(>.notice-table-switch input[data-nview=table]:checked)>[data-result-grid]{display:none}
 .notice-table-region:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
 .compact-notice-table{width:100%;min-width:670px;border-collapse:collapse;text-align:start;font-size:14px;line-height:1.45;color:var(--navy)}
 .compact-notice-table caption{text-align:start;padding:11px 13px;background:white;color:var(--muted);font-size:13px;font-weight:650}
