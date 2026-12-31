@@ -6,7 +6,7 @@
 .notice-view-choice span{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:8px 13px;font-weight:700;font-size:14px;color:var(--navy)}
 .notice-view-choice input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
 .notice-view-choice input:focus-visible+span{outline:3px solid var(--saffron);outline-offset:2px}
-.notice-table-region{display:none;width:100%;max-width:100%;min-width:0;contain:inline-size;overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff;scrollbar-width:thin}
+.notice-table-region{display:none;position:relative;width:100%;max-width:100%;min-width:0;contain:inline-size;overflow:auto;border:1px solid var(--border);border-radius:12px;background:#fff;scrollbar-width:thin}
 .notice-table-switch:has(input[data-nview=table]:checked) .notice-table-region{display:block}
 .action-board:has(>.notice-table-switch input[data-nview=table]:checked)>.action-grid,.result-group:has(>.notice-table-switch input[data-nview=table]:checked)>[data-result-grid]{display:none}
 .notice-table-region:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}

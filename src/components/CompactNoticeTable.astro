@@ -45,7 +45,7 @@ const entries=rows.filter(r=>!('recordType' in r)||r.recordType==='notice').map(
     <td>{entry.agency}{entry.region&&<small>{entry.region}</small>}</td>
     <th scope="row"><span lang={entry.lang}>{entry.title}</span><small>{entry.kind}</small></th>
     <td><span data-notice-table-state>{entry.status}</span><NoticeBadges value={entry.view} hi={hi}/>{entry.dateRows.map(([label,value])=><small><strong>{label}:</strong> {value}</small>)}</td>
-    <td>{entry.details?<a class="notice-table-link" href={entry.details}>{tr('Get details','पूरी जानकारी')} {hi&&<small lang="en">(English)</small>}<Icon name="arrow" size={15}/><span class="sr-only"> {entry.title}</span></a>:<a class="notice-table-link" href={entry.source} target="_blank" rel="noopener noreferrer">{tr('Official notice','मूल नोटिस')}<Icon name="external" size={15}/><span class="sr-only"> {entry.title}</span></a>}</td>
+    <td>{entry.details?<a class="notice-table-link" aria-label={`${tr('Get details','पूरी जानकारी')} ${entry.title}${hi?' (English)':''}`} href={entry.details}>{tr('Get details','पूरी जानकारी')} {hi&&<small lang="en">(English)</small>}<Icon name="arrow" size={15}/></a>:<a class="notice-table-link" aria-label={`${tr('Official notice','मूल नोटिस')} ${entry.title}`} href={entry.source} target="_blank" rel="noopener noreferrer">{tr('Official notice','मूल नोटिस')}<Icon name="external" size={15}/></a>}</td>
    </tr>)}</tbody>
   </table>
   <p class="notice-table-empty" data-notice-table-empty hidden>{tr('No matching dated notices.','कोई मिलता हुआ तारीख वाला नोटिस नहीं।')}</p>
