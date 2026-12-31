@@ -35,7 +35,8 @@ for(const width of [320,390,1440])test('HP-first state chooser, answer keys and 
   const rows=page.locator('main '+(hi?'[data-hi-action-card]':'[data-action-card]'));
   await expect(rows).toHaveCount(answerKeyNotices(actionNotices).length);
   for(const card of await rows.all())await expect(card).toHaveAttribute('data-kind','answer-key');
-  const latest=page.locator('main a[href="/updates/ugc-net-2026-dec-provisional-key/"]').first();
+  const latest=rows.locator('a[href="/updates/ugc-net-2026-dec-provisional-key/"]');
+  await expect(latest).toHaveCount(1);await expect(page.locator('[data-notice-table-switch] a[href="/updates/ugc-net-2026-dec-provisional-key/"]')).toBeHidden();
   await expect(latest).toBeVisible();await expect(page.locator('main')).toContainText(hi?'अंतिम':'final');
   await latest.click();await expect(page).toHaveURL(/\/updates\/ugc-net-2026-dec-provisional-key\/$/);
   await expect(page.getByRole('link',{name:'Open official source'})).toHaveAttribute('href',/^https:\/\/nta\.gov\.in\//);
