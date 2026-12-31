@@ -41,8 +41,8 @@ for(const width of [320,390,1440])test('language choice, exact deep route and re
  await page.goto('/hi/');await page.locator('#hi-source-search').fill('कर्मचारी चयन');
  await expect(page.locator('#hi-source-results article:visible')).toHaveCount(1);await expect(page.locator('#hi-source-results article:visible a')).toHaveAttribute('href','https://ssc.gov.in/home/notice-board');
  await page.locator('#hi-source-search').fill('ZZZ-not-found');await expect(page.locator('#hi-no-results')).toBeVisible();
- await page.goto('/hi/results/');await expect(page.locator('.hi-result-directory .service-categories').getByRole('link',{name:'CBSE कक्षा 10',exact:true})).toBeVisible();
- await expect(page.locator('a[href="https://igod.gov.in/organization/5785/STABDY/list"]').first()).toBeVisible();
+ await page.goto('/hi/results/');const cbseCategory=page.locator('.hi-result-directory .service-categories').getByRole('link',{name:'CBSE कक्षा 10 और 12',exact:true});await expect(cbseCategory).toHaveCount(1);await expect(cbseCategory).toBeVisible();await expect(cbseCategory).toHaveAttribute('href','#hi-result-cbse');
+ const cbseSource=page.locator('#hi-result-cbse [data-hi-result-entry] a[href="https://igod.gov.in/organization/5785/STABDY/list"]');await expect(cbseSource).toHaveCount(1);await expect(cbseSource).toBeVisible();await expect(cbseSource).toHaveAttribute('target','_blank');
  await page.goto('/hi/tools/');await expect(page.getByText('उपकरणों का हिन्दी इंटरफ़ेस तैयार किया जा रहा है।')).toBeVisible();await expect(page.locator('a[href="/tools/pdf-to-word/"]')).toContainText('English');
  await page.goto('/hi/privacy/');await expect(page.getByRole('heading',{name:'भाषा की पसंद'})).toBeVisible();
  await page.locator('[data-language-panel] > a[data-language-choice="en"]').click();await expect(page).toHaveURL(/\/privacy\/$/);await expect(page.locator('html')).toHaveAttribute('lang','en');
