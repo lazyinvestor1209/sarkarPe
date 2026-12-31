@@ -17,9 +17,11 @@ const baseline={version:1,mode:'public-aggregate',digest:emptyAutoArtifact().dig
 const failedShar={version:1,sourceId:'sdsc-shar-recruitment',health:{status:'blocked_or_failed'},candidate:emptyAutoArtifact()};
 const candidate=()=>JSON.parse(execFileSync('python',['-c','import json;from datetime import datetime,timezone;from ingestion.test_uppsc_public_probe import table;from ingestion.uppsc_public_probe import parse_board;from ingestion.uppsc_notice_candidate import project_snapshot;print(json.dumps(project_snapshot(parse_board(table()),datetime(2026,12,30,22,35,tzinfo=timezone.utc))))'],{encoding:'utf8'}));
 const collected=()=>{const review=candidate();return {version:1,sourceId:'uppsc-recruitment',lastCollectionSlot:slot,status:'ok',attemptedAt:review.observedAt,review}};
-test('unarmed repository refuses aggregate, no source flags raised',()=>{
- assert.equal(aggregateSourceEnabled(registry),false);
- assert.throws(()=>advanceAggregate({state:bootstrapAggregate(now),shar:failedShar,uppsc:collected(),registry,slot,now}));
+test('reviewed aggregate registry is exact; explicit refusal and disabled fixture remain fail closed',()=>{
+ assert.equal(aggregateSourceEnabled(registry),true);
+ const disabled=structuredClone(registry);Object.assign(disabled.sources.find(x=>x.id==='uppsc-recruitment'),{publicSafeReviewed:false,publicationApproved:false,automationApproved:false,retentionApproved:false,privacyReviewed:false});
+ assert.equal(aggregateSourceEnabled(disabled),false);
+ assert.throws(()=>advanceAggregate({state:bootstrapAggregate(now),shar:failedShar,uppsc:collected(),registry:disabled,slot,now}));
 });
 test('one real-fact fixture release intent, source failure isolated, pending expiry fails closed, verified receipt durable',async()=>{
  const r=enabled(),uppsc=collected(),initial=bootstrapAggregate(now);

@@ -53,5 +53,6 @@ test('typed initial release, pinned read, empty repeat and aggregate fail closed
  assert.throws(()=>combineReviewedPublicNotices(emptyAutoArtifact(),read.doc,registry,['uttar pradesh public service commission|a-6/e-1/2026|job'],now));
  assert.throws(()=>stageUPPSCRelease(doc,emptyAutoArtifact(),registry,new Date('2026-12-31T01:00:00Z'),slot));
  const disabled=JSON.parse(readFileSync(new URL('../src/data/auto-source-registry.json',import.meta.url),'utf8'));
+ Object.assign(disabled.sources.find(x=>x.id==='uppsc-recruitment'),{publicSafeReviewed:false,publicationApproved:false,automationApproved:false,retentionApproved:false,privacyReviewed:false});
  assert.throws(()=>stageUPPSCRelease(doc,emptyAutoArtifact(),disabled,now,slot));
 });

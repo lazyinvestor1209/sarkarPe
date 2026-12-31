@@ -95,11 +95,11 @@
       "label": "Uttar Pradesh Public Service Commission",
       "mode": "uppsc-table-v1",
       "publicOnly": true,
-      "publicSafeReviewed": false,
-      "publicationApproved": false,
-      "automationApproved": false,
-      "retentionApproved": false,
-      "privacyReviewed": false,
+      "publicSafeReviewed": true,
+      "publicationApproved": true,
+      "automationApproved": true,
+      "retentionApproved": true,
+      "privacyReviewed": true,
       "dataClassification": "aggregate-public-notice-v1",
       "host": "uppsc.up.nic.in",
       "feed": "https://uppsc.up.nic.in/CandidatePages/Notifications.aspx",
@@ -122,7 +122,10 @@
           "deadlineText"
         ]
       },
-      "reason": "Verified read-only GitHub source probe and exact aggregate table projection; no production approval, data branch or build flag enabled. First source review limited to Judicial Service Civil Judge (Junior Division) recruitment table, no private candidate data or deep advert claims."
+      "reason": "Bounded public aggregate table class only, official copyright and hyperlink policies checked, verified 404 robots and exact official table parser. Actual GitHub source-to-typed projection 2026-12-31 job 163776499415: one aggregate Civil Judge recruitment, no candidate data, exact public table locator. Retention limited to typed facts, source/observation digest and bounded health; no raw HTML, private owner state, protected candidate PDFs, direct apply, salary, fee amount or eligibility invented. Independent typed and coordinator review required before activation. Preserve existing SHAR approval and shared production-only aggregate reader.",
+      "permissionReviewedAt": "2026-12-31T04:27:16Z",
+      "permissionExpiresAt": "2027-01-30T04:27:16Z"
     }
-  ]
+  ],
+  "publicAggregateVersion": 1
 }

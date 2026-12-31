@@ -10,9 +10,9 @@ const asIso=d=>d.toISOString().replace(/\.\d{3}Z$/,'Z');
 const t0=new Date(),host='fixture.invalid.gov.in';
 const reviewed={id:'synthetic-official',mode:'structured-json-v1',appearance:'synthetic',publicationApproved:true,automationApproved:true,privacyReviewed:true,retentionApproved:true,dataClassification:'aggregate-public-notice-v1',host,noticePathPrefix:'/notices/',feed:'https://'+host+'/feed',robots:'https://'+host+'/robots.txt',policy:'https://'+host+'/policy',permissionEvidence:'https://'+host+'/permission',schemaEvidence:'https://'+host+'/schema',permissionReviewedAt:asIso(new Date(+t0-86400000)),permissionExpiresAt:asIso(new Date(+t0+86400000)),allowedFieldsByKind:{job:['title','agency','eligibility','qualification','vacancy','salary','age','fee','syllabus','howToApply','startDate','deadline','deadlineText','cutoffTime','region','educationTags']}};
 const approvedFixtureRegistry={version:1,sources:[reviewed]};
-test('default artifact is empty and only exact public SHAR source is approved',()=>{
+test('default artifact is empty and only two exact public source contracts are approved',()=>{
  const approved=registry.sources.filter(x=>x.automationApproved||x.publicationApproved);
- assert.deepEqual(approved.map(x=>x.id),['sdsc-shar-recruitment']);assert.equal(approved[0].publicOnly,true);
+ assert.deepEqual(approved.map(x=>x.id),['sdsc-shar-recruitment','uppsc-recruitment']);assert.ok(approved.every(x=>x.publicOnly===true));assert.equal(registry.publicAggregateVersion,1);
  assert.deepEqual(validateAutoArtifact(emptyAutoArtifact(),registry),emptyAutoArtifact());
  assert.match(emptyAutoArtifact().digest,/^[a-f0-9]{64}$/);
 });
