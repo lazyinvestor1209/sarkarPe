@@ -17,7 +17,19 @@ jobs:
         with:
           node-version: '24'
       - run: python -m unittest ingestion.test_auto_notices ingestion.test_shar_html ingestion.test_public_shar ingestion.test_bootstrap_public_shar -v
-      - run: node --test tests/auto-notices.test.mjs tests/public-shar.test.mjs
+      - run: node --test tests/auto-notices.test.mjs tests/public-shar.test.mjs ingestion/public-watchdog/worker.test.mjs
+      - name: Bundle disabled independent public watchdog (dry-run only)
+        run: |
+          set -euo pipefail
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_EMAIL CLOUDFLARE_ACCOUNT_ID
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const c=JSON.parse(fs.readFileSync('ingestion/public-watchdog/wrangler.jsonc','utf8'));
+          if(c.name!=='sarkarpe-public-notice-watchdog'||c.workers_dev!==false||c.preview_urls!==false||c.vars?.PUBLIC_SHAR_RECOVERY_ARMED!=='false'||c.routes||c.route||c.assets||c.triggers?.crons?.join()!=='*/15 * * * *'||c.durable_objects?.bindings?.[0]?.class_name!=='PublicSlotGuard'||c.migrations?.[0]?.new_sqlite_classes?.[0]!=='PublicSlotGuard')throw Error('Watchdog must remain disabled and isolated');
+          JS
+          out="$(mktemp -d)"
+          trap 'rm -rf "$out"' EXIT
+          npx --yes wrangler@4.176.1 deploy --config ingestion/public-watchdog/wrangler.jsonc --dry-run --outdir "$out"
       - name: Disabled build integration
         run: |
           unset NOTICE_DATA_ENABLED NOTICE_DATA_READ_TOKEN
@@ -60,10 +72,10 @@ jobs:
             ['automatic salary',detail.includes('Fictional pay 100 units')],
             ['source locator',detail.includes('Fixture page 2')],
             ['automatic summary disclosure',detail.includes('These facts were checked automatically against the official notice.')&&detail.includes('This is not an individual application decision.')&&detail.includes('Missing fields have not been verified.')&&detail.includes('each has a source reference.')],
-            ['automatic facts label',detail.includes('Facts checked')&&!detail.includes('Detail reviewed')],
+            ['automatic facts label',detail.includes('<span>Source-checked update</span>')&&!detail.includes('<span>Reviewed update</span>')],
             ['automatic original source',detail.includes(n.sourceUrl)],
             ['automatic noindex',detail.includes('noindex,follow')],
-            ['manual reviewed label',manual.includes('Detail reviewed')],
+            ['manual reviewed label',manual.includes('<span>Reviewed update</span>')],
             ['manual updated test-day facts',manual.includes('Admit card release and test day details')&&manual.includes('4 January 2027, noon–3 pm IST')],
             ['manual updated practical checklist',manual.includes('Download the card and verify its identifying particulars, assigned venue, reporting time and instructions')],
             ['manual noindex',manual.includes('noindex,follow')],
