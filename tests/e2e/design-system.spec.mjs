@@ -15,9 +15,9 @@ for(const width of [320,390,1440])test('shared control, spacing and panel consis
    const buttons=read('.button,.download,.preset-row button,.locale-switch>a,.job-detail-label,.service-categories a');
    const fields=read('.field input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.field select,.field textarea').filter(x=>!document.getElementById(x.name)?.closest('.searchbox'));
    const searches=[...document.querySelectorAll('.searchbox')].filter(visible).map(e=>{const input=e.querySelector('input');return {...dims(e),inputFont:parseFloat(getComputedStyle(input).fontSize),inputHeight:input.getBoundingClientRect().height,inputInside:input.getBoundingClientRect().bottom<=e.getBoundingClientRect().bottom+1&&input.getBoundingClientRect().top>=e.getBoundingClientRect().top-1}});
-   const panels=read('.workbench,.sidebar-card,.guide,.source-card,.tool-card,.category-card,.notice-detail-panel,.service-card');
-   const root=getComputedStyle(document.documentElement),overview=document.querySelector('.notice-detail-panel[aria-labelledby="overview"] .notice-facts'),fit=overview?.querySelector('.notice-eligibility-fact');
-   return {buttons,fields,searches,panels,overflow:document.documentElement.scrollWidth>innerWidth+1,control:root.getPropertyValue('--control-height').trim(),radius:root.getPropertyValue('--control-radius').trim(),panel:root.getPropertyValue('--panel-pad').trim(),compact:root.getPropertyValue('--compact-pad').trim(),card:root.getPropertyValue('--card-pad').trim(),eligibilityWidth:fit?fit.getBoundingClientRect().width/overview.getBoundingClientRect().width:null};
+   const panels=read('.workbench,.sidebar-card,.guide,.source-card,.tool-card,.category-card,.notice-article,.service-card');
+   const root=getComputedStyle(document.documentElement),overview=document.querySelector('.notice-article-section[aria-labelledby="overview"] .notice-facts'),fit=overview?.querySelector('.notice-eligibility-fact');
+   return {buttons,fields,searches,panels,overflow:document.documentElement.scrollWidth>innerWidth+1,control:root.getPropertyValue('--control-height').trim(),radius:root.getPropertyValue('--control-radius').trim(),panel:root.getPropertyValue('--panel-pad').trim(),compact:root.getPropertyValue('--compact-pad').trim(),card:root.getPropertyValue('--card-pad').trim(),eligibilityWidth:fit?fit.getBoundingClientRect().width/overview.getBoundingClientRect().width:null,articleClear:!overview||[...document.querySelectorAll('.notice-article-section,.notice-facts>div')].every(e=>getComputedStyle(e).boxShadow==='none'&&getComputedStyle(e).borderRadius==='0px')};
   });
   expect(sizes.overflow,route).toBe(false);expect(sizes.control,route).toBe('44px');expect(sizes.radius,route).toBe('10px');
   expect(sizes.panel,route).toBe(width<=640?'14px':'20px');
@@ -25,7 +25,7 @@ for(const width of [320,390,1440])test('shared control, spacing and panel consis
   for(const field of sizes.fields){expect(field.h,route+' '+field.name).toBeGreaterThanOrEqual(44);expect(field.radius,route+' '+field.name).toBe(10);expect(field.font,route+' '+field.name).toBe(16);}
   for(const search of sizes.searches){expect(search.h,route).toBeGreaterThanOrEqual(44);expect(search.radius,route).toBe(10);expect(search.inputFont,route).toBe(16);expect(search.inputHeight,route).toBeGreaterThanOrEqual(44);expect(search.inputInside,route).toBe(true);}
   for(const panel of sizes.panels){expect(panel.radius,route+' '+panel.name).toBe(12);expect([parseFloat(sizes.panel),parseFloat(sizes.compact),parseFloat(sizes.card)],route+' '+panel.name).toContain(panel.pad);}
-  if(sizes.eligibilityWidth!==null)expect(sizes.eligibilityWidth,route).toBeGreaterThan(.995);
+  if(sizes.eligibilityWidth!==null){expect(sizes.eligibilityWidth,route).toBeGreaterThan(.995);expect(sizes.articleClear,route).toBe(true);}
   if(route==='/'||route==='/hi/'){
    await page.locator('#portal-search-input').focus();
    expect(await page.locator('#portal-search-input').evaluate(e=>getComputedStyle(e.parentElement).outlineWidth)).toBe('3px');
