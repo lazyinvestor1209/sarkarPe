@@ -1,6 +1,7 @@
 // All files are on the isolated public SHAR data worktree. No private state.
 import fs from 'node:fs/promises';
 import {validatePublicSharState,validatePublicSharArtifact,validatePublicSharChange,selectPublicSharRecords,matchesPublicSharObservation,pendingPublicSharMatches,validatePublicSharMarker} from '../src/data/public-shar-validator.mjs';
+import {freshCollection} from './public-shar-slots.mjs';
 import {recordDigest} from '../src/data/auto-notice-validator.mjs';
 import {planRelease,allowedHook} from './auto-release-planner.mjs';
 const root=new URL('../',import.meta.url);
@@ -28,25 +29,33 @@ try{
   if(process.env.NOTICE_PUBLIC_SHAR_RELEASE_ARMED!=='true')throw Error('Public release disabled');
   const previous=validatePublicSharArtifact(await read(otherFile),registry);
   let marker=validatePublicSharMarker(await read(markerFile),previous);
-  const now=new Date(),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  const now=new Date(),slot=process.env.NOTICE_PUBLIC_SHAR_RELEASE_SLOT;
+  if(!freshCollection(prior.health,slot,now)){console.log('source_not_fresh_for_slot');process.exit(0)}
+  if(marker.lastReleaseSlot&&marker.lastReleaseSlot>=slot){console.log('slot_already_checked');process.exit(0)}
+  if(prior.health.last_observation==='unconfirmed_revision_held'){console.log('unconfirmed_revision_held');process.exit(0)}
+  const checked=async(value,artifact)=>write(markerFile,validatePublicSharMarker({...value,lastReleaseSlot:slot},artifact));
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
   const actual=previous.records.length?await actualStatus():null;
-  // Resolve prior intent before accepting any new record. An unrelated source
-  // observation cannot cause a not-yet-confirmed older artifact to be retried.
+  // A valid prior intent can be recovered only from the exact current
+  // observed facts. A single named release slot never retries an intent.
   if(previous.records.length){
    if(actual?.digest===previous.digest&&actual.count===previous.records.length){
     marker={...marker,status:'verified',pendingObservation:null};
-    await write(markerFile,marker);
+    // Do not mark the slot until the new observation is also considered.
    }else if(marker.status==='verified'){
-    console.log('prior_readback_unconfirmed');process.exit(0);
+    // A transient absent readback is pre-intent: preserve the verified marker
+    // and leave this named release unchecked for one guarded recovery attempt.
+    // A known mismatched digest still fails closed; never promote a new one.
+    if(!actual){console.log('prior_readback_unavailable');process.exit(0)}
+    await checked(marker,previous);console.log('prior_readback_unconfirmed');process.exit(0);
    }else{
-    if(!pendingPublicSharMatches(marker,prior,previous,now)){console.log('pending_observation_changed');process.exit(0)}
+    if(!pendingPublicSharMatches(marker,prior,previous,now)){await checked(marker,previous);console.log('pending_observation_changed');process.exit(0)}
     const plan=planRelease(previous,previous,marker,now,actual);
     if(plan.status==='intent'&&!allowedHook(process.env.NOTICE_DEPLOY_HOOK_URL))throw Error('Verified hook missing');
-    await write(markerFile,validatePublicSharMarker({...plan.marker,pendingObservation:marker.pendingObservation},previous));
+    await checked({...plan.marker,pendingObservation:marker.pendingObservation},previous);
     console.log(plan.status);process.exit(0);
    }
   }
-  if(prior.health.status!=='ok'||prior.health.last_observation==='unconfirmed_revision_held'||!prior.health.last_success_at||Date.now()-Date.parse(prior.health.last_success_at)>60*60000){console.log('source_not_fresh');process.exit(0)}
   const records=selectPublicSharRecords(prior.candidate,previous,today,prior.health);
   const next={...prior.candidate,records,digest:recordDigest(records)};
   validatePublicSharChange(previous,next,registry,{now,today});
@@ -57,10 +66,8 @@ try{
    if(!observed)throw Error('Publication changed without exact observed facts');
    pendingObservation={id:observed.notice.id,factDigest:observed.factDigest};
   }
-  // No change of publication ref or durable intent if the operator has not
-  // installed the exact allowed production hook.
   if((plan.changed||plan.status==='intent')&&!allowedHook(process.env.NOTICE_DEPLOY_HOOK_URL))throw Error('Verified hook missing');
-  const nextMarker=validatePublicSharMarker({...plan.marker,pendingObservation:plan.status==='verified'?null:pendingObservation},next);
+  const nextMarker=validatePublicSharMarker({...plan.marker,lastReleaseSlot:slot,pendingObservation:plan.status==='verified'?null:pendingObservation},next);
   if(plan.changed)await write(otherFile,next);
   await write(markerFile,nextMarker);
   console.log(plan.status);

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {recordDigest,validatePrivateAutoArtifact} from '../src/data/auto-notice-validator.mjs';
 import {validatePublicSharArtifact,validatePublicSharState,validatePublicSharChange,selectPublicSharRecords,validatePublicSharMarker,pendingPublicSharMatches,SHAR_PUBLIC_ID} from '../src/data/public-shar-validator.mjs';
@@ -19,7 +21,7 @@ test('approved source alone does not arm empty public seed or runtime',()=>{
  for(const key of ['publicOnly','publicSafeReviewed','automationApproved','publicationApproved','privacyReviewed','retentionApproved'])assert.equal(source[key],true);
  assert.equal(canReadPublicSharData({}),false);
  const env={...process.env};delete env.NOTICE_PUBLIC_SHAR_POLL_ARMED;delete env.NOTICE_PUBLIC_SHAR_RELEASE_ARMED;
- const run=spawnSync('python',['-m','ingestion.public_shar','--state','nonexistent-state','--output','nonexistent-output'],{env,encoding:'utf8'});assert.notEqual(run.status,0);assert.match(run.stderr,/Public SHAR poll blocked/);
+ const run=spawnSync('python',['-m','ingestion.public_shar','--state','nonexistent-state','--output','nonexistent-output','--decision','nonexistent-decision'],{env,encoding:'utf8'});assert.notEqual(run.status,0);assert.match(run.stderr,/Public SHAR poll blocked/);
  const release=spawnSync('node',['scripts/public-shar-release.mjs','prepare','nonexistent-state','nonexistent-data','nonexistent-marker'],{env,encoding:'utf8'});assert.notEqual(release.status,0);assert.match(release.stderr,/Public SHAR data or release blocked/);
  assert.deepEqual(validatePublicSharState(seed,registry,opts),seed);
  for(const bad of [{...seed,owner_queue:{}},{...seed,health:{status:'ok',etag:'opaque'}},{...seed,health:{status:'ok',last_observation:'arbitrary text'}},{...seed,health:{status:'ok',failures:33}}])assert.throws(()=>validatePublicSharState(bad,registry,opts));
@@ -57,6 +59,58 @@ print(json.dumps([one,two,baseline,b,c]))`],{encoding:'utf8'});
  assert.equal(pendingPublicSharMatches(pending,b,one.candidate,new Date('2026-12-30T13:31:00Z')),false);
  assert.equal(pendingPublicSharMatches(pending,c,one.candidate,new Date('2026-12-30T14:31:00Z')),false);
  assert.equal(pendingPublicSharMatches(pending,one,one.candidate,new Date('2026-12-30T13:31:00Z')),false);
+ const scheduled={...one,health:{...one.health,last_collection_slot:'2026-12-30:pm'}};
+ const namedMarker={...pending,lastReleaseSlot:'2026-12-30:pm'};
+ assert.doesNotThrow(()=>validatePublicSharState(scheduled,approved,opts));
+ assert.doesNotThrow(()=>validatePublicSharMarker(namedMarker,one.candidate));
+ assert.throws(()=>validatePublicSharState({...scheduled,health:{...scheduled.health,last_collection_slot:'2026-12-30:am'}},approved,opts));
+ assert.throws(()=>validatePublicSharMarker({...namedMarker,lastReleaseSlot:'2026-02-30:pm'},one.candidate));
+ assert.equal(pendingPublicSharMatches(namedMarker,scheduled,one.candidate,new Date('2026-12-30T13:31:00Z')),true);
+ assert.equal(pendingPublicSharMatches(namedMarker,scheduled,one.candidate,new Date('2026-12-30T14:31:00Z')),false);
+ // Execute the actual release planner against disposable files and a fixed
+ // clock/readback. No network, no deployment hook, no live branch writes.
+ const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'shar-slot-release-'));
+ try{
+  const stateFile=path.join(tmp,'state.json'),dataFile=path.join(tmp,'data.json'),markerFile=path.join(tmp,'release.json');
+  const newerState={...c,health:{...c.health,last_collection_slot:'2026-12-30:pm'}};
+  const verifiedMarker={...pending,status:'verified',pendingObservation:null};
+  const write=async(state,artifact,mark)=>{await fs.writeFile(stateFile,JSON.stringify(state));await fs.writeFile(dataFile,JSON.stringify(artifact));await fs.writeFile(markerFile,JSON.stringify(mark))};
+  const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
+  const invoke=(at,status,body,slot='2026-12-30:pm')=>{
+   const injection=`const RealDate=Date,fixed=${JSON.stringify(at)};globalThis.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[fixed]))}static now(){return RealDate.parse(fixed)}};globalThis.fetch=async(url)=>{if(url!=="https://sarkarpe.com/notice-data-status.json")throw Error("unexpected network");return new Response(${JSON.stringify(JSON.stringify(body))},{status:${status}})};`;
+   const env={...process.env,NOTICE_PUBLIC_SHAR_POLL_ARMED:'true',NOTICE_PUBLIC_SHAR_RELEASE_ARMED:'true',NOTICE_PUBLIC_SHAR_RELEASE_SLOT:slot,NOTICE_DEPLOY_HOOK_URL:'https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/syntheticfixtureonly0000000000000'};
+   return spawnSync('node',['--import=data:text/javascript,'+encodeURIComponent(injection),'scripts/public-shar-release.mjs','prepare',stateFile,dataFile,markerFile],{env,encoding:'utf8'});
+  };
+  await write(newerState,one.candidate,verifiedMarker);
+  const before=[await fs.readFile(dataFile,'utf8'),await fs.readFile(markerFile,'utf8')];
+  let run=invoke('2026-12-30T14:40:00Z',503,{});
+  assert.equal(run.status,0,run.stderr);assert.equal(run.stdout.trim(),'prior_readback_unavailable');
+  assert.deepEqual([await fs.readFile(dataFile,'utf8'),await fs.readFile(markerFile,'utf8')],before);
+  // No slot terminal marker or hook intent: a verified readback later in the
+  // same named slot may stage the exact new observation.
+  run=invoke('2026-12-30T14:55:00Z',200,{version:1,digest:one.candidate.digest,count:one.candidate.records.length});
+  assert.equal(run.status,0,run.stderr);assert.equal(run.stdout.trim(),'intent');
+  const staged=await read(dataFile),intent=await read(markerFile);
+  assert.equal(staged.records.length,2);assert.equal(intent.lastReleaseSlot,'2026-12-30:pm');assert.equal(intent.status,'intent');
+  assert.equal(intent.pendingObservation.id,c.health.last_observed_id);
+  const intentBytes=await fs.readFile(markerFile,'utf8');
+  run=invoke('2026-12-30T15:10:00Z',503,{});
+  assert.equal(run.status,0,run.stderr);assert.equal(run.stdout.trim(),'slot_already_checked');assert.equal(await fs.readFile(markerFile,'utf8'),intentBytes);
+  // Known mismatch remains fail-closed and never stages a new artifact.
+  await write(newerState,one.candidate,verifiedMarker);
+  run=invoke('2026-12-30T14:40:00Z',200,{version:1,digest:'f'.repeat(64),count:one.candidate.records.length});
+  assert.equal(run.status,0,run.stderr);assert.equal(run.stdout.trim(),'prior_readback_unconfirmed');
+  assert.deepEqual(await read(dataFile),one.candidate);assert.equal((await read(markerFile)).lastReleaseSlot,'2026-12-30:pm');
+  // An empty, closed historical observation records a no-op release check,
+  // with neither a new artifact nor build intent.
+  const emptyState={...baseline,health:{...baseline.health,last_collection_slot:'2027-01-01:pm'}};
+  await write(emptyState,seed.candidate,marker);
+  run=invoke('2027-01-01T13:00:00Z',503,{},'2027-01-01:pm');
+  assert.equal(run.status,0,run.stderr);assert.equal(run.stdout.trim(),'empty');
+  assert.deepEqual(await read(dataFile),seed.candidate);assert.equal((await read(markerFile)).lastReleaseSlot,'2027-01-01:pm');
+ }finally{await fs.rm(tmp,{recursive:true,force:true})}
+
+
  const wrong=structuredClone(one);wrong.health.last_observed_digest='a'.repeat(64);
  assert.throws(()=>validatePublicSharState(wrong,approved,opts));
  const fixtureNow={now:new Date('2026-12-30T12:40:00Z'),today:'2026-12-30'};
