@@ -192,3 +192,10 @@ main>.hero.home-hero.portal-hero .hero-actions{margin-top:7px}
  .portal-quick-link{min-height:56px;align-items:center}
  .portal-quick-link:focus-visible{outline-offset:1px}
 }
+
+/* Notice lifecycle labels remain compact in the digest and use their own contrast. */
+.portal-digest-link>.notice-badges{grid-column:1;gap:3px;margin:0}
+.portal-digest-link>.notice-badges:has(>span:not([hidden])){margin-top:2px}
+.portal-digest-link>.notice-badges span.notice-badge{font-size:10px;color:inherit}
+.portal-digest-link>.notice-badges .notice-badge-new{color:#155d36}.portal-digest-link>.notice-badges .notice-badge-closing,.portal-digest-link>.notice-badges .notice-badge-deadlineSoon{color:#9a241d}.portal-digest-link>.notice-badges .notice-badge-examSoon,.portal-digest-link>.notice-badges .notice-badge-examToday{color:#824500}.portal-digest-link>.notice-badges .notice-badge-examCycle{color:#1c487b}.portal-digest-link>.notice-badges .notice-badge-stale{color:#5e4a1c}
+.portal-digest-link>.notice-badges:not(:has(>span:not([hidden]))){display:none}

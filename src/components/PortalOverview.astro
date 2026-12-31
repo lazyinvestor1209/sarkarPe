@@ -1,5 +1,7 @@
 ---
 import Icon from './Icon.astro';
+import NoticeBadges from './NoticeBadges.astro';
+import {presentation} from '../lib/notice-presentation';
 import {actionNotices,istDate,istTime,noticeStatus} from '../data/action-notices';
 import {sections,tools} from '../data/registry';
 import {noticeHindi,sectionHindi,toolHindi} from '../data/hindi';
@@ -42,7 +44,7 @@ const services=[
 ---
 <section class="portal-overview wrap" aria-labelledby="portal-overview-heading">
  <div class="portal-overview-head"><div><span class="eyebrow">{tr('LATEST NOTICES','नई सूचनाएँ')}</span><h2 id="portal-overview-heading">{tr('Latest notices & quick links','नई सूचनाएँ और ज़रूरी लिंक')}</h2></div><span class="portal-notice-count">{tr(rows.length+' updates checked · not a live feed',rows.length+' जाँची गई सूचनाएँ · लाइव नहीं')}</span></div>
- {digest.length>0&&<div class="portal-digest" aria-label={tr('Latest dated notices','नई तारीख वाली सूचनाएँ')}>{digest.map(n=>{const copy=noticeHindi[n!.id],localized=hi&&copy&&copy.enTitle===n!.title&&copy.enSummary===n!.summary;const state=noticeStatus(n!,today,time);return <a href={'#'+anchor+n!.id} class="portal-digest-link"><strong lang={localized?'hi':'en'}>{localized?copy.title:n!.title}{hi&&!localized?' (English)':''}</strong><span><time datetime={n!.publishedAt}>{n!.publishedAt}</time></span><small data-portal-state={state} data-checked={n!.checkedAt} data-deadline={n!.deadline||''} data-start={n!.startDate||''} data-cutoff={n!.cutoffTime||''} data-timing={n!.timing}>{hi?stateHi[state]??'स्रोत जाँचें':state}</small><Icon name="arrow" size={17}/></a>})}</div>}
+ {digest.length>0&&<div class="portal-digest" aria-label={tr('Latest dated notices','नई तारीख वाली सूचनाएँ')}>{digest.map(n=>{const copy=noticeHindi[n!.id],localized=hi&&copy&&copy.enTitle===n!.title&&copy.enSummary===n!.summary;const state=noticeStatus({...n!,startTime:presentation(n!).startTime},today,time);return <a href={'#'+anchor+n!.id} class="portal-digest-link"><strong lang={localized?'hi':'en'}>{localized?copy.title:n!.title}{hi&&!localized?' (English)':''}</strong><span><time datetime={n!.publishedAt}>{n!.publishedAt}</time></span><small data-portal-state={state} data-checked={n!.checkedAt} data-deadline={n!.deadline||''} data-start={n!.startDate||''} data-start-time={presentation(n!).startTime||''} data-cutoff={n!.cutoffTime||''} data-timing={n!.timing}>{hi?stateHi[state]??'स्रोत जाँचें':state}</small><NoticeBadges value={presentation(n!)} hi={hi}/><Icon name="arrow" size={17}/></a>})}</div>}
  <div class="portal-search" data-portal-search hidden>
   <label for="portal-search-input">{tr('Search notices and free tools','सूचनाएँ और मुफ़्त उपकरण खोजें')}</label>
   <div class="searchbox"><Icon name="search" size={19}/><input id="portal-search-input" type="search" placeholder={tr('UPSC, admit card, PDF…','UPSC, प्रवेश पत्र, PDF…')} maxlength="120" autocomplete="off"/></div>
@@ -58,8 +60,8 @@ const services=[
 import {istDate,istTime,noticeStatus} from '../data/action-timing';
 import type {ActionNotice} from '../data/action-notices';
 const stateHi:Record<string,string>={'Past stated window':'बताई अवधि खत्म','Upcoming window':'आगामी अवधि','Within stated dates — verify time':'बताई तारीखों के भीतर; समय जाँचें','Deadline stated — verify opening':'आखिरी तारीख दी गई; शुरू होने की पुष्टि करें','Recheck source':'स्रोत दोबारा जाँचें','Verify source':'स्रोत जाँचें','Dates not verified':'तारीखें अभी पक्की नहीं','Release announced':'जारी होने की घोषणा'};
-function refreshDigest(){const today=istDate(),time=istTime(),hi=document.documentElement.lang==='hi';for(const item of document.querySelectorAll<HTMLElement>('[data-portal-state]')){const d=item.dataset;const row={checkedAt:d.checked,deadline:d.deadline||undefined,startDate:d.start||undefined,timing:d.timing,cutoffTime:d.cutoff||undefined} as ActionNotice;const state=noticeStatus(row,today,time);item.textContent=hi?stateHi[state]??'स्रोत जाँचें':state;}}
-refreshDigest();window.addEventListener('pageshow',refreshDigest);
+function refreshDigest(){const today=istDate(),time=istTime(),hi=document.documentElement.lang==='hi';for(const item of document.querySelectorAll<HTMLElement>('[data-portal-state]')){const d=item.dataset;const row={checkedAt:d.checked,deadline:d.deadline||undefined,startDate:d.start||undefined,startTime:d.startTime||undefined,timing:d.timing,cutoffTime:d.cutoff||undefined} as ActionNotice;const state=noticeStatus(row,today,time);item.textContent=hi?stateHi[state]??'स्रोत जाँचें':state;}}
+let refreshTimer:number|undefined;function startRefresh(){refreshDigest();if(refreshTimer===undefined)refreshTimer=window.setInterval(refreshDigest,60000);}function stopRefresh(){if(refreshTimer!==undefined)clearInterval(refreshTimer);refreshTimer=undefined;}window.addEventListener('pageshow',startRefresh);window.addEventListener('pagehide',stopRefresh);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRefresh();else startRefresh();});startRefresh();
 for(const root of document.querySelectorAll<HTMLElement>('[data-portal-search]')){
  const input=root.querySelector<HTMLInputElement>('input')!,list=root.querySelector<HTMLElement>('[data-portal-results]')!,status=root.querySelector<HTMLElement>('[data-portal-status]')!,templates=[...root.querySelectorAll<HTMLTemplateElement>('[data-portal-template]')],hi=document.documentElement.lang==='hi';
  function filter(){

@@ -1,0 +1,19 @@
+---
+import {badgeLabels,lifecycle} from '../lib/notice-lifecycle.mjs';
+import {istDate,istTime} from '../data/action-timing';
+const {value,hi=false}=Astro.props;
+const badges=lifecycle(value,istDate(),istTime());
+---
+<span class="notice-badges" data-lifecycle={JSON.stringify(value)} data-lifecycle-hi={hi?'1':'0'} aria-label={hi?'सूचना की स्थिति':'Notice attention status'}>{Object.entries(badgeLabels).map(([key,labels])=><span class:list={['notice-badge','notice-badge-'+key]} data-lifecycle-badge={key} hidden={!badges.includes(key)}>{labels[hi?1:0]}</span>)}</span>
+<script>
+import {lifecycle} from '../lib/notice-lifecycle.mjs';
+import {istDate,istTime} from '../data/action-timing';
+function refresh(){const now=new Date(),today=istDate(now),time=istTime(now);for(const el of document.querySelectorAll<HTMLElement>('[data-lifecycle]')){let badges:string[]=[];try{badges=lifecycle(JSON.parse(el.dataset.lifecycle||'{}'),today,time);}catch{}for(const b of el.querySelectorAll<HTMLElement>('[data-lifecycle-badge]'))b.hidden=!badges.includes(b.dataset.lifecycleBadge||'');}}
+let timer:number|undefined;
+function start(){refresh();if(timer===undefined)timer=window.setInterval(refresh,60000);}
+function stop(){if(timer!==undefined)clearInterval(timer);timer=undefined;}
+window.addEventListener('pageshow',start);window.addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start();});start();
+</script>
+<style>
+.notice-badges{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;align-items:center}.notice-badges:not(:has(>span:not([hidden]))){display:none}.notice-badges:has(>span:not([hidden])){margin-inline-end:4px}.notice-badge[hidden]{display:none!important}.notice-badge{display:inline-block;padding:3px 7px;border-radius:6px;font-size:.75rem;font-weight:750;line-height:1.45;border:1px solid currentColor;white-space:normal}.notice-badge-new{color:#155d36;background:#e6f5eb}.notice-badge-closing,.notice-badge-deadlineSoon{color:#9a241d;background:#ffede9}.notice-badge-examSoon,.notice-badge-examToday{color:#824500;background:#fff2d8}.notice-badge-examCycle{color:#1c487b;background:#e9f1ff}.notice-badge-stale{color:#5e4a1c;background:#faf3de}
+</style>
