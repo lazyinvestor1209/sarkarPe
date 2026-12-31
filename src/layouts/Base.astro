@@ -4,13 +4,15 @@ import '../styles/portal-ui.css';
 import Icon from '../components/Icon.astro';
 import LanguageSelector from '../components/LanguageSelector.astro';
 import {isHindi,hindiPath} from '../lib/locale.mjs';
-import {indexableRoute} from '../lib/index-policy.mjs';
+import {CANONICAL_ORIGIN,indexableRoute} from '../lib/index-policy.mjs';
 const { title, description, noindex=false } = Astro.props;
 const hi=isHindi(Astro.url.pathname),lang=hi?'hi':'en';
 const href=(path:string)=>hi?(hindiPath(path)??path):path;
 const choose=(en:string,hindi:string)=>hi?hindi:en;
 const indexable = indexableRoute(Astro.url.pathname) && !noindex && !hi;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Fixed public brand identity; emit only on the canonical domain's root document.
+const homeSiteSchema=Astro.url.pathname==='/'?{'@context':'https://schema.org','@type':'WebSite',name:'SarkarPe',url:CANONICAL_ORIGIN+'/'}:null;
 const nav = [['/jobs/','Jobs','नौकरियाँ'],['/results/','Results','परिणाम'],['/admit-cards/','Admit cards','प्रवेश पत्र'],['/schemes/','Schemes','योजनाएँ'],['/policy/','Policy','नीति'],['/government-services/','Government services','सरकारी सेवाएँ'],['/tools/','Free Document Tools','मुफ़्त उपकरण']];
 ---
 <!doctype html>
@@ -25,9 +27,12 @@ const nav = [['/jobs/','Jobs','नौकरियाँ'],['/results/','Results'
  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
  <meta name="theme-color" content="#12283e"/>
  <meta property="og:type" content="website"/>
+ <meta property="og:site_name" content="SarkarPe"/>
+ <meta property="og:locale" content={hi?'hi_IN':'en_IN'}/>
  <meta property="og:title" content={title + ' | SarkarPe'}/>
  <meta property="og:description" content={description}/>
  <meta property="og:url" content={canonical}/>
+ {homeSiteSchema&&<script type="application/ld+json" is:inline set:html={JSON.stringify(homeSiteSchema)}></script>}
 </head>
 <body>
  <a class="skip" href="#main">{choose("Skip to content","मुख्य सामग्री पर जाएँ")}</a>

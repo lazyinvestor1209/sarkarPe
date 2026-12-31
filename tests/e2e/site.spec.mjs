@@ -170,3 +170,25 @@ test('free document tools have visible labels and distinct metadata',async({page
   await expect(page.locator('.page-title p')).toContainText('No file uploads.');
  }
 });
+
+// Fixed brand metadata is present in static HTML, not injected by JavaScript.
+test('site name schema is root-only and localized metadata preserves noindex',async({browser})=>{
+ const context=await browser.newContext({baseURL:'http://127.0.0.1:4321',javaScriptEnabled:false});
+ const page=await context.newPage();const external=[];
+ page.on('request',request=>{if(!request.url().startsWith('http://127.0.0.1:4321/')&&!request.url().startsWith('data:'))external.push(request.url())});
+ for(const route of ['/','/hi/','/jobs/','/tools/qr-code-generator/','/government-services/aadhaar-mobile-update/','/hi/privacy/']){
+  const response=await page.goto(route);expect(response.status()).toBe(200);
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sarkarpe.com'+route);
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveCount(1);
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content','SarkarPe');
+  await expect(page.locator('meta[property="og:locale"]')).toHaveCount(1);
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content',route.startsWith('/hi/')?'hi_IN':'en_IN');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content','https://sarkarpe.com'+route);
+  await expect(page.locator('link[rel=icon]')).toHaveAttribute('href','/favicon.svg');
+  const schema=page.locator('head script[type="application/ld+json"]');
+  await expect(schema).toHaveCount(route==='/'?1:0);
+  if(route==='/')expect(JSON.parse(await schema.textContent())).toEqual({'@context':'https://schema.org','@type':'WebSite',name:'SarkarPe',url:'https://sarkarpe.com/'});
+ }
+ expect(external).toEqual([]);await context.close();
+});
