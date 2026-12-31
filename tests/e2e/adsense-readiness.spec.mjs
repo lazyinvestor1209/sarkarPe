@@ -11,6 +11,10 @@ test('bilingual privacy discloses future advertising truthfully without live ad 
   for(const phrase of [active,conditional,personal,local])await expect(block).toContainText(phrase);
   await expect(block.locator('a[href="https://policies.google.com/technologies/partner-sites"]')).toHaveAttribute('rel','noopener noreferrer');
   await expect(block.locator('a[href="https://myadcenter.google.com/"]')).toHaveAttribute('rel','noopener noreferrer');
+  const analytics=page.locator('section').filter({has:page.getByRole('heading',{name:path.startsWith('/hi/')?'वेबसाइट का इस्तेमाल समझना':'Website analytics',exact:true})});
+  await expect(analytics).toContainText('Cloudflare Web Analytics');
+  await expect(analytics).toContainText(path.startsWith('/hi/')?'IP पता':'source IP');
+  await expect(analytics.locator('a[href="https://developers.cloudflare.com/web-analytics/get-started/rum-beacon/"]')).toHaveAttribute('rel','noopener noreferrer');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content','noindex,follow');
   await expect(page.locator('meta[name="google-adsense-account"],script[src*="googlesyndication"],iframe[src*="doubleclick"]')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
