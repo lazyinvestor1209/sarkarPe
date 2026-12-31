@@ -13,11 +13,11 @@ class Tests(unittest.TestCase):
         specs=a.load_registry()
         self.assertEqual(set(specs),{"pib","nta","ssc","upsc","state-goa-gssc","state-meghalaya","sdsc-shar-recruitment","uppsc-recruitment"})
         approved=[s for s in specs.values() if s.get("automationApproved") or s.get("publicationApproved")]
-        self.assertEqual([s['id'] for s in approved],['sdsc-shar-recruitment']);self.assertIs(approved[0]['publicOnly'],True)
+        self.assertEqual([s['id'] for s in approved],['sdsc-shar-recruitment','uppsc-recruitment']);self.assertTrue(all(s['publicOnly'] is True for s in approved))
         uppsc=specs['uppsc-recruitment']
         self.assertEqual(uppsc['mode'],'uppsc-table-v1');self.assertIs(uppsc['publicOnly'],True)
         for flag in ('automationApproved','publicationApproved','retentionApproved','privacyReviewed','publicSafeReviewed'):
-            self.assertIs(uppsc[flag],False)
+            self.assertIs(uppsc[flag],True)
         forced=dict(uppsc,automationApproved=True,publicationApproved=True,retentionApproved=True,privacyReviewed=True,publicSafeReviewed=True)
         with self.assertRaisesRegex(ValueError,'public-only source cannot enter private ingestion'):
             a.approved_spec(forced,NOW)

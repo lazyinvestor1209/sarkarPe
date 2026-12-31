@@ -107,8 +107,18 @@ jobs:
           grep -Fq 'name="robots" content="noindex,follow"' dist/index.html
           assert_absent '! X-Robots-Tag' dist/_headers
           grep -Fq 'name="robots" content="noindex,follow"' dist/tools/qr-code-generator/index.html
-          # Simulate explicitly authorized production configuration, never deploy.
-          SITE_INDEXABLE=true WORKERS_CI=1 WORKERS_CI_BRANCH=main npm run build
+          # The configured aggregate must refuse a production-context data sync
+          # without the real public-reader flag and must change neither local file.
+          before="$(sha256sum src/data/automated-notices.json public/notice-data-status.json)"
+          if env -u NOTICE_PUBLIC_SHAR_DATA_ENABLED -u NOTICE_DATA_ENABLED SITE_INDEXABLE=true WORKERS_CI=1 WORKERS_CI_BRANCH=main node scripts/sync-auto-notices.mjs; then
+            echo 'Configured aggregate unexpectedly accepted unarmed production sync'; exit 1
+          fi
+          test "$before" = "$(sha256sum src/data/automated-notices.json public/notice-data-status.json)"
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const a=JSON.parse(fs.readFileSync("src/data/automated-notices.json","utf8"));const s=JSON.parse(fs.readFileSync("public/notice-data-status.json","utf8"));assert.equal(a.mode,"live");assert.deepEqual(a.records,[]);assert.equal(s.mode,"disabled");assert.equal(s.count,0);assert.equal(s.digest,a.digest)'
+          # Isolated host/indexing fixture only: render the already validated empty
+          # preview artifact under production-like SEO conditions, never read a
+          # public data ref, run a production data sync, or deploy.
+          SITE_INDEXABLE=true WORKERS_CI=1 WORKERS_CI_BRANCH=main bash -c 'npx --no-install astro build && node scripts/build-headers.mjs'
           grep -q 'Allow: /' dist/robots.txt
           grep -Fq 'name="robots" content="index,follow"' dist/tools/qr-code-generator/index.html
           assert_absent 'name="robots" content="noindex,follow"' dist/tools/qr-code-generator/index.html
