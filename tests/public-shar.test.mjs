@@ -19,7 +19,7 @@ test('approved source alone does not arm empty public seed or runtime',()=>{
  for(const key of ['publicOnly','publicSafeReviewed','automationApproved','publicationApproved','privacyReviewed','retentionApproved'])assert.equal(source[key],true);
  assert.equal(canReadPublicSharData({}),false);
  const env={...process.env};delete env.NOTICE_PUBLIC_SHAR_POLL_ARMED;delete env.NOTICE_PUBLIC_SHAR_RELEASE_ARMED;
- const run=spawnSync('python',['-m','ingestion.public_shar','--state','nonexistent-state','--output','nonexistent-output'],{env,encoding:'utf8'});assert.notEqual(run.status,0);assert.match(run.stderr,/Public SHAR poll blocked/);
+ const run=spawnSync('python',['-m','ingestion.public_shar','--state','nonexistent-state','--output','nonexistent-output','--decision','nonexistent-decision'],{env,encoding:'utf8'});assert.notEqual(run.status,0);assert.match(run.stderr,/Public SHAR poll blocked/);
  const release=spawnSync('node',['scripts/public-shar-release.mjs','prepare','nonexistent-state','nonexistent-data','nonexistent-marker'],{env,encoding:'utf8'});assert.notEqual(release.status,0);assert.match(release.stderr,/Public SHAR data or release blocked/);
  assert.deepEqual(validatePublicSharState(seed,registry,opts),seed);
  for(const bad of [{...seed,owner_queue:{}},{...seed,health:{status:'ok',etag:'opaque'}},{...seed,health:{status:'ok',last_observation:'arbitrary text'}},{...seed,health:{status:'ok',failures:33}}])assert.throws(()=>validatePublicSharState(bad,registry,opts));
@@ -57,6 +57,15 @@ print(json.dumps([one,two,baseline,b,c]))`],{encoding:'utf8'});
  assert.equal(pendingPublicSharMatches(pending,b,one.candidate,new Date('2026-12-30T13:31:00Z')),false);
  assert.equal(pendingPublicSharMatches(pending,c,one.candidate,new Date('2026-12-30T14:31:00Z')),false);
  assert.equal(pendingPublicSharMatches(pending,one,one.candidate,new Date('2026-12-30T13:31:00Z')),false);
+ const scheduled={...one,health:{...one.health,last_collection_slot:'2026-12-30:pm'}};
+ const namedMarker={...pending,lastReleaseSlot:'2026-12-30:pm'};
+ assert.doesNotThrow(()=>validatePublicSharState(scheduled,approved,opts));
+ assert.doesNotThrow(()=>validatePublicSharMarker(namedMarker,one.candidate));
+ assert.throws(()=>validatePublicSharState({...scheduled,health:{...scheduled.health,last_collection_slot:'2026-12-30:am'}},approved,opts));
+ assert.throws(()=>validatePublicSharMarker({...namedMarker,lastReleaseSlot:'2026-02-30:pm'},one.candidate));
+ assert.equal(pendingPublicSharMatches(namedMarker,scheduled,one.candidate,new Date('2026-12-30T13:31:00Z')),true);
+ assert.equal(pendingPublicSharMatches(namedMarker,scheduled,one.candidate,new Date('2026-12-30T14:31:00Z')),false);
+
  const wrong=structuredClone(one);wrong.health.last_observed_digest='a'.repeat(64);
  assert.throws(()=>validatePublicSharState(wrong,approved,opts));
  const fixtureNow={now:new Date('2026-12-30T12:40:00Z'),today:'2026-12-30'};
