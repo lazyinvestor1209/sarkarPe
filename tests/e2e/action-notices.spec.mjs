@@ -15,7 +15,7 @@ test('homepage updates are actionable, searchable and above directory; no fake l
  await page.locator('#action-query').fill('CBI');
  await expect(board.locator('[data-action-card]:visible')).toHaveCount(1);
  await expect(board.locator('[data-action-card]:visible')).toContainText('not general applicants');
- await expect(board.locator('[data-action-card]:visible .source-action').first()).toHaveAttribute('href','https://www.upsc.gov.in/active-examinations/cbi-dsp-ldce-3/');
+ await expect(board.locator('[data-action-card]:visible .action-detail-link')).toHaveAttribute('href','/updates/upsc-cbi-dsp-ldce-2027/');
  await page.locator('#action-query').fill('no-real-update-zzz');
  await expect(board.locator('[data-action-empty]')).toBeVisible();
  await board.getByRole('button',{name:'Clear filters'}).click();
@@ -31,7 +31,10 @@ test('dated notice content and links exist without JavaScript',async({browser})=
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}});const page=await context.newPage();await page.goto('/');
  await expect(page.getByRole('heading',{name:'Latest reviewed updates'})).toBeVisible();
  await expect(page.locator('#action-upsc-16-2026')).toContainText('3 February 2027');
- await expect(page.locator('#action-cuet-pg-2027-application .source-action').first()).toHaveAttribute('rel','noopener noreferrer');
+ await expect(page.locator('#action-cuet-pg-2027-application .action-detail-link')).toHaveAttribute('href','/updates/cuet-pg-2027-application/');
+ await page.locator('#action-cuet-pg-2027-application .action-detail-link').click();
+ await expect(page.getByRole('link',{name:'Open official source'})).toHaveAttribute('rel','noopener noreferrer');
+ await page.goBack();
  await expect(page.locator('#action-ugc-net-2026-dec-provisional-key')).toContainText('not a final result');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
  await context.close();

@@ -42,3 +42,12 @@
 .hi-result-filters{grid-template-columns:2fr 1fr auto}.hi-result-directory .service-categories{gap:var(--space-2);margin-block:var(--space-3)}
 @media(max-width:1100px){.results-content .results-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.results-content .results-category-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:clamp(136px,calc((100% - 10px)/2),180px);overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:3px 3px 7px}.results-content .results-category-grid .result-category{grid-template-columns:auto minmax(0,1fr);min-height:76px;align-items:center}.results-content .result-category .icon-tile{grid-column:auto}.results-content .result-category>svg{display:none}.results-content .result-category:focus-visible{outline-offset:1px}.hi-result-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.hi-result-filters .result-search{grid-column:1/-1}.hi-result-filters button{grid-column:1/-1}}
+
+/* Dated result announcements are shallow links to full internal articles.
+   Directory cards retain their distinct source guidance and safe link policy. */
+.public-notice-preview{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:var(--compact-pad)}
+.public-notice-preview .notice-card-meta{justify-content:flex-start;gap:5px;margin-bottom:5px}
+.public-notice-preview h3{font-size:17px;line-height:1.35;margin:0}
+.public-notice-preview .notice-preview-note,.public-notice-preview .notice-date{font-size:12px;line-height:1.45;margin-top:4px}
+.public-notice-preview .action-detail-link{min-height:var(--control-height)}
+@media(max-width:640px){.public-notice-preview{grid-template-columns:minmax(0,1fr);gap:4px}.public-notice-preview .action-detail-link{justify-self:start}}

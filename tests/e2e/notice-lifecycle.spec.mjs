@@ -5,7 +5,8 @@ for(const width of [320,390,1440])test('notice dates, lifecycle badges and inter
  await page.goto('/jobs/');
  const job=page.locator('#action-upsc-16-2026');
  await expect(job.getByText('Application start',{exact:true})).toBeVisible();await expect(job.getByText('Application deadline',{exact:true})).toBeVisible();
- await expect(job.getByText(/Junior Scientific Officer: Level 8/)).toBeVisible();
+ await expect(job.getByText(/Junior Scientific Officer: Level 8/)).toHaveCount(0);
+ const jobDetail=await page.request.get('/updates/upsc-16-2026/');expect(await jobDetail.text()).toContain('Junior Scientific Officer: Level 8');
  await expect(job.locator('.notice-badge-closing')).toBeHidden();
  const closing=page.locator('#action-upsc-15-2026-assistant-legislative-counsel');
  await expect(closing.locator('.notice-badge-closing')).toBeVisible();

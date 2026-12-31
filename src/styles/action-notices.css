@@ -138,3 +138,21 @@ html[lang=hi] .home-actions .action-filters select{font-size:var(--input-font);l
 
 /* Compact typed labels, not color-only status indicators. */
 .action-card dt{color:#244d73}.action-job-card .job-meta dt{color:#244d73;background:#eef4fa;border-radius:4px;padding:1px 4px;align-self:start}.action-job-card .job-meta dt::after{content:""}.action-job-card .job-summary{margin-top:8px}.action-card .action-meta .notice-badges:has(>span:not([hidden])){gap:4px}
+
+/* One shallow, readable rectangular preview for every dated notice stream. */
+.action-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+.action-card.notice-preview-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(104px,auto);align-items:center;gap:8px 16px;padding:var(--compact-pad);cursor:pointer}
+.action-card.notice-preview-card[hidden]{display:none!important}
+.notice-preview-card:hover,.notice-preview-card:focus-within{border-color:var(--navy)}
+.action-card.notice-preview-card h3{font-size:17px;line-height:1.35;margin:5px 0 0;color:var(--navy)}
+.notice-preview-card .action-agency{margin:3px 0 0;font-size:12px;line-height:1.45}
+.action-card.notice-preview-card .notice-preview-facts{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0}
+.action-card.notice-preview-card .notice-preview-facts>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 5px;min-width:0;padding:0;border:0;line-height:1.4}
+.action-card.notice-preview-card .notice-preview-facts dt{font-size:12px;letter-spacing:0;text-transform:none;color:var(--navy);background:none;padding:0}
+.action-card.notice-preview-card .notice-preview-facts dt::after{content:":"}
+.action-card.notice-preview-card .notice-preview-facts dd{font-size:12px;margin:0;overflow-wrap:anywhere}
+.notice-preview-card .job-summary,.notice-preview-card .locale-fallback{font-size:12px;line-height:1.45;margin:5px 0 0}
+.notice-preview-card .job-card-end{align-items:flex-end}
+.notice-preview-card .job-detail-label{min-height:var(--control-height);max-width:180px}
+.notice-preview-card .job-detail-label svg{flex:none}
+@media(max-width:640px){.action-card.notice-preview-card{grid-template-columns:minmax(0,1fr);gap:2px;padding:var(--compact-pad)}.notice-preview-card .job-card-end{justify-content:flex-start}.notice-preview-card .job-detail-label{max-width:100%;min-height:44px}.action-card.notice-preview-card h3{font-size:16px}}

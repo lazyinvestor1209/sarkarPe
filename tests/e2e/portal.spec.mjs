@@ -67,9 +67,10 @@ test('quick links still work without JavaScript, including the latest answer-key
 test('job card calls to action reflect known dates, never masquerade as an application',async({page})=>{
  await page.goto('/jobs/');const card=page.locator('#action-upsc-16-2026');await expect(card.locator('.job-stretched-link')).toHaveAttribute('href','/updates/upsc-16-2026/');
  const label=await card.locator('[data-job-cta]').textContent();expect(label).toMatch(/View application dates|Check application status|View archived details|View recruitment details/);
- await expect(card.locator('.job-source-link')).toHaveAttribute('target','_blank');await expect(card.locator('.job-source-link')).toHaveAttribute('rel','noopener noreferrer');
+ await expect(card.locator('a')).toHaveCount(1);await expect(card.locator('.job-source-link')).toHaveCount(0);
  await expect(page.getByRole('link',{name:/^Apply Online$/})).toHaveCount(0);
  expect((await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ')).not.toContain('JobPosting');
  await card.locator('.job-stretched-link').click();await expect(page).toHaveURL(/\/updates\/upsc-16-2026\/$/);
+ const source=page.getByRole('link',{name:'Open official source'});await expect(source).toHaveAttribute('target','_blank');await expect(source).toHaveAttribute('rel','noopener noreferrer');
  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
 });

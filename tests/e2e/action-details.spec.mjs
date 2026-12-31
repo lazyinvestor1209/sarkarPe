@@ -1,12 +1,15 @@
 import {test,expect} from '@playwright/test';
 import {actionDetails} from '../../src/data/action-details.ts';
+import {actionNotices} from '../../src/data/action-notices.ts';
 const ids=['acc-cee-2027-admit-card','cmat-2027-correction','swayam-2026-imb26-city','ugc-net-2026-dec-provisional-key','upsc-16-2026','cuet-pg-2027-application','upsc-cbi-dsp-ldce-2027','upsc-15-2026-assistant-legislative-counsel','goa-gssc-05-2026-light-driver','goa-gssc-06-2026-food-safety-officer','goa-gssc-06-2026-veterinary-assistant','goa-gssc-2027-jan-cbt2'];
 for(const width of [320,390,1440])test('reviewed details have useful content, official links and noindex without overflow '+width,async({page})=>{
  await page.setViewportSize({width,height:900});
  for(const id of ids){
   await page.goto('/');const card=page.locator('#action-'+id);
   await expect(card.locator('a[href="/updates/'+id+'/"]')).toBeVisible();
-  const original=await card.locator('.source-action').first().getAttribute('href');
+  const original=actionNotices.find(n=>n.id===id).sourceUrl;
+  await expect(card.locator('a')).toHaveCount(1);
+  await expect(card.locator('.source-action')).toHaveCount(0);
   const response=await page.goto('/updates/'+id+'/');expect(response.status()).toBe(200);
   await expect(page.locator('h1')).toHaveCount(1);await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sarkarpe.com/updates/'+id+'/');
@@ -44,9 +47,9 @@ for(const width of [320,390,1440])test('compact jobs list is full width and the 
  await expect(cards).toHaveCount(6);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
  const bounds=await cards.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,width:r.width,top:r.top,bottom:r.bottom}}));
  for(let i=1;i<bounds.length;i++){expect(Math.abs(bounds[i].x-bounds[0].x)).toBeLessThan(2);expect(Math.abs(bounds[i].width-bounds[0].width)).toBeLessThan(2);expect(bounds[i].top).toBeGreaterThanOrEqual(bounds[i-1].bottom);}
- for(const id of jobs){const row=page.locator('#action-'+id);await expect(row.getByRole('link',{name:/View application dates|Check application status|View archived details|View recruitment details/})).toHaveAttribute('href','/updates/'+id+'/');await expect(row.getByRole('link',{name:/Official source/})).toHaveAttribute('rel','noopener noreferrer');}
+ for(const id of jobs){const row=page.locator('#action-'+id);await expect(row.getByRole('link',{name:/View application dates|Check application status|View archived details|View recruitment details/})).toHaveAttribute('href','/updates/'+id+'/');await expect(row.locator('a')).toHaveCount(1);}
  const first=page.locator('#action-upsc-16-2026');await first.scrollIntoViewIfNeeded();
- const rect=await first.locator('.job-summary').boundingBox();await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
+ const rect=await first.locator('h3').boundingBox();await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
  await expect(page).toHaveURL(/\/updates\/upsc-16-2026\/$/);
  await expect(page.getByText('Level 8.',{exact:false})).toBeVisible();
  const overview=await page.locator('[aria-labelledby="overview"]').boundingBox(),facts=await page.locator('[aria-labelledby="notice-facts"]').boundingBox(),source=await page.locator('.notice-original-links').boundingBox();
