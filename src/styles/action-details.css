@@ -4,10 +4,10 @@
 .notice-job-overview{grid-area:overview;min-width:0}
 .notice-job-overview h2{text-align:center}
 .notice-job-overview .notice-facts{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.notice-job-grid .notice-detail-sidebar .notice-detail-panel,.notice-job-grid .notice-detail-tools .notice-detail-panel{padding:15px;box-shadow:none}
+.notice-job-grid .notice-detail-sidebar .notice-detail-panel,.notice-job-grid .notice-detail-tools .notice-detail-panel{padding:var(--compact-pad);box-shadow:none}
 .notice-job-grid .notice-detail-sidebar h2,.notice-job-grid .notice-detail-tools h2{font-size:18px}
 .notice-job-grid .notice-detail-sidebar p,.notice-job-grid .notice-detail-tools p{font-size:13px}
-.notice-job-grid .notice-detail-sidebar .button,.notice-job-grid .notice-detail-tools .button{font-size:13px;min-height:44px;padding:8px 10px}
+.notice-job-grid .notice-detail-sidebar .button,.notice-job-grid .notice-detail-tools .button{font-size:var(--button-font);min-height:var(--control-height);padding:var(--control-padding)}
 @media(max-width:740px){.notice-job-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'overview' 'source' 'main' 'tools';grid-template-rows:auto auto auto auto}.notice-job-overview .notice-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.notice-job-overview .notice-facts{grid-template-columns:minmax(0,1fr)}}
 
@@ -16,12 +16,12 @@
 .notice-detail-grid{grid-template-columns:minmax(0,1fr) minmax(220px,300px);grid-template-areas:'main source' 'main tools';gap:12px;margin-top:12px}
 .notice-job-grid{grid-template-areas:'overview overview' 'main source' 'main tools'}
 .notice-detail-main,.notice-detail-sidebar,.notice-detail-tools{gap:12px}
-.notice-detail-panel{padding:16px;border-radius:12px;box-shadow:0 3px 12px #12283e0a}
+.notice-detail-panel{padding:var(--compact-pad);border-radius:var(--panel-radius);box-shadow:0 3px 12px #12283e0a}
 .notice-detail-panel h2{font-size:20px;margin-bottom:8px}
-.notice-facts{gap:8px}
-.notice-facts>div{padding:10px}
+.notice-facts{gap:var(--space-2)}
+.notice-facts>div{padding:var(--space-3);border-radius:var(--control-radius)}
 .notice-facts dd{margin-top:4px;line-height:1.5}
-.notice-detail-sidebar .notice-detail-panel,.notice-detail-tools .notice-detail-panel{padding:13px}
+.notice-detail-sidebar .notice-detail-panel,.notice-detail-tools .notice-detail-panel{padding:var(--compact-pad)}
 .notice-detail-sidebar .notice-detail-panel h2,.notice-detail-tools .notice-detail-panel h2{font-size:17px}
 .notice-detail-sidebar p,.notice-detail-tools p{font-size:13px}
 .notice-detail .notice-strip.inner{padding:9px 13px;min-height:44px;margin-bottom:12px;font-size:13px}
@@ -29,7 +29,13 @@
 @media(max-width:740px){
  .notice-detail-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'main' 'source' 'tools';grid-template-rows:auto auto auto}
  .notice-job-grid{grid-template-areas:'overview' 'main' 'source' 'tools';grid-template-rows:auto auto auto auto}
- .notice-detail-panel{padding:12px}
+ .notice-detail-panel{padding:var(--compact-pad)}
  .notice-detail-panel h2{font-size:18px}
  .notice-detail-grid{gap:9px;margin-top:9px}
 }
+
+/* Keep the overview's short dates in compact tiles; let longer eligibility
+   use the full readable line rather than stretching every neighbouring tile. */
+.notice-detail-panel[aria-labelledby="overview"] .notice-window-fact{grid-column:span 2}
+.notice-detail-panel[aria-labelledby="overview"] .notice-eligibility-fact{grid-column:1/-1}
+@media(max-width:480px){.notice-detail-panel[aria-labelledby="overview"] .notice-window-fact{grid-column:1/-1}}
