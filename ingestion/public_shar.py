@@ -7,7 +7,8 @@ REPO_ID=1516419686
 OWNER_ID="360935507"
 PUBLIC_CRON="17 * * * *"
 PUBLIC_INTERVAL=60
-OUTSIDE_WINDOW=75
+POLL_SKIPPED=75
+OUTSIDE_WINDOW=POLL_SKIPPED
 HEALTH_FIELDS={"status","last_attempt_at","next_check_at","last_success_at","failures","last_observation","last_observed_id","last_observed_digest"}
 STATUSES={"never_checked","ok","blocked_or_failed"}
 OBSERVATIONS={"historical_closed_ignored","validated_listing","unconfirmed_revision_held"}
@@ -76,9 +77,11 @@ def main(argv=None,env=None,clock=None):
         stage="event"
         event_gate(env,json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text()))
         now=(clock or (lambda:dt.datetime.now(engine.UTC)))()
-        # The authenticated event gate still precedes any timing skip. A skip
-        # cannot fetch the source, write a state snapshot or authorize release.
-        if not scheduler.poll_window(now,PUBLIC_INTERVAL):
+        # Native GitHub schedule delivery can arrive after its nominal hour.
+        # The exact event gate above and durable per-source cooldown below
+        # constrain that route; only owner dispatch keeps the minute window.
+        scheduled=env["GITHUB_EVENT_NAME"]=="schedule"
+        if not scheduled and not scheduler.poll_window(now,PUBLIC_INTERVAL):
             print("Public SHAR poll skipped: outside allowed hourly UTC minute 17–54; wait for the next normal window")
             return OUTSIDE_WINDOW
         stage="state"
@@ -86,6 +89,12 @@ def main(argv=None,env=None,clock=None):
         doc=json.loads(args.state.read_text())
         stage="source"
         result,status=poll(doc,engine.load_registry()[shar_html.ID],now)
+        # A delayed/queued native event may arrive before the previous source
+        # cooldown (including failure backoff) expires. It is not a fresh poll:
+        # preserve the durable state and do not authorize the release step.
+        if scheduled and status=="backoff":
+            print("Public SHAR poll skipped: durable source cooldown still active")
+            return POLL_SKIPPED
         stage="output"
         engine.write_json(args.output,result)
         print("Public SHAR poll: "+status+"; validated candidate records="+str(len(result["candidate"]["records"])))
