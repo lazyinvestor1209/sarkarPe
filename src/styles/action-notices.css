@@ -135,3 +135,6 @@ html[lang=hi] .home-actions .action-filters select{font-size:var(--input-font);l
 .notice-category-content{padding-top:var(--space-3)!important}.notice-category-content .category-actions{margin-bottom:var(--space-4)}
 .category-source-note{display:flex;gap:var(--space-2);align-items:flex-start;margin:var(--space-3) 0 var(--space-4);font-size:12px;line-height:1.5;color:var(--muted)}.category-source-note>svg{flex:none;color:var(--green)}
 @media(max-width:640px){.action-board-category .section-heading,.notice-list-heading{flex-direction:row;align-items:center}.action-board-category .action-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}.action-board-category .action-filters>.field:first-child,.action-board-category .action-filters>.button{grid-column:1/-1}.action-board-category .action-filters select{padding-inline:var(--space-2)}.action-board-category .action-filters>.button{justify-self:stretch}.notice-filter-toggle{gap:5px;min-width:44px;padding-inline:10px}}
+
+/* Compact typed labels, not color-only status indicators. */
+.action-card dt{color:#244d73}.action-job-card .job-meta dt{color:#244d73;background:#eef4fa;border-radius:4px;padding:1px 4px;align-self:start}.action-job-card .job-meta dt::after{content:""}.action-job-card .job-summary{margin-top:8px}.action-card .action-meta .notice-badges:has(>span:not([hidden])){gap:4px}

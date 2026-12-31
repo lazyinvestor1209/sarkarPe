@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import NoticeBadges from '../../components/NoticeBadges.astro';
+import {presentation,officialLabel} from '../../lib/notice-presentation';
 import NoticeOverview from '../../components/NoticeOverview.astro';
 import {actionNotices,istDate,istTime,noticeStatus,type ActionNotice} from '../../data/action-notices';
 import {actionDetailEntries,actionDetailFor,type NoticeDetail} from '../../data/action-details';
@@ -12,7 +14,7 @@ export function getStaticPaths(){
 }
 const {notice,detail,automatic}=Astro.props as {notice:ActionNotice;detail?:NoticeDetail;automatic?:AutomaticDetail};
 const fieldNames:Record<string,string>={title:'Announcement',agency:'Issuing authority',vacancy:'Vacancies',qualification:'Qualification',age:'Age condition',salary:'Pay or stipend',fee:'Fee',eligibility:'Eligibility',syllabus:'Syllabus',howToApply:'Application instructions',startDate:'Start date',deadline:'Stated date',cutoffTime:'Stated closing time (IST)',deadlineText:'Stated deadline',region:'Region',educationTags:'Qualification tags'};
-const status=noticeStatus(notice,istDate(),istTime());
+const status=noticeStatus({...notice,startTime:presentation(notice).startTime},istDate(),istTime());
 const related=relatedNoticeLinks(notice,actionNotices.filter(n=>!!(actionDetailFor(n)||automaticDetailFor(n))));
 const category=notice.kind==='job'?{href:'/jobs/',label:'Government jobs'}:notice.kind==='admit-card'||notice.kind==='city-slip'?{href:'/admit-cards/',label:'Admit cards'}:notice.kind==='result'||notice.kind==='answer-key'?{href:'/results/',label:'Results and exam sources'}:{href:'/',label:'Homepage updates'};
 ---
@@ -25,11 +27,11 @@ const category=notice.kind==='job'?{href:'/jobs/',label:'Government jobs'}:notic
     <h1 id="notice-title">{notice.title}</h1>
     <p class="notice-article-summary">{notice.summary}</p>
     <p class="notice-byline"><strong>{notice.agency}</strong> · Published <time datetime={notice.publishedAt}>{notice.publishedAt}</time></p>
-    <div class="notice-lead-actions"><p class="notice-detail-status" data-detail-status data-checked={notice.checkedAt} data-deadline={notice.deadline||''} data-start={notice.startDate||''} data-cutoff={notice.cutoffTime||''} data-timing={notice.timing} aria-live="polite">{status}</p><a class="text-link" href="#original-links">Official links below <Icon name="arrow" size={16}/></a></div>
+    <div class="notice-lead-actions"><p class="notice-detail-status" data-detail-status data-checked={notice.checkedAt} data-deadline={notice.deadline||''} data-start={notice.startDate||''} data-start-time={presentation(notice).startTime||''} data-cutoff={notice.cutoffTime||''} data-timing={notice.timing} aria-live="polite">{status}</p><NoticeBadges value={presentation(notice)}/><a class="text-link" href="#original-links">Official links below <Icon name="arrow" size={16}/></a></div>
    </header>
    <NoticeOverview notice={notice}/>
    {automatic?<><section class="notice-article-section" aria-labelledby="notice-facts"><h2 id="notice-facts">Facts in the source notice</h2><dl class="notice-facts">{automatic.sections.map(s=><div><dt>{fieldNames[s.field]||s.field}</dt><dd>{Array.isArray(s.value)?s.value.join(', '):s.value}<small class="detail-source-ref"> Source locator: {s.locator}</small></dd></div>)}</dl><p class="detail-context">{automatic.intro}</p></section><section class="notice-article-section" aria-labelledby="next-steps"><h2 id="next-steps">What to do next</h2><p>{notice.nextStep}</p></section></>:<><section class="notice-article-section" aria-labelledby="notice-facts"><h2 id="notice-facts">{detail!.heading}</h2><dl class="notice-facts">{detail!.facts.map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p class="detail-context">{detail!.context}</p></section><section class="notice-article-section" aria-labelledby="next-steps"><h2 id="next-steps">Your next-step checklist</h2><p>{notice.nextStep}</p><ol class="detail-steps">{detail!.checklist.map(step=><li>{step}</li>)}</ol></section></>}
-   <section class="notice-article-section notice-original-links" aria-labelledby="original-links"><h2 id="original-links">Official notice and related links</h2><p class="detail-source-ref">{automatic?'Facts taken from the official notice; each has a source reference.':detail!.reference}</p><p>Source: {notice.agency}. Dates come from the notice, not from a live status check. Candidate login and payment take place only on official services.</p><div class="tool-buttons"><a class="button primary" href={notice.sourceUrl} target="_blank" rel="noopener noreferrer">Open official source <Icon name="arrow" size={18}/></a>{notice.supportingUrl&&<a class="button secondary" href={notice.supportingUrl} target="_blank" rel="noopener noreferrer">Supporting official reference <Icon name="arrow" size={18}/></a>}</div></section>
+   <section class="notice-article-section notice-original-links" aria-labelledby="original-links"><h2 id="original-links">Official notice and related links</h2><p class="detail-source-ref">{automatic?'Facts taken from the official notice; each has a source reference.':detail!.reference}</p><p>Source: {notice.agency}. Dates come from the notice, not from a live status check. Candidate login and payment take place only on official services.</p><div class="tool-buttons"><a class="button primary" href={notice.sourceUrl} target="_blank" rel="noopener noreferrer">{officialLabel(notice.sourceUrl,true)} <Icon name="arrow" size={18}/></a>{notice.supportingUrl&&<a class="button secondary" href={notice.supportingUrl} target="_blank" rel="noopener noreferrer">{officialLabel(notice.supportingUrl,false)} <Icon name="arrow" size={18}/></a>}</div></section>
    <section class="notice-article-section" aria-labelledby="limits"><h2 id="limits">What this page cannot confirm</h2><p>{automatic?'These facts were checked automatically against the official notice. This is not an individual application decision. Missing fields have not been verified. Check the original official notice and later corrections.':detail!.limitations}</p><p class="detail-context">We do not make official decisions or handle applications, payments or personal result lookups. Confirm eligibility, changes and closing time before applying. Never send passwords, OTPs or private candidate documents to SarkarPe.</p></section>
    {related.length>0&&<section class="notice-article-section" aria-labelledby="related-updates"><h2 id="related-updates">Related updates</h2><ul class="notice-related-list">{related.map(item=><li><a href={item.href}>{item.title}</a><small>{item.agency} · <time datetime={item.publishedAt}>{item.publishedAt}</time></small></li>)}</ul></section>}
    <section class="notice-article-section notice-help" aria-labelledby="notice-help"><h2 id="notice-help">More help</h2><p>Check the exact format first. Free browser-only tools can prepare ordinary files without uploading them. <a href="/tools/">Free Document Tools</a></p><p>Report an error with the notice title and original official link, not personal details. <a href="/contact/">Contact &amp; corrections</a></p></section>
@@ -42,7 +44,7 @@ import {istDate,istTime,noticeStatus} from '../../data/action-timing';
 import type {ActionNotice} from '../../data/action-notices';
 function refresh(){
  const node=document.querySelector<HTMLElement>('[data-detail-status]');if(!node)return;const d=node.dataset;
- const status=noticeStatus({checkedAt:d.checked,deadline:d.deadline||undefined,startDate:d.start||undefined,cutoffTime:d.cutoff||undefined,timing:d.timing} as ActionNotice,istDate(),istTime());
+ const status=noticeStatus({checkedAt:d.checked,deadline:d.deadline||undefined,startDate:d.start||undefined,startTime:d.startTime||undefined,cutoffTime:d.cutoff||undefined,timing:d.timing} as ActionNotice,istDate(),istTime());
  if(node.textContent!==status)node.textContent=status;
 }
 let interval:number|undefined;
