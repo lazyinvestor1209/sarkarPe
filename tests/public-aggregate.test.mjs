@@ -102,8 +102,11 @@ test('pending UPPSC whole-record changed checked date cannot retry',()=>{
  const d=JSON.parse(execFileSync('python',['-c','import json;from datetime import datetime,timezone;from ingestion.test_uppsc_public_probe import table;from ingestion.uppsc_public_probe import parse_board;from ingestion.uppsc_notice_candidate import project_snapshot;print(json.dumps(project_snapshot(parse_board(table()),datetime(2026,12,31,22,35,tzinfo=timezone.utc))))'],{encoding:'utf8'}));
  const next={...uppsc,lastCollectionSlot:nextSlot,attemptedAt:d.observedAt,review:d};
  assert.equal(advanceAggregate({state:first.state,shar:failedShar,uppsc:next,registry:r,slot:nextSlot,now:tomorrow,actual:baseline,actualVerifiedBound:true}).action,'pending_source_changed');
- const changed=structuredClone(first.state);changed.pending.partitions.uppsc.records[0].notice.checkedAt='2027-01-01';
- assert.throws(()=>validateAggregateState(changed,r,tomorrow));
+ const changed=structuredClone(first.state),row=changed.pending.partitions.uppsc.records[0],factDigest=row.factDigest;
+ row.notice.checkedAt='2026-12-30';row.detail.reviewedAt='2026-12-30';
+ changed.pending.partitions.uppsc.digest=recordDigest(changed.pending.partitions.uppsc.records);changed.marker.digest=changed.pending.partitions.uppsc.digest;
+ assert.equal(row.factDigest,factDigest);assert.notEqual(recordDigest(row),recordDigest(first.state.pending.partitions.uppsc.records[0]));
+ assert.throws(()=>validateAggregateState(changed,r,tomorrow),/Unbound UPPSC pending observation/);
 });
 
 test('immutable prior aggregate manifest must bind the exact receipt or prior verified partition',()=>{
@@ -119,4 +122,19 @@ test('immutable prior aggregate manifest must bind the exact receipt or prior ve
  for(const bad of [{...status,mode:'public-shar'},{...status,sourceCommit:undefined},{...status,version:2}]){
   assert.deepEqual(bindAggregateReadback(pending,pending,bad,r,now),{actualCommitBound:false,actualVerifiedBound:false});
  }
+});
+
+test('empty first legacy readback stays eligible for next real changed source, no hook churn or same-slot retry',()=>{
+ const r=enabled(),legacy={...baseline,mode:'public-shar'},initial=bootstrapAggregate(now);
+ const args={state:initial,shar:failedShar,uppsc:emptyUPPSCState(),registry:r,slot,now,actual:legacy,legacyBootstrapBound:true};
+ const empty=advanceAggregate(args);
+ assert.equal(empty.action,'unchanged');assert.equal(empty.state.lastReleaseSlot,null);assert.equal(empty.state.marker.attempts,0);
+ assert.deepEqual(advanceAggregate({...args,state:empty.state}),empty);
+ const pm=new Date('2026-12-31T11:40:00Z'),pmSlot='2026-12-31:pm';
+ const review={...candidate(),observedAt:'2026-12-31T11:35:00Z'};
+ const newSource={version:1,sourceId:'uppsc-recruitment',lastCollectionSlot:pmSlot,status:'ok',attemptedAt:review.observedAt,review};
+ const next=advanceAggregate({...args,state:empty.state,uppsc:newSource,now:pm,slot:pmSlot});
+ assert.equal(next.action,'intent');assert.equal(next.state.lastReleaseSlot,pmSlot);assert.equal(next.state.marker.attempts,1);
+ const duplicate=advanceAggregate({...args,state:next.state,uppsc:newSource,now:pm,slot:pmSlot});
+ assert.equal(duplicate.action,'pending_unconfirmed');assert.equal(duplicate.state.marker.attempts,1);
 });

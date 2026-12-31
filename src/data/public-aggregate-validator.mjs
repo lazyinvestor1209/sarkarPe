@@ -150,8 +150,11 @@ export function advanceAggregate({state,shar,uppsc,registry,slot,now,curated=[],
  }
  const partitions={shar:sharNext,uppsc:uppscNext},combined=parts(partitions,registry,now,curated);
  validateReplacement(valid.verified,combined);validateNewPublication(valid.verified,combined,registry,{now});
+ // An unchanged first legacy baseline cannot advance the release marker: there
+ // is no aggregate build yet, so the next genuine candidate still needs the
+ // exact empty legacy bootstrap readback. Collection dedup remains per source.
+ if(combined.digest===valid.verified.digest){if(!firstLegacy)next.lastReleaseSlot=slot;return {state:next,action:'unchanged'}}
  next.lastReleaseSlot=slot;
- if(combined.digest===valid.verified.digest)return {state:next,action:'unchanged'};
  const plan=planRelease(combined,valid.verified,next.marker,now,actual);
  if(plan.status!=='intent')return {state,action:plan.status};
  next.pending={partitions,slot,sharObservation,uppscReview};next.marker=plan.marker;
