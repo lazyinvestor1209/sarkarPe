@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from contextlib import redirect_stdout
 from unittest.mock import patch
-from ingestion import public_shar as p, auto_notices as a, shar_html as s
+from ingestion import public_shar as p, auto_notices as a, shar_html as s, public_shar_slots as slots
 from ingestion.test_shar_html import NOW,spec,html,transport
 def approved():return {**spec(),"publicSafeReviewed":True}
 class PublicSHARTests(unittest.TestCase):
@@ -15,110 +15,85 @@ class PublicSHARTests(unittest.TestCase):
         for review in (False,None):
             with self.assertRaises(ValueError):p.poll(p.empty(),{**approved(),"publicSafeReviewed":review},NOW,lambda *args:self.fail("unexpected fetch"))
         env={"GITHUB_REPOSITORY":p.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1","GITHUB_EVENT_NAME":"schedule"}
-        event={"schedule":p.PUBLIC_CRON,"repository":{"id":p.REPO_ID,"full_name":p.REPO,"private":False,"default_branch":"main"}}
+        event={"schedule":"30 22 * * *","repository":{"id":p.REPO_ID,"full_name":p.REPO,"private":False,"default_branch":"main"}}
         p.event_gate(env,event)
         p.event_gate(dict(env,GITHUB_EVENT_NAME='workflow_dispatch',GITHUB_ACTOR_ID=p.OWNER_ID),{"repository":event["repository"]})
-        for stale in ("17,47 * * * *","47 * * * *",None):
+        for stale in ("17 * * * *","17,47 * * * *","47 * * * *",None):
             with self.assertRaises(ValueError):p.event_gate(env,{**event,"schedule":stale})
         self.assertEqual(p.PUBLIC_INTERVAL,60)
         for bad in (dict(env,GITHUB_REF="refs/heads/other"),dict(env,GITHUB_RUN_ATTEMPT="2"),dict(env,GITHUB_EVENT_NAME="issues"),dict(env,GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_ACTOR_ID="0")):
             with self.assertRaises(ValueError):p.event_gate(bad,event)
         with self.assertRaises(ValueError):p.event_gate(env,{"repository":{**event["repository"],"private":True}})
         with self.assertRaises(ValueError):a.scheduler.poll_event_gate(env,event)
-    def test_cli_outside_window_is_safe_skip_and_does_not_fetch_or_write(self):
+    def test_named_slots_release_only_and_duplicate_cooldown(self):
         with TemporaryDirectory() as temporary:
-            root=Path(temporary);state=root/"state.json";output=root/"output.json";event_path=root/"event.json"
+            root=Path(temporary);state=root/"state.json";output=root/"output.json";decision=root/"decision.json";event_path=root/"event.json"
             state.write_text(json.dumps(p.empty()))
-            event={"schedule":p.PUBLIC_CRON,"repository":{"id":p.REPO_ID,"full_name":p.REPO,"private":False,"default_branch":"main"}}
-            event_path.write_text(json.dumps(event))
-            env={"GITHUB_REPOSITORY":p.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1","GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_ACTOR_ID":p.OWNER_ID,"GITHUB_EVENT_PATH":str(event_path),"NOTICE_PUBLIC_SHAR_POLL_ARMED":"true"}
-            arguments=["--state",str(state),"--output",str(output)]
-            before=state.read_bytes()
-            with patch.object(p,"poll",side_effect=AssertionError("must not contact source")):
-                for minute in (0,10,16,55,59):
-                    stream=io.StringIO()
-                    with redirect_stdout(stream):
-                        result=p.main(arguments,env,lambda:NOW.replace(minute=minute))
-                    self.assertEqual(result,p.OUTSIDE_WINDOW)
-                    self.assertIn("outside allowed hourly UTC minute 17",stream.getvalue())
-                    self.assertFalse(output.exists())
-                    self.assertEqual(state.read_bytes(),before)
-                with self.assertRaisesRegex(SystemExit,"stage=event"):
-                    p.main(arguments,{**env,"GITHUB_ACTOR_ID":"0"},lambda:NOW.replace(minute=10))
-                with self.assertRaisesRegex(SystemExit,"stage=configuration"):
-                    p.main(arguments,{**env,"NOTICE_PUBLIC_SHAR_POLL_ARMED":"false"},lambda:NOW.replace(minute=10))
-            # Both boundaries still perform the real guarded poll entry path.
-            for minute in (17,54):
-                with patch.object(p,"poll",return_value=(p.empty(),"ok")) as mocked:
-                    with redirect_stdout(io.StringIO()):
-                        self.assertEqual(p.main(arguments,env,lambda:NOW.replace(minute=minute)),0)
-                    mocked.assert_called_once()
-                    self.assertEqual(json.loads(output.read_text()),p.empty())
-                    output.unlink()
-            with patch.object(p,"poll",side_effect=ValueError("raw-body-with-secret")):
-                with self.assertRaisesRegex(SystemExit,"^Public SHAR poll blocked; stage=source; source or state unverified$"):
-                    p.main(arguments,env,lambda:NOW.replace(minute=17))
-                self.assertFalse(output.exists())
-            workflow=(a.ROOT/".github/workflows/public-shar-review.yml").read_text()
-            self.assertIn('if [ "$code" = 75 ]; then',workflow)
-            self.assertIn('test ! -e "$RUNNER_TEMP/new-shar-state.json"',workflow)
-            self.assertIn('echo "completed=false" >> "$GITHUB_OUTPUT"',workflow)
-            self.assertIn("if: steps.public_poll.outputs.completed == 'true' && vars.NOTICE_PUBLIC_SHAR_RELEASE_ARMED == 'true'",workflow)
-    def test_delayed_native_schedule_polls_when_due_and_skips_durable_cooldown(self):
-        # Replay the real CLI event path with a synthetic transport; never hit
-        # an official site or publication hook in CI.
-        with TemporaryDirectory() as temporary:
-            root=Path(temporary);state=root/"state.json";output=root/"output.json";event_path=root/"event.json"
-            state.write_text(json.dumps(p.empty()))
-            event={"schedule":p.PUBLIC_CRON,"repository":{"id":p.REPO_ID,"full_name":p.REPO,"private":False,"default_branch":"main"}}
-            event_path.write_text(json.dumps(event))
-            env={"GITHUB_REPOSITORY":p.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1","GITHUB_EVENT_NAME":"schedule","GITHUB_EVENT_PATH":str(event_path),"NOTICE_PUBLIC_SHAR_POLL_ARMED":"true","NOTICE_PUBLIC_SHAR_RELEASE_ARMED":"true"}
-            arguments=["--state",str(state),"--output",str(output)]
-            delayed=(NOW+dt.timedelta(days=1)).replace(hour=1,minute=2)
-            calls=[]
-            actual_poll=p.poll
-            def run(at,robots=404,expected=0):
+            repo={"id":p.REPO_ID,"full_name":p.REPO,"private":False,"default_branch":"main"}
+            env={"GITHUB_REPOSITORY":p.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1","GITHUB_EVENT_NAME":"schedule","GITHUB_EVENT_PATH":str(event_path),"NOTICE_PUBLIC_SHAR_POLL_ARMED":"true"}
+            args=["--state",str(state),"--output",str(output),"--decision",str(decision)]
+            am=dt.datetime(2026,12,30,22,30,tzinfo=a.UTC)
+            pm=dt.datetime(2026,12,31,11,30,tzinfo=a.UTC)
+            calls=[];actual_poll=p.poll
+            def run(at,cron,expected=0,robots=404,dispatch=None):
+                e={"repository":repo,"schedule":cron}
+                current=env
+                if dispatch is not None:
+                    e["inputs"]=dispatch;current={**env,"GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_ACTOR_ID":p.OWNER_ID}
+                event_path.write_text(json.dumps(e))
                 with patch.object(p,"poll",side_effect=lambda doc,source,now:actual_poll(doc,source,now,transport(html(),robots=robots,calls=calls))):
-                    stream=io.StringIO()
-                    with redirect_stdout(stream):
-                        self.assertEqual(p.main(arguments,env,lambda:at),expected)
-                    if expected==p.POLL_SKIPPED:
-                        self.assertIn("durable source cooldown",stream.getvalue())
-                        self.assertFalse(output.exists())
-                    else:
-                        state.write_bytes(output.read_bytes());output.unlink()
-                return json.loads(state.read_text())
-            first=run(delayed)
-            self.assertEqual(first["health"]["status"],"ok")
+                    with redirect_stdout(io.StringIO()):self.assertEqual(p.main(args,current,lambda:at),expected)
+                if expected==p.POLL_SKIPPED:
+                    self.assertFalse(output.exists());self.assertFalse(decision.exists());return None
+                if output.exists():
+                    state.write_bytes(output.read_bytes());output.unlink()
+                result=json.loads(decision.read_text());decision.unlink();return result
+            self.assertEqual(slots.key_at(am),"2026-12-31:am")
+            self.assertEqual(slots.key_at(pm),"2026-12-31:pm")
+            self.assertEqual(run(am,"30 22 * * *"),{"action":"collect","slot":"2026-12-31:am","release":False})
             self.assertEqual(len(calls),2)
-            self.assertEqual(len(first["candidate"]["records"]),1)
-            prior=state.read_bytes()
-            for offset in (15,30,59):
-                self.assertEqual(run(delayed+dt.timedelta(minutes=offset),expected=p.POLL_SKIPPED),first)
-                self.assertEqual(state.read_bytes(),prior)
-                self.assertEqual(len(calls),2)
-            # One full hour later, still outside the nominal minute window.
-            second=run(delayed+dt.timedelta(hours=1))
+            first=state.read_bytes()
+            self.assertEqual(json.loads(first)["health"]["last_collection_slot"],"2026-12-31:am")
+            run(am+dt.timedelta(minutes=20),"30 22 * * *",p.POLL_SKIPPED)
+            run(am+dt.timedelta(minutes=30),"30 23 * * *",p.POLL_SKIPPED)
+            run(am+dt.timedelta(minutes=50),"30 22 * * *",p.POLL_SKIPPED,dispatch={"phase":"am-collect","date":"2026-12-31"})
+            self.assertEqual(state.read_bytes(),first);self.assertEqual(len(calls),2)
+            self.assertEqual(run(am+dt.timedelta(hours=1),"30 23 * * *"),{"action":"release","slot":"2026-12-31:am","release":True})
+            self.assertEqual(state.read_bytes(),first);self.assertEqual(len(calls),2)
+            run(pm,"30 22 * * *",p.POLL_SKIPPED) # stale AM schedule cannot become PM
+            run(pm,"30 11 * * *",p.POLL_SKIPPED,dispatch={"phase":"pm-collect","date":"2026-12-30"})
+            self.assertEqual(run(pm,"30 11 * * *"),{"action":"collect","slot":"2026-12-31:pm","release":True})
             self.assertEqual(len(calls),4)
-            self.assertEqual(second["candidate"],first["candidate"])
-            # Failure backoff survives a new delayed invocation and cannot
-            # turn an earlier observation into a fresh release authorization.
-            failed=run(delayed+dt.timedelta(hours=2),robots=403)
-            self.assertEqual(failed["health"]["status"],"blocked_or_failed")
-            self.assertEqual(failed["candidate"],first["candidate"])
-            self.assertEqual(len(calls),5)
-            self.assertEqual(run(delayed+dt.timedelta(hours=3),expected=p.POLL_SKIPPED),failed)
-            self.assertEqual(len(calls),5)
-            self.assertEqual(run(delayed+dt.timedelta(hours=4))["health"]["status"],"ok")
-            self.assertEqual(len(calls),7)
-            with patch.object(p,"poll",side_effect=AssertionError("must not contact source")):
-                for bad in (dict(env,GITHUB_RUN_ATTEMPT="2"),dict(env,NOTICE_PUBLIC_SHAR_POLL_ARMED="false")):
-                    with self.assertRaises(SystemExit):
-                        p.main(arguments,bad,lambda:delayed)
-                event_path.write_text(json.dumps({**event,"schedule":"47 * * * *"}))
-                with self.assertRaisesRegex(SystemExit,"stage=event"):
-                    p.main(arguments,env,lambda:delayed)
-            self.assertFalse(output.exists())
+            second=state.read_bytes()
+            run(pm+dt.timedelta(minutes=40),"30 11 * * *",p.POLL_SKIPPED)
+            run(pm+dt.timedelta(hours=8),"30 11 * * *",p.POLL_SKIPPED)
+            self.assertEqual(state.read_bytes(),second);self.assertEqual(len(calls),4)
+            self.assertEqual(run(pm+dt.timedelta(minutes=30),"30 11 * * *",dispatch={"phase":"pm-release","date":"2026-12-31"}),{"action":"release","slot":"2026-12-31:pm","release":True})
+            self.assertEqual(len(calls),4)
+            # A fresh next slot may record a source failure; that consumes the
+            # named collection and cannot turn into a release or second fetch.
+            later=am+dt.timedelta(days=1)
+            self.assertEqual(run(later,"30 22 * * *",robots=403)["release"],False)
+            self.assertEqual(json.loads(state.read_text())["health"]["status"],"blocked_or_failed")
+            failed=state.read_bytes()
+            run(later+dt.timedelta(hours=1),"30 23 * * *",p.POLL_SKIPPED)
+            run(later+dt.timedelta(hours=3),"30 22 * * *",p.POLL_SKIPPED)
+            self.assertEqual(state.read_bytes(),failed);self.assertEqual(len(calls),5)
+    def test_late_native_collection_and_named_recovery(self):
+        local=dt.datetime(2026,12,30,22,30,tzinfo=a.UTC)
+        env={"GITHUB_EVENT_NAME":"schedule"}
+        self.assertEqual(slots.route(env,{"schedule":"30 22 * * *"},local+dt.timedelta(hours=2),{}),("2026-12-31:am","am-collect"))
+        self.assertIsNone(slots.route(env,{"schedule":"30 23 * * *"},local+dt.timedelta(hours=14),{}))
+        self.assertEqual(slots.key_at(dt.datetime(2026,12,31,21,0,tzinfo=a.UTC)),"2026-12-31:pm")
+        self.assertFalse(slots.valid_key("2026-02-30:am"))
+        env={"GITHUB_EVENT_NAME":"workflow_dispatch"}
+        self.assertEqual(slots.route(env,{"inputs":{"phase":"am-collect","date":"2026-12-31"}},local+dt.timedelta(minutes=15),{}),("2026-12-31:am","am-collect"))
+        self.assertIsNone(slots.route(env,{"inputs":{"phase":"am-collect","date":"2026-12-30"}},local+dt.timedelta(minutes=15),{}))
+        workflow=(a.ROOT/".github/workflows/public-shar-review.yml").read_text()
+        for cron in slots.CRONS:self.assertIn(cron,workflow)
+        self.assertNotIn("17 * * * *",workflow)
+        self.assertIn('steps.public_poll.outputs.release_slot !=',workflow)
+        self.assertIn('if [ "$code" = 75 ]; then',workflow)
     def test_closed_ignored_open_retained_and_revised(self):
         later=NOW+dt.timedelta(days=2)
         zero,status=p.poll(p.empty(),approved(),later,transport(html(closed=True)))

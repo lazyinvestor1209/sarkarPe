@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '24'
       - run: python -m unittest ingestion.test_auto_notices ingestion.test_shar_html ingestion.test_public_shar ingestion.test_bootstrap_public_shar -v
-      - run: node --test tests/auto-notices.test.mjs tests/public-shar.test.mjs
+      - run: node --test tests/auto-notices.test.mjs tests/public-shar.test.mjs ingestion/public-watchdog/worker.test.mjs
       - name: Disabled build integration
         run: |
           unset NOTICE_DATA_ENABLED NOTICE_DATA_READ_TOKEN
