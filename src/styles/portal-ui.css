@@ -199,3 +199,6 @@ main>.hero.home-hero.portal-hero .hero-actions{margin-top:7px}
 .portal-digest-link>.notice-badges span.notice-badge{font-size:10px;color:inherit}
 .portal-digest-link>.notice-badges .notice-badge-new{color:#155d36}.portal-digest-link>.notice-badges .notice-badge-closing,.portal-digest-link>.notice-badges .notice-badge-deadlineSoon{color:#9a241d}.portal-digest-link>.notice-badges .notice-badge-examSoon,.portal-digest-link>.notice-badges .notice-badge-examToday{color:#824500}.portal-digest-link>.notice-badges .notice-badge-examCycle{color:#1c487b}.portal-digest-link>.notice-badges .notice-badge-stale{color:#5e4a1c}
 .portal-digest-link>.notice-badges:not(:has(>span:not([hidden]))){display:none}
+
+/* A named official citation is not a button or direct hyperlink. */
+.source-citation{margin:8px 0 0;color:var(--muted);font-size:.875rem;line-height:1.5;overflow-wrap:anywhere;word-break:break-word}

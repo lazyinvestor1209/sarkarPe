@@ -39,7 +39,7 @@ test('every discovered free tool has matching visible label and metadata, withou
 });
 test('official source search and navigation',async({page})=>{
  await page.goto('/');
- await expect(page.locator('#search-status')).toContainText('10 official source links');
+ await expect(page.locator('#search-status')).toContainText('10 official source references');
  await page.locator('#source-search').fill('SSC');
  await expect(page.locator('#source-results article:visible')).toHaveCount(1);
  await expect(page.locator('#source-results article:visible a')).toHaveAttribute('href','https://ssc.gov.in/home/notice-board');

@@ -29,17 +29,17 @@ for(const width of [320,390,1440])test('result directory filters are optional an
  expect(await page.locator('[data-kind="answer-key"]').evaluate(e=>Boolean(e.compareDocumentPosition(document.querySelector('[data-category-choice]'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
  await page.locator('#result-filter-toggle').focus();await page.keyboard.press('Enter');await expect(page.locator('#result-filters')).toBeVisible();
  await page.locator('#result-search').fill('NEET');await expect(page.locator('[data-public-entry]:visible')).toHaveCount(1);await expect(page.locator('#result-filter-active')).toBeVisible();await page.locator('#result-filter-toggle').click();await expect(page.locator('#result-filters')).toBeHidden();await expect(page.locator('#result-filter-active')).toBeVisible();
- await page.locator('[data-category-choice="cbse12"]').click();await expect(page.locator('#result-category')).toBeFocused();await expect(page.locator('#result-category')).toHaveValue('cbse12');
- await page.goto('/hi/results/');const entries=page.locator('[data-hi-result-entry]');const total=await entries.count();expect(total).toBe(expectedHi);await expect(page.locator('#hi-result-filters')).toBeHidden();
+ await page.locator('[data-category-choice="cbse"]').click();await expect(page.locator('#result-category')).toBeFocused();await expect(page.locator('#result-category')).toHaveValue('cbse');
+ await page.goto('/hi/results/');const entries=page.locator('[data-hi-result-entry]');const total=await entries.count();expect(total).toBe(expectedHi);await expect(page.locator('#hi-result-availability')).toContainText('जाँचा हुआ परिणाम');await expect(entries.filter({hasText:'rrb.indianrailways.gov.in'}).locator('a')).toHaveCount(0);await expect(page.locator('#hi-result-filters')).toBeHidden();
  await page.locator('#hi-result-filter-toggle').focus();await page.keyboard.press('Enter');await expect(page.locator('#hi-result-filters')).toBeVisible();await page.locator('#hi-result-search').fill('NEET');await expect(page.locator('[data-hi-result-entry]:visible')).toHaveCount(1);
  await page.locator('#hi-result-filters button[type=reset]').click();await expect(page.locator('[data-hi-result-entry]:visible')).toHaveCount(total);
- await page.locator('[data-hi-result-choice="cbse12"]').click();await expect(page.locator('#hi-result-category')).toHaveValue('cbse12');await expect(page.locator('[data-hi-result-entry]:visible')).toHaveCount(1);
+ await page.locator('[data-hi-result-choice="cbse"]').click();await expect(page.locator('#hi-result-category')).toHaveValue('cbse');await expect(page.locator('[data-hi-result-entry]:visible')).toHaveCount(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
 });
 test('no script still exposes notices and direct links',async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}});const page=await context.newPage();
  for(const t of lists){await page.goto(t.route);const board=page.locator(t.board);await expect(board.locator(t.toggle)).toBeHidden();await expect(board.locator(t.card+':visible').first()).toBeVisible();await expect(board.locator(t.card+' a').first()).toBeVisible();}
  await page.goto('/results/');await expect(page.locator('#result-filter-toggle')).toBeHidden();await expect(page.locator('[data-public-entry]')).toHaveCount(expectedEn);
- await page.goto('/hi/results/');await expect(page.locator('#hi-result-filter-toggle')).toBeHidden();await expect(page.locator('[data-hi-result-entry]')).toHaveCount(expectedHi);await page.locator('[data-hi-result-choice="cbse12"]').click();await expect(page).toHaveURL(/#hi-result-cbse12$/);
+ await page.goto('/hi/results/');await expect(page.locator('#hi-result-filter-toggle')).toBeHidden();await expect(page.locator('[data-hi-result-entry]')).toHaveCount(expectedHi);await page.locator('[data-hi-result-choice="cbse"]').click();await expect(page).toHaveURL(/#hi-result-cbse$/);
  await context.close();
 });

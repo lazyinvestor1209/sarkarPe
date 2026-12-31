@@ -7,6 +7,6 @@ const related=(guide.sourceIds??[]).map((id:string)=>sources.find(s=>s.id===id))
  <span class="eyebrow">ORIGINAL PRACTICAL GUIDE</span>
  <h2>{guide.heading}</h2>
  {guide.blocks.map((block:{heading:string,paragraphs:string[]})=><section><h3>{block.heading}</h3>{block.paragraphs.map(p=><p>{p}</p>)}</section>)}
- {related.length>0 && <section><h3>Official sources for verification</h3><p>These links are maintained by the relevant authorities. Check the actual current notice or guidance for your circumstances; this guide is not a live notice.</p><ul>{related.map(source=><li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul></section>}
+ {related.length>0 && <section><h3>Official sources for verification</h3><p>These references identify the relevant authorities. Check the current notice or guidance for your circumstances; this guide is not a live notice.</p><ul>{related.map(source=><li>{source.method==='citation-only'?<span>{source.title} · {new URL(source.url).hostname} (direct link pending policy review)</span>:<a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>}</li>)}</ul></section>}
  <p class="editorial-note">Independent guidance from SarkarPe. <a href="/contact/">Report a correction or technical issue.</a></p>
 </article>

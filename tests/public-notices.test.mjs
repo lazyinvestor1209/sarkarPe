@@ -6,6 +6,9 @@ test('result catalogue separates direct official directory links from archived r
  assert.equal(new Set(resultCategories.map(c=>c.id)).size,resultCategories.length);
  for(const category of resultCategories)assert.ok(resultSources.some(s=>s.category===category.id));
  assert.ok(resultSources.every(s=>s.status==='directory'&&!s.publishedAt));
+ assert.equal(resultSources.filter(s=>s.sourceUrl==='https://igod.gov.in/organization/5785/STABDY/list').length,1);
+ const railway=resultSources.find(s=>s.id==='railway-portal');assert.equal(railway.linkMode,'citation');assert.equal(railway.sourceUrl,'https://rrb.indianrailways.gov.in/');
+ assert.throws(()=>validateOfficialEntries([{...railway,linkMode:undefined}]));assert.throws(()=>validateOfficialEntries([{...railway,id:'other'}]));assert.throws(()=>validateOfficialEntries([{...railway,sourceUrl:'https://www.rrbcdg.gov.in/'}]));
  assert.ok(resultNotices.every(s=>s.recordType==='notice'&&s.publishedAt<=s.checkedAt));
  assert.equal(resultNotices.filter(s=>s.status==='verified').length,1);
  assert.equal(resultNotices[0].kind,'answer-key');

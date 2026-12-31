@@ -26,5 +26,5 @@ const humanDate=(date:string)=>new Intl.DateTimeFormat('en-IN',{day:'numeric',mo
   <p>{entry.summary}</p>
  </div>
  {detailHref&&<a class="button primary action-detail-link" href={detailHref}>View details <Icon name="arrow" size={16}/><span class="sr-only">: {entry.title}</span></a>}
- <a class="source-action" href={entry.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`${dated?'Read official notice':'Open official page'}: ${entry.title}`}>{dated?'Read official notice':'Open official page'} <Icon name="external" size={16}/></a>
+ {entry.linkMode==='citation'?<p class="source-citation">{new URL(entry.sourceUrl).hostname} · Find on the official site (direct link pending policy review).</p>:<a class="source-action" href={entry.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`${dated?'Read official notice':'Open official page'}: ${entry.title}`}>{dated?'Read official notice':'Open official page'} <Icon name="external" size={16}/></a>}
 </article>

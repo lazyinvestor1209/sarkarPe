@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {CANONICAL_ORIGIN,PUBLIC_ROUTES,productionIndexingEnabled,indexableRoute,robotsText,responseHeaderText} from '../src/lib/index-policy.mjs';
+import {CANONICAL_ORIGIN,PUBLIC_ROUTES,HELD_QUALITY_ROUTES,productionIndexingEnabled,indexableRoute,robotsText,responseHeaderText} from '../src/lib/index-policy.mjs';
 const base=await fs.readFile(new URL('../public/_headers',import.meta.url),'utf8');
 const live={SITE_INDEXABLE:'true',WORKERS_CI:'1',WORKERS_CI_BRANCH:'main'};
 test('default, preview, unrecognized branch and local build remain noindex even with flag',()=>{
@@ -14,7 +14,7 @@ test('default, preview, unrecognized branch and local build remain noindex even 
  }
 });
 test('only exact reviewed apex URLs can lose global header in explicit production build',()=>{
- assert.equal(PUBLIC_ROUTES.length,27);assert.equal(new Set(PUBLIC_ROUTES).size,27);
+ assert.equal(PUBLIC_ROUTES.length,24);assert.equal(new Set(PUBLIC_ROUTES).size,24);assert.deepEqual(HELD_QUALITY_ROUTES,['/results/','/schemes/','/policy/']);for(const route of HELD_QUALITY_ROUTES){assert.equal(indexableRoute(route,live),false);assert.ok(!PUBLIC_ROUTES.includes(route));}
  assert.equal(indexableRoute('/tools/qr-code-generator/',live),true);
  assert.equal(indexableRoute('/tools/qr-code-generator/',{...live,WORKERS_CI_BRANCH:'preview'}),false);
  for(const route of PUBLIC_ROUTES)assert.equal(indexableRoute(route,live),true);
