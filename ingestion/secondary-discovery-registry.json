@@ -6,14 +6,39 @@
     {
       "id": "freejobalert-india",
       "name": "FreeJobAlert India",
-      "url": "https://www.freejobalert.com/latest-notifications/page/1/",
-      "status": "manual-link-only",
+      "url": "https://www.freejobalert.com/feed/",
+      "status": "candidate-held",
       "policyUrl": "https://www.freejobalert.com/policy/",
-      "robotsObservation": "200 text/plain; general allow, some paths including /api/ excluded",
-      "evidence": "India site permits brief attributed summaries/links; no verified commercial automated feed permission. US terms not applied.",
+      "robotsObservation": "2026-12-31 actual 200 text/plain; wildcard allows /feed/, excludes /api/, /home and tracking-query paths.",
+      "evidence": "Publisher homepage rel=alternate RSS and its llms.txt advertise exact feed; actual 200 RSS2.0 with 100 items. India policy permits brief attributed summaries/links, prohibits full-article republication; policy and separate privacy page show no explicit prohibition on narrow internal use of advertised RSS. No broad commercial reproduction licence. Candidate only; metadata discarded except opaque dedup hashes and timestamps; official approved sources independently verify all facts. No schedule or publication activation.",
       "automationApproved": false,
       "publicationApproved": false,
-      "scope": "official-source-discovery-only"
+      "scope": "official-source-discovery-only",
+      "feedReview": {
+        "reviewedOn": "2026-12-31",
+        "expiresBefore": "2027-01-30T00:00:00Z",
+        "purpose": "private-metadata-discovery-only",
+        "advertisement": "https://www.freejobalert.com/llms.txt",
+        "robots": "https://www.freejobalert.com/robots.txt",
+        "privacy": "https://www.freejobalert.com/privacy-policy/",
+        "actualResponse": {
+          "status": 200,
+          "type": "text/xml;charset=UTF-8",
+          "bytes": 92333,
+          "items": 100,
+          "sha256": "4191bb5d28bb71c9b342b1697174b8a5f27e7ad04e8fe031d1a448d58e4e1b5e",
+          "collectorObservation": {
+            "observedAt": "2026-12-31T06:41:09Z",
+            "safeUnique": 31,
+            "excluded": 69,
+            "new": 31,
+            "unmatched": 31,
+            "officialCollectorSuggestions": 0,
+            "repeatNew": 0,
+            "repeatStateUnchanged": true
+          }
+        }
+      }
     },
     {
       "id": "sarkariresult-cm",
