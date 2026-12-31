@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sources,sections,tools,trust,supportEmail} from '../src/data/registry.ts';
+import {trustHindi} from '../src/data/hindi.ts';
 import {sectionGuides,toolGuides} from '../src/data/guides.ts';
 import {pageIndices} from '../src/lib/pdf-range.ts';
 test('official source registry is unique, link-only and category-complete',()=>{
@@ -82,4 +83,19 @@ test('government services are substantive, original, source-tiered and explicitl
 test('email update guide reflects July rollout and explicitly limited app-only waiver',()=>{
  const g=governmentServices.find(x=>x.id==='aadhaar-photo-email-update');
  assert.match(g.route,/Email: official Aadhaar app/);assert.match(g.route,/otherwise use a centre/);assert.match(g.fees,/31 December 2026/);assert.match(g.fees,/After that date, check the current app fee/);assert.match(g.steps.join(' '),/announced online email updates from 1 July 2026/);
+});
+
+// The pilot checks an approved public listing; a source check does not itself publish a notice.
+test('bilingual About disclosure distinguishes automated source checks and publication',()=>{
+ const en=trust.find(x=>x.id==='about').blocks.find(([title])=>title==='How sources are selected')[1];
+ const hi=trustHindi.about.blocks.find(([title])=>title==='स्रोत कैसे चुने जाते हैं')[1];
+ assert.match(en,/limited automated pilot.*Satish Dhawan Space Centre SHAR/);
+ assert.match(en,/Checking a source does not publish a notice/);
+ assert.match(en,/identified separately from manually reviewed summaries/);
+ assert.match(en,/not an exhaustive live feed/);
+ assert.doesNotMatch(en,/do not automatically collect notices/);
+ assert.match(hi,/सीमित स्वचालित परीक्षण.*SDSC SHAR/);
+ assert.match(hi,/स्रोत की जाँच होने से सूचना अपने आप वेबसाइट पर प्रकाशित नहीं होती/);
+ assert.match(hi,/समीक्षा की गई बाकी सूचनाओं से अलग/);
+ assert.match(hi,/यह हर सूचना की पूरी लाइव फ़ीड नहीं है/);
 });
