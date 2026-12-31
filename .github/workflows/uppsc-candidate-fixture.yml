@@ -1,0 +1,77 @@
+name: UPPSC candidate fixture
+on:
+  pull_request:
+    paths:
+      - 'ingestion/uppsc_notice_candidate.py'
+      - 'ingestion/test_uppsc_notice_candidate.py'
+      - 'src/data/uppsc-notice-contract.mjs'
+      - 'tests/uppsc-notice-contract.test.mjs'
+      - '.github/workflows/uppsc-candidate-fixture.yml'
+      - 'src/data/auto-notice-validator.mjs'
+      - 'src/data/auto-source-registry.json'
+      - 'scripts/public-uppsc-release.mjs'
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m unittest ingestion.test_uppsc_notice_candidate -v
+      - run: node --test tests/uppsc-notice-contract.test.mjs
+
+  actual-projection:
+    if: github.repository == 'lazyinvestor1209/sarkarPe' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'review/uppsc-public-release-20261231'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Real source facts through exact typed validation, no data-ref writes
+        run: |
+          set -o pipefail
+          python - <<'PY' | node --input-type=module -e '
+          import {verifyUPPSCReview} from "./src/data/uppsc-notice-contract.mjs";
+          import {validateAutoArtifact,emptyAutoArtifact} from "./src/data/auto-notice-validator.mjs";
+          import {combineReviewedPublicNotices} from "./scripts/public-uppsc-release.mjs";
+          import {readFileSync} from "node:fs";
+          let s="";for await(const chunk of process.stdin)s+=chunk;
+          const doc=verifyUPPSCReview(JSON.parse(s));
+          if(doc.candidate.records.length<1)throw Error("No eligible real candidate");
+          const registry=JSON.parse(readFileSync("src/data/auto-source-registry.json","utf8"));
+          const spec=registry.sources.find(x=>x.id==="uppsc-recruitment");
+          if(spec.publicationApproved!==false||spec.automationApproved!==false)throw Error("Unexpected source activation");
+          const live={...doc.candidate,mode:"live"},now=new Date(doc.observedAt);
+          let refused=false;try{validateAutoArtifact(live,registry,{now})}catch{refused=true}
+          if(!refused)throw Error("Disabled real registry accepted release");
+          // Explicitly isolated in-memory test gate, never persisted or used for production.
+          Object.assign(spec,{publicSafeReviewed:true,publicationApproved:true,automationApproved:true,retentionApproved:true,privacyReviewed:true,
+            permissionReviewedAt:new Date(+now-1000).toISOString().replace(/\.\d{3}Z$/,"Z"),permissionExpiresAt:new Date(+now+86400000).toISOString().replace(/\.\d{3}Z$/,"Z")});
+          validateAutoArtifact(live,registry,{stage:"publish",now});
+          const combined=combineReviewedPublicNotices(emptyAutoArtifact(),live,registry,[],now);
+          console.log(JSON.stringify({realCandidates:combined.records.length,digest:combined.digest,ids:combined.records.map(x=>x.notice.id),disabledRegistryRefused:refused,simulatedGateOnly:true}));
+          '
+          import json
+          from datetime import datetime, timezone
+          from ingestion.uppsc_public_probe import run_probe
+          from ingestion.uppsc_notice_candidate import project_snapshot
+          r=run_probe()
+          assert r["boardStatus"]==200 and r["robotsStatus"]==404 and r["copyrightStatus"]==200 and r["linkPolicyStatus"]==200 and r["repeatNewOrChanged"]==0
+          print(json.dumps(project_snapshot({"inspected":r["inspected"],"records":[x["record"] for x in r["changes"]]},datetime.now(timezone.utc))))
+          PY
