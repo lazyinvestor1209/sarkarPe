@@ -91,11 +91,11 @@ test('bilingual About disclosure distinguishes automated source checks and publi
  const hi=trustHindi.about.blocks.find(([title])=>title==='स्रोत कैसे चुने जाते हैं')[1];
  assert.match(en,/limited automated pilot.*Satish Dhawan Space Centre SHAR/);
  assert.match(en,/Checking a source does not publish a notice/);
- assert.match(en,/identified separately from manually reviewed summaries/);
+ assert.match(en,/If an automatically checked update is published, its details explain that the facts were checked automatically/);
  assert.match(en,/not an exhaustive live feed/);
  assert.doesNotMatch(en,/do not automatically collect notices/);
  assert.match(hi,/सीमित स्वचालित परीक्षण.*SDSC SHAR/);
  assert.match(hi,/स्रोत की जाँच होने से सूचना अपने आप वेबसाइट पर प्रकाशित नहीं होती/);
- assert.match(hi,/समीक्षा की गई बाकी सूचनाओं से अलग/);
+ assert.match(hi,/अगर ऐसी कोई सूचना वेबसाइट पर प्रकाशित होती है, तो उसकी पूरी जानकारी में बताया जाएगा कि तथ्यों की जाँच अपने आप हुई है/);
  assert.match(hi,/यह हर सूचना की पूरी लाइव फ़ीड नहीं है/);
 });
