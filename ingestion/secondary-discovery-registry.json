@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "reviewedOn": "2026-12-31",
-  "purpose": "Research watchlist only. Never imported by live primary ingestion. No automated publisher requests, publication or source activation.",
+  "purpose": "Secondary discovery only; only the exact reviewed FreeJobAlert RSS is approved for bounded metadata observations on the existing collection slots. No source publication authority, article retention, private candidate data or primary ingestion import.",
   "entries": [
     {
       "id": "freejobalert-india",
       "name": "FreeJobAlert India",
       "url": "https://www.freejobalert.com/feed/",
-      "status": "candidate-held",
+      "status": "metadata-discovery-approved",
       "policyUrl": "https://www.freejobalert.com/policy/",
       "robotsObservation": "2026-12-31 actual 200 text/plain; wildcard allows /feed/, excludes /api/, /home and tracking-query paths.",
-      "evidence": "Publisher homepage rel=alternate RSS and its llms.txt advertise exact feed; actual 200 RSS2.0 with 100 items. India policy permits brief attributed summaries/links, prohibits full-article republication; policy and separate privacy page show no explicit prohibition on narrow internal use of advertised RSS. No broad commercial reproduction licence. Candidate only; metadata discarded except opaque dedup hashes and timestamps; official approved sources independently verify all facts. No schedule or publication activation.",
-      "automationApproved": false,
+      "evidence": "Publisher homepage rel=alternate RSS and its llms.txt advertise exact feed; actual 200 RSS2.0 with 100 items. India policy permits brief attributed summaries/links, prohibits full-article republication; policy and separate privacy page show no explicit prohibition on narrow internal use of advertised RSS. No broad commercial reproduction licence. Approved narrow RSS observation only on named 04/17 IST native schedule; metadata and internal dedup digests discarded after each observation; only aggregate counts may leave memory. Official approved sources independently verify all facts. No article or notice publication authority.",
+      "automationApproved": true,
       "publicationApproved": false,
       "scope": "official-source-discovery-only",
       "feedReview": {
@@ -37,6 +37,16 @@
             "repeatNew": 0,
             "repeatStateUnchanged": true
           }
+        },
+        "policyMarkerSha256": "239b1ffc5536b438f43a5aef408c66bc10cfbc46f9248df33a20cada5ba9fdd8",
+        "strictParserObservation": {
+          "observedAt": "2026-12-31T07:05:39Z",
+          "received": 100,
+          "excluded": 69,
+          "safeUnique": 31,
+          "unmatched": 31,
+          "officialCollectorSuggestions": 0,
+          "repeatNew": 0
         }
       }
     },

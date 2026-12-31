@@ -126,3 +126,33 @@ jobs:
           NOTICE_DEPLOY_HOOK_URL: ${{ secrets.NOTICE_PUBLIC_SHAR_DEPLOY_HOOK_URL }}
           NOTICE_AUTO_RELEASE_ARMED: ${{ vars.NOTICE_PUBLIC_SHAR_RELEASE_ARMED }}
         run: bash scripts/run-public-aggregate.sh
+
+  # The secondary lead observation cannot delay, authorize or suppress a primary
+  # release: independent read-only job, no secrets, no item retention.
+  secondary_discovery:
+    if: github.repository == 'lazyinvestor1209/sarkarPe' && github.ref == 'refs/heads/main' && vars.NOTICE_PUBLIC_SHAR_POLL_ARMED == 'true' && github.event_name == 'schedule' && github.run_attempt == 1 && contains(fromJSON('["30 22 * * *","30 11 * * *"]'), github.event.schedule)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    env:
+      NOTICE_PUBLIC_SHAR_POLL_ARMED: ${{ vars.NOTICE_PUBLIC_SHAR_POLL_ARMED }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Observe approved RSS metadata without storing or publishing leads
+        run: |
+          set -euo pipefail
+          if ! test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"; then
+            echo '{"status":"stale-main-held"}'
+            exit 0
+          fi
+          if ! timeout --signal=TERM --kill-after=2s 45s python -m ingestion.freejobalert_native; then
+            echo '{"status":"unavailable-or-deadline","scope":"independent primary collection unchanged"}'
+          fi

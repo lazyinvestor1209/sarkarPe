@@ -5,6 +5,9 @@ on:
       - ingestion/secondary-discovery-registry.json
       - ingestion/test_secondary_discovery_registry.py
       - ingestion/freejobalert_discovery.py
+      - ingestion/freejobalert_native.py
+      - ingestion/test_freejobalert_native.py
+      - .github/workflows/public-shar-review.yml
       - ingestion/test_freejobalert_discovery.py
       - .github/workflows/secondary-discovery-registry-fixture.yml
       - docs/secondary-discovery-review.md
@@ -20,3 +23,4 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s ingestion -p test_secondary_discovery_registry.py
       - run: python3 -m unittest discover -s ingestion -p test_freejobalert_discovery.py
+      - run: python3 -m unittest discover -s ingestion -p test_freejobalert_native.py
