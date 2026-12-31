@@ -10,3 +10,10 @@ for(const width of [320,390,1440])test('all candidate government guides responsi
  }
  await context.close();
 });
+
+for(const prefix of ['','/hi'])test('Instant e-PAN steps use reviewed source permissions '+prefix,async({browser})=>{
+ const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:800}});const page=await context.newPage();const response=await page.goto(prefix+'/government-services/instant-e-pan/');expect(response.status()).toBe(200);
+ await expect(page.locator('.locale-alert')).toHaveCount(0);await expect(page.locator('.service-article article ol > li')).toHaveCount(7);await expect(page.locator('.service-article article ol > li').first()).toContainText('www.incometax.gov.in');
+ await expect(page.locator('.service-article article ol a[href*="uidai.gov.in"]')).toHaveCount(1);await expect(page.locator('.service-article article ol').getByText('DigiLocker: frequently asked questions',{exact:true})).toBeVisible();await expect(page.locator('a[href*="digilocker.gov.in"]')).toHaveCount(0);await expect(page.locator('a[href*="incometax.gov.in"],form,input,iframe')).toHaveCount(0);await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex,follow');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);await context.close();
+});
