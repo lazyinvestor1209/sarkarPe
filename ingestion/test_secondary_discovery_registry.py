@@ -15,6 +15,11 @@ class SecondaryDiscoveryRegistryTest(unittest.TestCase):
         ids = {entry["id"] for entry in entries}
         self.assertEqual(ids, {"freejobalert-india", "sarkariresult-cm", "sarkariresult-com", "resultbharat", "adda247", "testbook", "careerpower", "jagran-josh", "careers360", "indian-express", "hindustan-times", "times-of-india", "himachaljobs", "gdelt", "newsmcp", "fairgazette"})
         self.assertEqual(len(ids), len(entries))
+        fja=next(e for e in entries if e["id"]=="freejobalert-india")
+        self.assertEqual(fja["url"],"https://www.freejobalert.com/feed/")
+        self.assertEqual(fja["status"],"candidate-held")
+        self.assertEqual(fja["feedReview"]["purpose"],"private-metadata-discovery-only")
+        self.assertEqual(fja["feedReview"]["actualResponse"]["items"],100)
         for entry in entries:
             self.assertIs(entry["automationApproved"], False)
             self.assertIs(entry["publicationApproved"], False)

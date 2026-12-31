@@ -4,6 +4,8 @@ on:
     paths:
       - ingestion/secondary-discovery-registry.json
       - ingestion/test_secondary_discovery_registry.py
+      - ingestion/freejobalert_discovery.py
+      - ingestion/test_freejobalert_discovery.py
       - .github/workflows/secondary-discovery-registry-fixture.yml
       - docs/secondary-discovery-review.md
 permissions:
@@ -17,3 +19,4 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s ingestion -p test_secondary_discovery_registry.py
+      - run: python3 -m unittest discover -s ingestion -p test_freejobalert_discovery.py
