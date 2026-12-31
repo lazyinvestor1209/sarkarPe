@@ -75,7 +75,8 @@ test('government services are substantive, original, source-tiered and explicitl
   assert.match(g.id,/^[a-z0-9-]+$/);assert.match(g.reviewed,/^\d{4}-\d{2}-\d{2}$/);
   assert.ok(g.documents.length>=3&&g.steps.length>=4&&g.privacy.length>=60);
   assert.ok([g.summary,g.route,...g.documents,...g.steps,g.fees,g.followup,g.privacy].join(' ').split(/\s+/).length>=200,g.id);
-  for(const s of g.sources){const url=new URL(s.url);assert.equal(url.protocol,'https:');assert.ok(!url.username&&!url.password&&!url.search&&!url.hash);assert.ok(['link','citation'].includes(s.mode));if(s.mode==='link')assert.ok(['uidai.gov.in','www.uidai.gov.in','dilrmp.gov.in'].includes(url.hostname)||(g.id==='instant-e-pan'&&s.url==='https://www.digilocker.gov.in/web/about/faq'&&s.title==='DigiLocker: frequently asked questions'));}
+  for(const s of g.sources){const url=new URL(s.url);assert.equal(url.protocol,'https:');assert.ok(!url.username&&!url.password&&!url.search&&!url.hash);assert.ok(['link','citation'].includes(s.mode));if(s.mode==='link')assert.ok(['uidai.gov.in','www.uidai.gov.in','dilrmp.gov.in'].includes(url.hostname));}
+  if(g.id==='instant-e-pan'){const d=g.sources.find(s=>s.url==='https://www.digilocker.gov.in/web/about/faq');assert.ok(d&&d.mode==='citation');}
   if(g.stepSources!==undefined){assert.equal(g.stepSources.length,g.steps.length);for(const refs of g.stepSources){assert.ok(Array.isArray(refs));assert.equal(new Set(refs).size,refs.length);for(const n of refs)assert.ok(Number.isInteger(n)&&n>=0&&n<g.sources.length);}}
   for(const id of g.tools)assert.ok(tools.some(t=>t.id===id));
  }

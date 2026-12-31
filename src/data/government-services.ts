@@ -218,7 +218,7 @@ export const governmentServices: ServiceGuide[] = [
       {
         "title": "DigiLocker: frequently asked questions",
         "url": "https://www.digilocker.gov.in/web/about/faq",
-        "mode": "link"
+        "mode": "citation"
       }
     ],
     "tools": [],
