@@ -1,6 +1,8 @@
 import datetime as dt
 import email.message
 import io
+import contextlib
+import urllib.error
 import json
 from pathlib import Path
 import unittest
@@ -78,6 +80,43 @@ class NativeDiscovery(unittest.TestCase):
         for forbidden in ("secrets.", "git push", "upload-artifact", "actions/cache", "DEPLOY_HOOK", "needs:", "trigger-auto-publication"):
             self.assertNotIn(forbidden,secondary)
         self.assertNotIn("needs: secondary_discovery",primary)
+    def test_fixed_stage_codes_and_safe_logging(self):
+        class Resp(io.BytesIO):
+            def __init__(self,raw,mime,url):
+                super().__init__(raw);self.url=url;self.status=200
+                self.headers=email.message.Message();self.headers["Content-Type"]=mime
+            def geturl(self):return self.url
+        class Opener:
+            def __init__(self,failed=None,mode="transport"):self.failed=failed;self.mode=mode
+            def open(self,req,timeout):
+                url=req.full_url
+                if self.failed==url:
+                    if self.mode=="transport":raise urllib.error.URLError("SENSITIVE_TITLE_OR_URL")
+                    if self.mode=="response":return Resp(b"x","text/html" if url!=F.POLICY else "text/plain",url)
+                    if self.mode=="bounds":return Resp(b"x"*(F.MAX_BYTES+2),{F.ROBOTS:"text/plain",F.POLICY:"text/html",F.FEED:"text/xml"}[url],url)
+                return Resp(*({F.ROBOTS:(b"User-agent: *\nAllow: /\n","text/plain"),
+                               F.POLICY:(b"synthetic policy","text/html"),F.FEED:(rss(),"text/xml")}[url]),url)
+        until=dt.datetime(2027,1,30,tzinfo=dt.timezone.utc)
+        with patch.object(F,"verify_policy",return_value=True):
+            for stage,url in (("robots",F.ROBOTS),("policy",F.POLICY),("feed",F.FEED)):
+                for mode in ("transport","response","bounds"):
+                    with self.subTest(stage=stage,mode=mode),self.assertRaises(F.SourceHold) as caught:
+                        F.fetch_reviewed_feed(NOW,until,Opener(url,mode),policy_pin=F.POLICY_MARKER_SHA256)
+                    self.assertEqual(caught.exception.code,stage+"-"+mode)
+                    self.assertNotIn("SENSITIVE",str(caught.exception))
+        with patch.object(F,"verify_policy",side_effect=ValueError("SENSITIVE_POLICY_BODY")):
+            with self.assertRaises(F.SourceHold) as caught:
+                F.fetch_reviewed_feed(NOW,until,Opener(),policy_pin=F.POLICY_MARKER_SHA256)
+            self.assertEqual(caught.exception.code,"policy-drift")
+        with self.assertRaises(F.SourceHold) as caught:
+            N.run(ENV,EVENT,REG,OFF,NOW,lambda *a,**k:b"<SENSITIVE_INVALID_XML")
+        self.assertEqual(caught.exception.code,"feed-shape")
+        for code in ("policy-drift","feed-transport","robots-bounds"):
+            output=io.StringIO()
+            with patch.dict(N.os.environ,{"GITHUB_EVENT_PATH":"/not-read"}),patch.object(N.Path,"read_text",return_value="{}"),patch.object(N,"run",side_effect=F.SourceHold(code)),contextlib.redirect_stdout(output):
+                N.main()
+            self.assertEqual(json.loads(output.getvalue()),{"status":code,"scope":"independent primary collection unchanged"})
+        with self.assertRaises(ValueError):F.SourceHold("SENSITIVE_TITLE_OR_URL")
     def test_fetch_policy_before_feed(self):
         class Resp(io.BytesIO):
             def __init__(self,raw,mime,url):

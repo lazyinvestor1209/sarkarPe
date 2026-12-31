@@ -45,14 +45,18 @@ def approval(registry,now):
 
 def run(env,event,registry,official,now,fetch=F.fetch_reviewed_feed):
     """No mutations/file/network publication; only aggregate counts may leave memory."""
-    slot=eligible_slot(env,event,now)
+    try:slot=eligible_slot(env,event,now)
+    except Exception:raise F.SourceHold('event-held') from None
     if slot is None:
         return {"status":"not-due"}
-    expiry=approval(registry,now)
+    try:expiry=approval(registry,now)
+    except Exception:raise F.SourceHold('policy-approval-held') from None
     raw=fetch(now,expiry,policy_pin=F.POLICY_MARKER_SHA256)
     # Per-observation dedup only: public repository must not retain item hashes.
-    seen,stats=F.observe(raw,{},official,now)
-    if len(seen)!=stats["unique"]:raise ValueError("dedup count mismatch")
+    try:
+        seen,stats=F.observe(raw,{},official,now)
+        if len(seen)!=stats["unique"]:raise ValueError("dedup count mismatch")
+    except Exception:raise F.SourceHold("feed-shape") from None
     return {"status":"observed","slot":slot,"received":stats["received"],
             "excluded":stats["excluded"],"safeUnique":stats["unique"],
             "matched":stats["unique"]-stats["unmatched"],"unmatched":stats["unmatched"],
@@ -66,6 +70,8 @@ def main():
         registry=json.loads((ROOT/"ingestion/secondary-discovery-registry.json").read_text())
         official=json.loads((ROOT/"src/data/auto-source-registry.json").read_text())
         result=run(os.environ,event,registry,official,dt.datetime.now(dt.timezone.utc))
+    except F.SourceHold as held:
+        result={"status":held.code,"scope":"independent primary collection unchanged"}
     except Exception:
         result={"status":"unavailable-or-policy-held","scope":"independent primary collection unchanged"}
     print(json.dumps(result,sort_keys=True,separators=(",",":")))

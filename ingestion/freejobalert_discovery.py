@@ -209,6 +209,16 @@ def verify_policy(raw, expected):
         raise ValueError("new policy restriction cue")
     return True
 
+class SourceHold(ValueError):
+    """Only fixed diagnostic codes; never carry a source response or URL."""
+    CODES=frozenset({"robots-transport","robots-response","robots-bounds","robots-invalid","robots-disallowed",
+                     "policy-transport","policy-response","policy-bounds","policy-drift","policy-approval-held",
+                     "feed-transport","feed-response","feed-bounds","feed-shape","event-held"})
+    def __init__(self,code):
+        if code not in self.CODES:raise ValueError("unknown source diagnostic")
+        self.code=code
+        super().__init__(code)
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise ValueError("source redirect rejected")
@@ -223,28 +233,44 @@ def fetch_reviewed_feed(now, review_expires, opener=None, *, policy_pin=None):
     reviewed = dt.datetime(2026, 12, 31, tzinfo=UTC)
     # Caller cannot extend the exact dated review.
     if not reviewed <= now < review_expires <= reviewed + dt.timedelta(days=30):
-        raise ValueError("source policy review expired or invalid")
+        raise SourceHold("policy-approval-held")
     opener = opener or urllib.request.build_opener(NoRedirect())
-    def get(url, accepted, cap):
+    def get(url, accepted, cap, stage):
         req = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": ", ".join(accepted)})
-        with opener.open(req, timeout=12) as res:
-            content_type = res.headers.get_content_type()
-            if res.status != 200 or res.geturl() != url or content_type not in accepted:
-                raise ValueError("unexpected source response")
-            raw = res.read(cap+1)
-            if not raw or len(raw) > cap:
-                raise ValueError("invalid source size")
-            return raw
-    robots = get(ROBOTS, ("text/plain",), 32*1024)
-    txt = robots.decode("utf8")
-    if not re.search(r"(?im)^User-agent:\s*\*\s*$", txt):
-        raise ValueError("robots wildcard rule absent")
-    rp = urllib.robotparser.RobotFileParser()
-    rp.parse(txt.splitlines())
+        try:
+            with opener.open(req, timeout=12) as res:
+                content_type = res.headers.get_content_type()
+                if res.status != 200 or res.geturl() != url or content_type not in accepted:
+                    raise SourceHold(stage+"-response")
+                raw = res.read(cap+1)
+                if not raw or len(raw) > cap:
+                    raise SourceHold(stage+"-bounds")
+                return raw
+        except SourceHold:
+            raise
+        except (urllib.error.HTTPError, ValueError):
+            raise SourceHold(stage+"-response") from None
+        except Exception:
+            raise SourceHold(stage+"-transport") from None
+    robots = get(ROBOTS, ("text/plain",), 32*1024, "robots")
+    try:
+        txt = robots.decode("utf8")
+        if not re.search(r"(?im)^User-agent:\s*\*\s*$", txt):
+            raise ValueError("robots wildcard rule absent")
+        rp = urllib.robotparser.RobotFileParser()
+        rp.parse(txt.splitlines())
+    except Exception:
+        raise SourceHold("robots-invalid") from None
     if not rp.can_fetch(AGENT, FEED):
-        raise ValueError("feed disallowed")
+        raise SourceHold("robots-disallowed")
     if policy_pin is not None:
-        if policy_pin != POLICY_MARKER_SHA256 or not rp.can_fetch(AGENT, POLICY):
-            raise ValueError("policy preflight unapproved")
-        verify_policy(get(POLICY, ("text/html",), MAX_BYTES), policy_pin)
-    return get(FEED, ("application/rss+xml", "application/xml", "text/xml"), MAX_BYTES)
+        if policy_pin != POLICY_MARKER_SHA256:
+            raise SourceHold("policy-approval-held")
+        if not rp.can_fetch(AGENT, POLICY):
+            raise SourceHold("robots-disallowed")
+        raw_policy=get(POLICY, ("text/html",), MAX_BYTES, "policy")
+        try:
+            verify_policy(raw_policy,policy_pin)
+        except Exception:
+            raise SourceHold("policy-drift") from None
+    return get(FEED, ("application/rss+xml", "application/xml", "text/xml"), MAX_BYTES, "feed")
