@@ -19,6 +19,8 @@ const links=[
  {label:tr('Free tools','मुफ़्त उपकरण'),icon:'compress',href:prefix+'/tools/',note:tr('PDF, image and application tools','PDF, इमेज और आवेदन उपकरण')},
  {label:tr('Results','परिणाम'),icon:'list',href:prefix+'/results/',note:tr('Board and exam sources','बोर्ड और परीक्षा स्रोत')},
  {label:tr('Admit cards','प्रवेश पत्र'),icon:'ticket',href:prefix+'/admit-cards/',note:tr('Card, city and exam dates','प्रवेश पत्र, शहर और परीक्षा तारीखें')},
+ {label:tr('Answer keys','उत्तर कुंजी'),icon:'document',href:prefix+'/answer-keys/',note:tr('Provisional and final keys','पहली और अंतिम उत्तर कुंजी')},
+ {label:tr('Himachal Pradesh exams','हिमाचल प्रदेश परीक्षाएँ'),icon:'briefcase',href:prefix+'/state/himachal-pradesh/',note:tr('HPRCA, HPPSC and state sources','HPRCA, HPPSC और राज्य स्रोत')},
  ...(answer?[{label:tr('Latest answer key','नई उत्तर कुंजी'),icon:'document',href:'#'+anchor+answer.id,note:tr('Dated official notice','तारीख वाली आधिकारिक सूचना')}]:[]),
  ...(apply?[{label:tr('Exam applications','परीक्षा आवेदन'),icon:'pen',href:'#'+anchor+apply.id,note:tr('Application and correction dates','आवेदन और सुधार की तारीखें')}]:[]),
  {label:tr('Last date reminder','आखिरी तारीख याद रखें'),icon:'clock',href:'#'+(hi?'hi-deadlines-title':'deadline-heading'),note:tr('Dates in the notices','नोटिस में दी गई आखिरी तारीखें')},
@@ -32,6 +34,8 @@ const services=[
  {title:tr('Free age calculator','मुफ़्त आयु कैलकुलेटर'),summary:tr('Calendar age and exam cutoff date','कैलेंडर आयु और परीक्षा की कटऑफ तारीख'),search:'age calculator cutoff date',href:hi&&languageLinks('/tools/age-calculator/').matched?languageLinks('/tools/age-calculator/').hi:'/tools/age-calculator/',lang:hi?'hi':'en',fallback:hi&&!languageLinks('/tools/age-calculator/').matched},
  {title:tr('Free deadline planner','मुफ़्त आखिरी तारीख प्लानर'),summary:tr('Local calendar and application dates','स्थानीय कैलेंडर और आवेदन की तारीखें'),search:'deadline planner calendar',href:hi&&languageLinks('/tools/deadline-planner/').matched?languageLinks('/tools/deadline-planner/').hi:'/tools/deadline-planner/',lang:hi?'hi':'en',fallback:hi&&!languageLinks('/tools/deadline-planner/').matched},
  {title:tr('Free QR code generator','मुफ़्त QR कोड बनाएँ'),summary:tr('PNG QR code','PNG QR कोड'),search:'qr code generator',href:hi&&languageLinks('/tools/qr-code-generator/').matched?languageLinks('/tools/qr-code-generator/').hi:'/tools/qr-code-generator/',lang:hi?'hi':'en',fallback:hi&&!languageLinks('/tools/qr-code-generator/').matched},
+ {title:tr('Exam answer keys','परीक्षा की उत्तर कुंजी'),summary:tr('Official answer key and objection dates','उत्तर कुंजी और आपत्ति देने की तारीख'),search:'answer key provisional final objection exam challenge',href:prefix+'/answer-keys/',lang:hi?'hi':'en'},
+ {title:tr('Himachal Pradesh exams','हिमाचल प्रदेश परीक्षाएँ'),summary:tr('HPRCA, HPPSC, clerk and police recruitment','HPRCA, HPPSC, क्लर्क और पुलिस भर्ती'),search:'Himachal Pradesh HPPSC HPRCA HP clerk police jobs state exams answer key',href:prefix+'/state/himachal-pradesh/',lang:hi?'hi':'en'},
  {title:tr('Government service guides','सरकारी सेवा गाइड'),summary:tr('Aadhaar PAN land records passport','आधार, PAN, भूमि रिकॉर्ड, पासपोर्ट'),search:'Aadhaar PAN land records passport',href:prefix+'/government-services/',lang:hi?'hi':'en'}
 ];
 

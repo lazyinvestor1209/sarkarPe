@@ -1,0 +1,20 @@
+---
+import {stateExams} from '../data/exam-discovery.mjs';
+const {hi=false,path=''}=Astro.props as {hi?:boolean,path?:string};
+const prefix=hi?'/hi':'';
+---
+<div class="wrap state-selector"><details><summary><span>{hi?'राज्य की परीक्षाएँ':'State exams'}</span><span class="state-selector-hint">{hi?'राज्य चुनें':'Choose a state'}</span></summary><ul>{stateExams.map(s=><li><a href={prefix+'/state/'+s.id+'/'} aria-current={path===prefix+'/state/'+s.id+'/'?'page':undefined}>{(hi?s.hi:s.en).name}</a></li>)}</ul><p>{hi?'अन्य राज्यों के सरकारी स्रोत जाँचने के बाद जोड़ेंगे।':'More states will be added after their official sources are reviewed.'}</p></details></div>
+<style>
+.state-selector{padding-block:3px;border-bottom:1px solid var(--border);color:var(--navy)}
+.state-selector details{width:100%;max-width:450px}
+.state-selector summary{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;font-weight:750;min-height:44px;padding-inline:8px;list-style:none}
+.state-selector summary::-webkit-details-marker{display:none}
+.state-selector summary::before{content:"▾";font-size:14px;color:var(--saffron)}
+.state-selector details[open] summary::before{transform:rotate(180deg)}
+.state-selector-hint{font-weight:500;color:var(--muted);font-size:13px}
+.state-selector ul{padding:0;margin:0;list-style:none;border:1px solid var(--border);border-radius:10px;background:#fff}
+.state-selector a{min-height:44px;padding:10px 14px;display:flex;align-items:center;font-weight:700;color:var(--navy)}
+.state-selector a[aria-current=page],.state-selector a:hover{color:var(--saffron)}
+.state-selector p{font-size:12px;color:var(--muted);margin:7px 8px}
+.state-selector summary:focus-visible,.state-selector a:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+</style>
