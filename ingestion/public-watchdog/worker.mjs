@@ -2,7 +2,7 @@
 // release hook, private queue, AI, user data or public HTTP route lives here.
 import {validSlot,slotAt,slotStart,freshCollection} from '../../scripts/public-shar-slots.mjs';
 const REPO='lazyinvestor1209/sarkarPe',REPO_ID=1516419686,OWNER_ID=360935507,WORKFLOW_ID=474235890;
-const WORKFLOW_PATH='.github/workflows/public-shar-review.yml',WORKFLOW_SHA256='9016e89ca0be92df3cdc23fa08fbf88d3d5601d6de5543e7b8c5ec9253e1a241';
+const WORKFLOW_PATH='.github/workflows/public-shar-review.yml',WORKFLOW_SHA256='8378eb169821d7ec784af0de83644e7293c6d1df631519bcd8b8edd2d3b78f90';
 const ROOT='/repos/'+REPO,STATE_BRANCH='shar-public-data',API='https://api.github.com';
 const CRON='*/15 * * * *',MINUTE=60000,GRACE=15*MINUTE,MAX_BYTES=2*1024*1024;
 const ACTIVE=['queued','in_progress','requested','waiting','pending'];

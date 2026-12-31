@@ -1,10 +1,11 @@
-"""Unwired private discovery from the publisher-advertised RSS feed.
+"""Bounded internal discovery from the publisher-advertised RSS feed.
 No article retrieval, publication, public state or AI. A lead is never a
 verified notice or a source URL to fetch.
 """
 import datetime as dt
 import email.utils
 import hashlib
+from html.parser import HTMLParser
 import re
 import urllib.parse
 import urllib.error
@@ -14,6 +15,8 @@ import xml.etree.ElementTree as ET
 
 FEED = "https://www.freejobalert.com/feed/"
 ROBOTS = "https://www.freejobalert.com/robots.txt"
+POLICY = "https://www.freejobalert.com/policy/"
+POLICY_MARKER_SHA256 = "239b1ffc5536b438f43a5aef408c66bc10cfbc46f9248df33a20cada5ba9fdd8"
 AGENT = "SarkarPeSecondaryDiscovery"
 MAX_BYTES = 256 * 1024
 MAX_ITEMS = 200
@@ -153,14 +156,68 @@ def observe(raw, previous_seen, registry, now):
     return seen, {**stats, "new": new, "unmatched": unmatched,
                   "newOfficialCollectorIds": sorted(ids)}
 
+class PolicyText(HTMLParser):
+    """Capture only the exact reviewed policy article's entry-content."""
+    void = {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.parts = []
+        self.entries = 0
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        article = tag == "article" and attrs.get("id") == "post-1081830"
+        content = (tag == "div" and "entry-content" in attrs.get("class","").split()
+                   and any(a for _,a,_,_ in self.stack))
+        if content:self.entries += 1
+        if tag not in self.void:
+            self.stack.append((tag,article,content,tag in ("script","style")))
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack)-1,-1,-1):
+            if self.stack[i][0] == tag:
+                self.stack = self.stack[:i]
+                break
+    def handle_startendtag(self,tag,attrs):
+        if tag not in self.void:
+            self.handle_starttag(tag,attrs)
+            self.handle_endtag(tag)
+    def handle_data(self,data):
+        if any(c for _,_,c,_ in self.stack) and not any(s for _,_,_,s in self.stack):
+            text = " ".join(data.split())
+            if text:self.parts.append(text)
+
+def verify_policy(raw, expected):
+    """Check exact reviewed copyright block and reject new restriction cues."""
+    if type(raw) is not bytes or not 1 <= len(raw) <= MAX_BYTES or b"\x00" in raw:
+        raise ValueError("invalid policy bytes")
+    parser=PolicyText()
+    parser.feed(raw.decode("utf-8-sig"))
+    parser.close()
+    text=" ".join(parser.parts)
+    if parser.entries != 1 or not 500 <= len(text) <= 50000:
+        raise ValueError("unrecognized policy article")
+    start="If any website wants to link"
+    end="Never publish full article from our site without our permission."
+    if text.count(start)!=1 or text.count(end)!=1:
+        raise ValueError("copyright policy changed")
+    first=text.index(start); last=text.index(end)+len(end)
+    if last<=first or digest(text[first:last])!=expected:
+        raise ValueError("copyright block changed")
+    if re.search(r"\b(?:scrap(?:e|er|ing)|crawl(?:er|ing)?|robots?|bots?|automated|machine[- ]readable|"
+                 r"commercial|noncommercial|non-commercial|syndicat(?:ion|e)|RSS|data extraction|"
+                 r"personal use only|terms of use)\b",text,re.I):
+        raise ValueError("new policy restriction cue")
+    return True
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise ValueError("source redirect rejected")
 
-def fetch_reviewed_feed(now, review_expires, opener=None):
+def fetch_reviewed_feed(now, review_expires, opener=None, *, policy_pin=None):
     """Explicit callable for a separate reviewed run. Never invoked by import.
     Fixed URLs, no redirects, no cookies or credentials, no retries, no body
-    URL traversal. Policy approval expires; robots must affirmatively permit.
+    URL traversal. Native callers require the reviewed policy marker too.
+    Policy approval expires; robots must affirmatively permit.
     """
     now, review_expires = instant(now), instant(review_expires)
     reviewed = dt.datetime(2026, 12, 31, tzinfo=UTC)
@@ -186,4 +243,8 @@ def fetch_reviewed_feed(now, review_expires, opener=None):
     rp.parse(txt.splitlines())
     if not rp.can_fetch(AGENT, FEED):
         raise ValueError("feed disallowed")
+    if policy_pin is not None:
+        if policy_pin != POLICY_MARKER_SHA256 or not rp.can_fetch(AGENT, POLICY):
+            raise ValueError("policy preflight unapproved")
+        verify_policy(get(POLICY, ("text/html",), MAX_BYTES), policy_pin)
     return get(FEED, ("application/rss+xml", "application/xml", "text/xml"), MAX_BYTES)
