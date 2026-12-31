@@ -90,3 +90,15 @@ test('GSSC CBT-II details distinguish existing post totals and future exam from 
  const upsc=byId('upsc-16-2026');assert.match(upsc.vacancy,/17 posts: 3.*14/);assert.match(upsc.qualification,/Psychology master’s/);assert.match(upsc.age,/UR 30.*35.*40/);assert.match(upsc.fee,/₹25/);
  const cbi=actionDetailFor(byId('upsc-cbi-dsp-ldce-2027'));assert.match(JSON.stringify(cbi.facts),/one update to the registration profile/);assert.match(JSON.stringify(cbi.facts),/011-24041001/);
 });
+
+import {relatedNoticeLinks} from '../src/lib/related-notices.ts';
+test('related links are deterministic actual detail routes, same kind and issuer first with no self or duplicates',()=>{
+ const entries=actionDetailEntries(actionNotices).map(x=>x.notice);const current=byId('acc-cee-2027-admit-card');
+ const actual=relatedNoticeLinks(current,[...entries,current,entries[1]]);
+ assert.equal(actual.length,5);assert.equal(new Set(actual.map(x=>x.id)).size,5);assert.ok(!actual.some(x=>x.id===current.id));
+ assert.deepEqual(actual,relatedNoticeLinks(current,[...entries].reverse()));
+ for(const item of actual){assert.equal(item.href,actionDetailHref(byId(item.id)));assert.equal(item.title,byId(item.id).title);assert.equal(item.publishedAt,byId(item.id).publishedAt);}
+ const rank=n=>(n.kind===current.kind?2:0)+(n.agency===current.agency?1:0);
+ for(let i=1;i<actual.length;i++){const a=byId(actual[i-1].id),b=byId(actual[i].id);assert.ok(rank(a)>rank(b)||rank(a)===rank(b)&&a.publishedAt>=b.publishedAt);}
+ assert.deepEqual(relatedNoticeLinks(current,[current]),[]);
+});
