@@ -4,6 +4,7 @@ import Icon from '../../components/Icon.astro';
 import HindiNoticeBoard from '../../components/HindiNoticeBoard.astro';
 import HindiSources from '../../components/HindiSources.astro';
 import HindiResults from '../../components/HindiResults.astro';
+import AdvertisingPrivacyLinks from '../../components/AdvertisingPrivacyLinks.astro';
 import {sections,trust,supportEmail} from '../../data/registry';
 import {sectionHindi,trustHindi} from '../../data/hindi';
 export function getStaticPaths(){return [...sections.map(s=>({params:{section:s.id},props:{section:s,category:true}})),...trust.map(s=>({params:{section:s.id},props:{section:s,category:false}}))]}
@@ -15,5 +16,5 @@ const title=category?c.label:legal.title,description=category?c.description:lega
  <section class:list={["page-head",{"jobs-page-head":category&&section.id==="jobs","notice-category-head":category}]}><div class="wrap"><div class="breadcrumbs"><a href="/hi/">होम</a><span>/</span>{title}</div><div class="page-title"><span class="icon-tile"><Icon name={category?section.symbol:'document'} size={26}/></span><div><span class="eyebrow">{category?'आधिकारिक स्रोत गाइड':'SARKARPE · स्वतंत्र वेबसाइट'}</span><h1>{title}</h1><p>{description}</p></div></div></div></section>
  {category?<div class:list={["wrap","section",{"jobs-page-content":section.id==="jobs","notice-category-content":true}]}><div class="category-actions"><HindiNoticeBoard section={section.id}/></div>
  {section.id==='results'?<HindiResults/>:<HindiSources section={section.id}/>}
- <article class="guide"><h2>आगे बढ़ने से पहले</h2><ol>{c.guide.map(t=><li>{t}</li>)}</ol><p>अपनी आवेदन फ़ाइलें तैयार करनी हैं? <a href="/hi/tools/">मुफ़्त दस्तावेज़ उपकरण देखें।</a></p><p><a href={'/'+section.id+'/'}>अधिक विस्तृत जानकारी (English)</a></p></article></div>:<article class="wrap trust-content">{legal.blocks.map(([heading,body],i)=><section><h2>{heading}</h2><p>{body}</p>{section.id==='contact'&&i===0&&<p><a href={`mailto:${supportEmail}`}>{supportEmail}</a></p>}</section>)}</article>}
+ <article class="guide"><h2>आगे बढ़ने से पहले</h2><ol>{c.guide.map(t=><li>{t}</li>)}</ol><p>अपनी आवेदन फ़ाइलें तैयार करनी हैं? <a href="/hi/tools/">मुफ़्त दस्तावेज़ उपकरण देखें।</a></p><p><a href={'/'+section.id+'/'}>अधिक विस्तृत जानकारी (English)</a></p></article></div>:<article class="wrap trust-content">{legal.blocks.map(([heading,body],i)=><section><h2>{heading}</h2><p>{body}</p>{section.id==='privacy'&&heading==='विज्ञापन और कुकी'&&<AdvertisingPrivacyLinks hi={true}/>}{section.id==='contact'&&i===0&&<p><a href={`mailto:${supportEmail}`}>{supportEmail}</a></p>}</section>)}</article>}
 </Base>
