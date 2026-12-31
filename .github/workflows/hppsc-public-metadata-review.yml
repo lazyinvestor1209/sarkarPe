@@ -1,0 +1,38 @@
+name: HPPSC bounded public metadata review
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - ingestion/HP-SOURCE-REVIEW.md
+      - ingestion/hppsc_metadata_probe.mjs
+      - ingestion/hppsc_metadata_probe.test.mjs
+      - .github/workflows/hppsc-public-metadata-review.yml
+permissions:
+  contents: read
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test ingestion/hppsc_metadata_probe.test.mjs
+  one-time-public-observation:
+    if: github.event.action == 'opened' && github.repository == 'lazyinvestor1209/sarkarPe' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'dot/hppsc-public-metadata-review-20261231' && github.event.pull_request.user.id == 360935507
+    needs: offline-contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: timeout 150s node ingestion/hppsc_metadata_probe.mjs
