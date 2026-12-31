@@ -26,7 +26,7 @@ for(const width of [320,390,1440])test('HP-first state chooser, answer keys and 
   const hpRows=stateNotices(actionNotices,hp);
   if(!hpRows.length)await expect(page.locator('main [role=status]')).toContainText(hi?'अभी इस सूची में':'No independently reviewed dated');
   await expect(page.locator('main '+(hi?'[data-hi-action-card]':'[data-action-card]'))).toHaveCount(hpRows.length);
-  for(const source of hp.sources)for(const link of source.links){const anchor=page.locator('main .exam-discovery-sources a').filter({hasText:hi?link.hi:link.en});await expect(anchor).toHaveAttribute('href',link.url);await expect(anchor).toHaveAttribute('target','_blank');await expect(anchor).toHaveAttribute('rel','noopener noreferrer');}
+  for(const source of hp.sources)for(const link of source.links){const card=page.locator('main .exam-discovery-sources article').filter({has:page.getByRole('heading',{name:hi?source.hi:source.name,exact:true})});await expect(card).toHaveCount(1);const anchor=card.locator('a[href='+JSON.stringify(link.url)+']');await expect(anchor).toHaveCount(1);await expect(anchor).toContainText(hi?link.hi:link.en);await expect(anchor).toHaveAttribute('href',link.url);await expect(anchor).toHaveAttribute('target','_blank');await expect(anchor).toHaveAttribute('rel','noopener noreferrer');}
   await page.locator('main .exam-discovery-nav a[href="'+answerPath+'"]').click();
   await expect(page).toHaveURL(new RegExp(answerPath+'$'));await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sarkarpe.com'+answerPath);
