@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {CANONICAL_ORIGIN,PUBLIC_ROUTES,productionIndexingEnabled,indexableRoute,robotsText,responseHeaderText} from '../src/lib/index-policy.mjs';
+import {CANONICAL_ORIGIN,PUBLIC_ROUTES,REVIEWED_GUIDE_ROUTES,UNREVIEWED_GUIDE_ROUTES,productionIndexingEnabled,indexableRoute,robotsText,responseHeaderText} from '../src/lib/index-policy.mjs';
 const base=await fs.readFile(new URL('../public/_headers',import.meta.url),'utf8');
 const live={SITE_INDEXABLE:'true',WORKERS_CI:'1',WORKERS_CI_BRANCH:'main'};
 test('default, preview, unrecognized branch and local build remain noindex even with flag',()=>{
@@ -14,8 +14,12 @@ test('default, preview, unrecognized branch and local build remain noindex even 
  }
 });
 test('only exact reviewed apex URLs can lose global header in explicit production build',()=>{
- assert.equal(PUBLIC_ROUTES.length,27);assert.equal(new Set(PUBLIC_ROUTES).size,27);
+ assert.equal(PUBLIC_ROUTES.length,32);assert.equal(new Set(PUBLIC_ROUTES).size,32);
  assert.equal(indexableRoute('/tools/qr-code-generator/',live),true);
+ assert.deepEqual(REVIEWED_GUIDE_ROUTES,["/government-services/","/government-services/aadhaar-mobile-update/","/government-services/aadhaar-address-update/","/government-services/aadhaar-enrolment/","/government-services/land-records/"]);
+ assert.deepEqual(UNREVIEWED_GUIDE_ROUTES,["/government-services/aadhaar-photo-email-update/","/government-services/instant-e-pan/","/government-services/land-mutation/","/government-services/fresh-passport/"]);
+ for(const route of REVIEWED_GUIDE_ROUTES){assert.equal(indexableRoute(route,live),true);assert.equal(indexableRoute(route,{}),false);assert.equal(indexableRoute('/hi'+route,live),false);assert.equal(indexableRoute(route.slice(0,-1),live),false);}
+ for(const route of UNREVIEWED_GUIDE_ROUTES)assert.equal(indexableRoute(route,live),false);
  assert.equal(indexableRoute('/tools/qr-code-generator/',{...live,WORKERS_CI_BRANCH:'preview'}),false);
  for(const route of PUBLIC_ROUTES)assert.equal(indexableRoute(route,live),true);
  for(const route of ['/404.html','/unknown/','/tools/unknown/','/tools/qr-code-generator','/hi/tools/qr-code-generator/','/about','/robots.txt','/sitemap.xml'])assert.equal(indexableRoute(route,live),false);

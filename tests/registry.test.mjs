@@ -62,14 +62,21 @@ test('free local tool labels and unique human-readable SEO descriptions',()=>{
  assert.equal(descriptions.size,tools.length);
 });
 import {governmentServices} from '../src/data/government-services.ts';
-import {UNREVIEWED_GUIDE_ROUTES,PUBLIC_ROUTES,indexableRoute,responseHeaderText} from '../src/lib/index-policy.mjs';
-test('government services are substantive, original, source-tiered and explicitly noindex pending review',()=>{
+import {REVIEWED_GUIDE_ROUTES,UNREVIEWED_GUIDE_ROUTES,PUBLIC_ROUTES,indexableRoute,responseHeaderText} from '../src/lib/index-policy.mjs';
+import {validateReviewedGuideSources} from '../src/lib/guide-index-review.mjs';
+test('government services are substantive, original, source-tiered and partitioned by exact indexing review',()=>{
  assert.equal(governmentServices.length,8);
- assert.deepEqual(UNREVIEWED_GUIDE_ROUTES,['/government-services/',...governmentServices.map(g=>'/government-services/'+g.id+'/')]);
+ assert.deepEqual([...REVIEWED_GUIDE_ROUTES,...UNREVIEWED_GUIDE_ROUTES].sort(),['/government-services/',...governmentServices.map(g=>'/government-services/'+g.id+'/')].sort());
+ assert.doesNotThrow(()=>validateReviewedGuideSources(governmentServices));
+ const id='aadhaar-mobile-update';
+ for(const changed of [{fees:'Changed fee'},{reviewed:'2027-01-01'},{sources:[{...governmentServices.find(g=>g.id===id).sources[0],mode:'citation'}]}])assert.throws(()=>validateReviewedGuideSources(governmentServices.map(g=>g.id===id?{...g,...changed}:g)));
+ // Updating a held guide is independent of this reviewed cohort.
+ assert.doesNotThrow(()=>validateReviewedGuideSources(governmentServices.map(g=>g.id==='instant-e-pan'?{...g,fees:'Held draft'}:g)));
  assert.equal(new Set(governmentServices.map(g=>g.id)).size,8);
  const live={SITE_INDEXABLE:'true',WORKERS_CI:'1',WORKERS_CI_BRANCH:'main'};
  const headers=responseHeaderText('/*\n  X-Content-Type-Options: nosniff\n',live);
  assert.match(headers,/X-Robots-Tag: noindex, nofollow/);
+ for(const route of REVIEWED_GUIDE_ROUTES){assert.ok(headers.includes('https://sarkarpe.com'+route+'\n'));assert.ok(PUBLIC_ROUTES.includes(route));assert.equal(indexableRoute(route,live),true);}
  for(const route of UNREVIEWED_GUIDE_ROUTES){assert.ok(!headers.includes('https://sarkarpe.com'+route+'\n'));assert.ok(!PUBLIC_ROUTES.includes(route));assert.equal(indexableRoute(route,{SITE_INDEXABLE:'true',WORKERS_CI:'1',WORKERS_CI_BRANCH:'main'}),false);}
  for(const g of governmentServices){
   assert.match(g.id,/^[a-z0-9-]+$/);assert.match(g.reviewed,/^\d{4}-\d{2}-\d{2}$/);

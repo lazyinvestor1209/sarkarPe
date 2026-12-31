@@ -1,8 +1,11 @@
 import {sections,tools,trust} from '../data/registry';
-import {PUBLIC_ROUTES,CANONICAL_ORIGIN,UNREVIEWED_GUIDE_ROUTES} from '../lib/index-policy.mjs';
+import {PUBLIC_ROUTES,CANONICAL_ORIGIN,REVIEWED_GUIDE_ROUTES,UNREVIEWED_GUIDE_ROUTES} from '../lib/index-policy.mjs';
 import {governmentServices} from '../data/government-services';
+import {validateReviewedGuideSources} from '../lib/guide-index-review.mjs';
+validateReviewedGuideSources(governmentServices);
 const guideRoutes=['/government-services/',...governmentServices.map(g=>'/government-services/'+g.id+'/')];
-if(guideRoutes.length!==UNREVIEWED_GUIDE_ROUTES.length || new Set(guideRoutes).size!==guideRoutes.length || guideRoutes.some(path=>!UNREVIEWED_GUIDE_ROUTES.includes(path)||PUBLIC_ROUTES.includes(path)))throw new Error('Government service candidate route policy mismatch');
-const actual=['/','/tools/','/tools/age-calculator/','/tools/deadline-planner/','/tools/qr-code-generator/',...sections.map(x=>'/'+x.id+'/'),...trust.map(x=>'/'+x.id+'/'),...tools.map(x=>'/tools/'+x.id+'/')];
+const classified=[...REVIEWED_GUIDE_ROUTES,...UNREVIEWED_GUIDE_ROUTES];
+if(guideRoutes.length!==classified.length || new Set(classified).size!==classified.length || new Set(guideRoutes).size!==guideRoutes.length || guideRoutes.some(path=>!classified.includes(path)) || REVIEWED_GUIDE_ROUTES.some(path=>!PUBLIC_ROUTES.includes(path)) || UNREVIEWED_GUIDE_ROUTES.some(path=>PUBLIC_ROUTES.includes(path)))throw new Error('Government service route policy mismatch');
+const actual=['/','/tools/','/tools/age-calculator/','/tools/deadline-planner/','/tools/qr-code-generator/',...sections.map(x=>'/'+x.id+'/'),...trust.map(x=>'/'+x.id+'/'),...tools.map(x=>'/tools/'+x.id+'/'),...REVIEWED_GUIDE_ROUTES];
 if(actual.length!==PUBLIC_ROUTES.length || new Set(actual).size!==actual.length || actual.some(path=>!PUBLIC_ROUTES.includes(path)))throw new Error('Public sitemap routes need explicit index policy review');
 export const GET = () => new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+actual.map(path=>'<url><loc>'+CANONICAL_ORIGIN+path+'</loc></url>').join('')+'</urlset>',{headers:{'Content-Type':'application/xml; charset=utf-8'}});

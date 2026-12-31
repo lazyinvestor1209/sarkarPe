@@ -1,8 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import GovernmentServiceGuide from '../../components/GovernmentServiceGuide.astro';
+import {REVIEWED_GUIDE_ROUTES} from '../../lib/index-policy.mjs';
 import {governmentServices} from '../../data/government-services';
 export function getStaticPaths(){return governmentServices.map(g=>({params:{guide:g.id},props:{g}}));}
 const {g}=Astro.props;
 ---
-<Base title={g.title} description={g.summary} noindex={true}><GovernmentServiceGuide g={g}/></Base>
+<Base title={g.title} description={g.summary} noindex={!REVIEWED_GUIDE_ROUTES.includes(`/government-services/${g.id}/`)}><GovernmentServiceGuide g={g}/></Base>
