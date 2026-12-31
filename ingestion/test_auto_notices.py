@@ -11,9 +11,18 @@ def registry_spec():
 class Tests(unittest.TestCase):
     def test_no_private_source_can_poll(self):
         specs=a.load_registry()
-        self.assertEqual(set(specs),{"pib","nta","ssc","upsc","state-goa-gssc","state-meghalaya","sdsc-shar-recruitment"})
+        self.assertEqual(set(specs),{"pib","nta","ssc","upsc","state-goa-gssc","state-meghalaya","sdsc-shar-recruitment","uppsc-recruitment"})
         approved=[s for s in specs.values() if s.get("automationApproved") or s.get("publicationApproved")]
         self.assertEqual([s['id'] for s in approved],['sdsc-shar-recruitment']);self.assertIs(approved[0]['publicOnly'],True)
+        uppsc=specs['uppsc-recruitment']
+        self.assertEqual(uppsc['mode'],'uppsc-table-v1');self.assertIs(uppsc['publicOnly'],True)
+        for flag in ('automationApproved','publicationApproved','retentionApproved','privacyReviewed','publicSafeReviewed'):
+            self.assertIs(uppsc[flag],False)
+        forced=dict(uppsc,automationApproved=True,publicationApproved=True,retentionApproved=True,privacyReviewed=True,publicSafeReviewed=True)
+        with self.assertRaisesRegex(ValueError,'public-only source cannot enter private ingestion'):
+            a.approved_spec(forced,NOW)
+        with self.assertRaisesRegex(ValueError,'unapproved public-only source'):
+            a.approved_spec(forced,NOW,public_only=True)
         for spec in specs.values():
             with self.assertRaises(ValueError):a.poll_source(a.blank_state("live"),spec,NOW,lambda *x:self.fail("unapproved source contacted"))
     def test_facts_and_model_untrusted(self):
