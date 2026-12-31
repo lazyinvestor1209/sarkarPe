@@ -36,3 +36,5 @@
 /* Keep the first facts close to the announcement on narrow phones. */
 .notice-article-lead+.notice-article-section{margin-top:var(--space-3);padding-top:var(--space-2)}
 @media(max-width:360px){.notice-detail>.breadcrumbs{margin-bottom:var(--space-2)}.notice-article-lead .eyebrow{margin-bottom:var(--space-1)}.notice-article-lead h1{font-size:23px;line-height:1.16;margin:var(--space-1) 0}.notice-article-summary{line-height:1.45;margin-bottom:var(--space-1)}}
+
+.notice-facts dt{color:#244d73}.notice-window-fact dt{color:#824500}

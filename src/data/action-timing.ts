@@ -3,14 +3,14 @@ const dateOk=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))&&n
 // Date in IST, not visitor time zone. A source check is not a real-time availability signal.
 export function istDate(now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)}
 export function istTime(now=new Date()){return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now)}
-export function noticeStatus(n:ActionNotice,today:string,time?:string){
+export function noticeStatus(n:ActionNotice & {startTime?:string},today:string,time?:string){
  if(!dateOk(today)||today<n.checkedAt)return 'Verify source';
  if(n.timing==='closed'||n.deadline&&(today>n.deadline||today===n.deadline&&n.cutoffTime&&time&&time>=n.cutoffTime))return 'Past stated window';
  if(Date.parse(today)-Date.parse(n.checkedAt)>7*86400000)return 'Recheck source';
  if(n.timing==='announced')return 'Dates not verified';
  if(n.timing==='released')return 'Release announced';
  if(n.timing==='window'&&!n.startDate)return 'Deadline stated — verify opening';
- if(n.startDate&&today<n.startDate)return 'Upcoming window';
+ if(n.startDate&&(today<n.startDate||today===n.startDate&&n.startTime&&/^([01]\d|2[0-3]):[0-5]\d$/.test(n.startTime)&&(!time||time<n.startTime)))return 'Upcoming window';
  return 'Within stated dates — verify time';
 }
 // A count of reviewed stated deadlines, NOT number of vacancies or live portal availability.

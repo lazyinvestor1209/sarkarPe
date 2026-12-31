@@ -1,17 +1,30 @@
 ---
 import Icon from './Icon.astro';
+import NoticeBadges from './NoticeBadges.astro';
+import {actionNotices} from '../data/action-notices';
+import {actionDetailHref} from '../data/action-details';
+import {automaticDetailHref} from '../data/automated-notices';
+import {presentation} from '../lib/notice-presentation';
 import type { OfficialEntry } from '../data/public-notices';
 interface Props { entry:OfficialEntry }
 const { entry }=Astro.props;
 const dated=entry.recordType==='notice';
+const match=dated?actionNotices.find(n=>n.id===entry.id&&n.title===entry.title&&n.agency===entry.agency&&n.sourceUrl===entry.sourceUrl&&n.publishedAt===entry.publishedAt):undefined;
+const detailHref=match&&(actionDetailHref(match)||automaticDetailHref(match));
+const life={...(match?presentation(match):{publishedAt:entry.publishedAt,checkedAt:entry.checkedAt}),archived:entry.status==='archived'};
+// Only the independently reviewed exact UGC notice is identified as provisional.
+// Unclassified future answer keys remain neutral; never infer final/provisional.
+const provisional=entry.id==='ugc-net-2026-dec-provisional-key'&&entry.kind==='answer-key'&&!!detailHref;
 const humanDate=(date:string)=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date));
 ---
 <article id={entry.id} class="source-card public-notice-card" data-public-entry data-kind={entry.kind} data-category={entry.category} data-status={entry.status} data-date={entry.publishedAt||''} data-search={[entry.title,entry.agency,entry.summary,entry.category].join(' ').toLowerCase()}>
  <div class="notice-card-body">
-  <div class="notice-card-meta"><span class="notice-source"><Icon name="shield" size={15}/> Official source</span><span class:list={['notice-state',entry.status]}>{dated?(entry.status==='archived'?'Archived release':entry.kind==='answer-key'?'Provisional answer key':'Verified notice'):'Source directory'}</span></div>
+  <div class="notice-card-meta"><span class="notice-source"><Icon name="shield" size={15}/> Official source</span><span class:list={['notice-state',entry.status]}>{dated?(entry.status==='archived'?'Archived release':entry.kind==='answer-key'?(provisional?'Provisional answer key':'Answer key'):'Verified notice'):'Source directory'}</span>{dated&&<NoticeBadges value={life}/>}</div>
   <h3>{entry.title}</h3><p class="notice-agency">{entry.agency}</p>
   {dated && entry.publishedAt && <p class="notice-date"><Icon name="clock" size={14}/><span>Published <time datetime={entry.publishedAt}>{humanDate(entry.publishedAt)}</time></span></p>}
+  {match?.deadlineText&&<p class="notice-date"><strong>{match.windowLabel}:</strong> {match.deadlineText}</p>}
   <p>{entry.summary}</p>
  </div>
+ {detailHref&&<a class="button primary action-detail-link" href={detailHref}>View details <Icon name="arrow" size={16}/><span class="sr-only">: {entry.title}</span></a>}
  <a class="source-action" href={entry.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`${dated?'Read official notice':'Open official page'}: ${entry.title}`}>{dated?'Read official notice':'Open official page'} <Icon name="external" size={16}/></a>
 </article>
