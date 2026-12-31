@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sources,sections,tools,trust,supportEmail} from '../src/data/registry.ts';
+import {sources,sections,tools,trust,supportEmail,toolGuideSourceIds} from '../src/data/registry.ts';
 import {trustHindi} from '../src/data/hindi.ts';
 import {sectionGuides,toolGuides} from '../src/data/guides.ts';
 import {pageIndices} from '../src/lib/pdf-range.ts';
@@ -33,12 +33,16 @@ test('contact registry uses explicitly approved inbox and privacy correspondence
 test('original guides cover all sections and tools with meaningful content and primary link-only sources',()=>{
  assert.deepEqual(Object.keys(sectionGuides).sort(),sections.map(x=>x.id).sort());
  assert.deepEqual(Object.keys(toolGuides).sort(),tools.map(x=>x.id).sort());
+ // A tool may cite an already approved authority without making it a notice category.
+ // Require this one reviewed exact link-only relationship, not arbitrary cross-category links.
+ assert.deepEqual(toolGuideSourceIds,{signature:['ssc']});
  for(const [id,guide] of Object.entries({...sectionGuides,...toolGuides})){
   assert.ok(guide.blocks.length>=2,id);
   const text=guide.blocks.flatMap(b=>b.paragraphs).join(' ');
   assert.ok(text.split(/\s+/).length>=130,id);
   assert.ok(guide.blocks.some(b=>/illustrative|example|private/i.test(b.heading)),id);
-  for(const sourceId of guide.sourceIds??[])assert.ok(sources.some(s=>s.id===sourceId&&(s.method==='link-only'||s.id==='rrb'&&s.method==='citation-only'&&s.url==='https://rrb.indianrailways.gov.in/')&&s.sections.includes(id)),id);
+  if(toolGuides[id])assert.deepEqual(guide.sourceIds??[],toolGuideSourceIds[id]??[],id);
+  for(const sourceId of guide.sourceIds??[])assert.ok(sources.some(s=>s.id===sourceId&&(s.method==='link-only'||s.id==='rrb'&&s.method==='citation-only'&&s.url==='https://rrb.indianrailways.gov.in/')&&(s.sections.includes(id)||id==='signature'&&sourceId==='ssc'&&toolGuideSourceIds.signature.includes(sourceId)&&s.method==='link-only'&&s.url==='https://ssc.gov.in/home/notice-board')),id);
   if(sectionGuides[id])assert.ok(guide.sourceIds.length>=2,id);
  }
 });

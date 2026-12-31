@@ -1,6 +1,8 @@
 // Curated primary URLs; no copied notices or fabricated application dates.
 export type Section = 'jobs'|'results'|'admit-cards'|'schemes'|'policy';
 export type Source = { id:string; title:string; agency:string; url:string; summary:string; sections:Section[]; method:'link-only'|'citation-only' };
+// One explicit reviewed tool-to-authority cross-reference, separate from public notice categories.
+export const toolGuideSourceIds=Object.freeze({signature:Object.freeze(['ssc'])});
 export const sections = [
  {id:'jobs',label:'Government jobs',short:'Jobs',symbol:'briefcase',description:'Find official recruitment notices, eligibility and application portals.',guide:['Start with the recruiting body’s notice and read its full advertisement, including eligibility, age cut-off, application fees and closing time.','Confirm vacancies and reservation rules from the specific advertisement, not a social media screenshot.','Use the application link on the recruiting body’s official website. Save your submitted application and receipt.']},
  {id:'results',label:'Exam results',short:'Results',symbol:'list',description:'Find exam result sources and distinguish a result from an answer key or shortlist.',guide:['Identify the correct exam name, year, stage and advertisement number before opening a result.','Check the original result notice and subsequent corrigenda. A shortlist, scorecard and final selection are different stages.','Do not post your roll number, marks or personal details publicly. Enter login details only on the official portal.']},
