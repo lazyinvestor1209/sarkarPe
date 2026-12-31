@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import NoticeBadges from './NoticeBadges.astro';
+import CompactNoticeTable from './CompactNoticeTable.astro';
 import {presentation} from '../lib/notice-presentation';
 import {actionNotices,istDate,istTime,noticeStatus,isClosingSoon,deadlineNotices,type ActionNotice} from '../data/action-notices';
 import {jobDetailLabel} from '../data/job-cta';
@@ -39,6 +40,7 @@ const availableKinds=[...new Set(chosen.map(n=>n.kind))],availableScopes=[...new
  </form>
  <p class="search-status filter-match-status" data-hi-count aria-live="polite">{chosen.length} मेल खाती सूचनाएँ</p>
  </FilterPanel>
+ {!home&&chosen.length>0&&<CompactNoticeTable rows={chosen} id="hi-action" prefix="hi-action-" hi={true}/>}
  <div class:list={["action-grid",{"action-job-list":jobsList}]}>{chosen.map(n=>{
  const tr=translated(n),detail=actionDetailHref(n)||automaticDetailHref(n),view=presentation(n);
  const facts=(jobsList?[['रिक्तियाँ','vacancy'],['क्षेत्र','region'],['योग्यता','qualification'],['आयु','age'],['शुल्क','fee'],...(n.qualification?[]:[['कौन आवेदन कर सकता है','eligibility']]),[view.dateLabelHi||field(n,'windowLabel').text,'deadlineText']]:[['रिक्तियाँ','vacancy'],['क्षेत्र','region'],['योग्यता','qualification'],['आयु','age'],['शुल्क','fee'],['कौन आवेदन कर सकता है','eligibility'],[view.dateLabelHi||field(n,'windowLabel').text,'deadlineText'],['अगला कदम','nextStep']]).filter(([,k])=>n[k as keyof ActionNotice]).map(([label,k])=>({label,...field(n,k as keyof ActionNotice)}));

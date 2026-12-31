@@ -1,0 +1,77 @@
+---
+import {actionKinds,actionNotices,istDate,istTime,noticeStatus,type ActionNotice} from '../data/action-notices';
+import type {OfficialEntry} from '../data/public-notices';
+import {actionDetailHref} from '../data/action-details';
+import {automaticDetailHref} from '../data/automated-notices';
+import {noticeHindi,noticeFieldHindi} from '../data/hindi';
+import {presentation} from '../lib/notice-presentation';
+import NoticeBadges from './NoticeBadges.astro';
+import Icon from './Icon.astro';
+import '../styles/compact-notice-table.css';
+const {rows,hi=false,id,prefix='',publicEntries=false}=Astro.props as {rows:(ActionNotice|OfficialEntry)[];hi?:boolean;id:string;prefix?:string;publicEntries?:boolean};
+const tr=(en:string,hn:string)=>hi?hn:en;
+const kinds:Record<string,string>={'job':'भर्ती','exam-application':'परीक्षा आवेदन','admit-card':'एडमिट कार्ड','city-slip':'परीक्षा शहर पर्ची','correction':'सुधार अवधि','answer-key':'उत्तर कुंजी','result':'परिणाम','cutoff':'कट-ऑफ़','scorecard':'स्कोरकार्ड','merit-list':'मेरिट सूची','exam-date':'परीक्षा की तारीख','admission':'प्रवेश','counselling':'काउंसलिंग','scholarship':'छात्रवृत्ति','scheme':'योजना','syllabus':'पाठ्यक्रम','certificate':'प्रमाणपत्र सेवा','policy':'नीति सूचना'};
+const states:Record<string,string>={'Verify source':'स्रोत जाँचें','Past stated window':'बताई अवधि खत्म','Recheck source':'स्रोत दोबारा जाँचें','Dates not verified':'तारीखें अभी पक्की नहीं','Release announced':'जारी होने की सूचना','Deadline stated — verify opening':'आखिरी तारीख दी गई है — शुरू होने की पुष्टि करें','Upcoming window':'आगामी अवधि','Within stated dates — verify time':'बताई तारीखों के अंदर — समय जाँचें'};
+const today=istDate(),time=istTime();
+function exactField(n:ActionNotice,k:keyof ActionNotice){const value=n[k],copy=hi?noticeFieldHindi[n.id]?.[k]:null;return copy&&copy.en===value?copy.hi:String(value??'')}
+const entries=rows.filter(r=>!('recordType' in r)||r.recordType==='notice').map(r=>{
+ const n=publicEntries?actionNotices.find(n=>n.id===r.id&&n.title===r.title&&n.agency===r.agency&&n.sourceUrl===r.sourceUrl&&n.publishedAt===r.publishedAt):r as ActionNotice;
+ const archived='recordType' in r&&r.status==='archived';
+ const view=n?presentation(n):{publishedAt:r.publishedAt,checkedAt:r.checkedAt};
+ const details=n&&(actionDetailHref(n)||automaticDetailHref(n));
+ const text=n&&hi?noticeHindi[n.id]:undefined;
+ const localized=text&&text.enTitle===n!.title&&text.enSummary===n!.summary;
+ const state=n?noticeStatus({...n,startTime:'startTime' in view?view.startTime:undefined},today,time):'Verify source';
+ const status=archived?tr('Archived release','पुरानी सूचना'):hi?states[state]??'स्रोत जाँचें':state;
+ const dateRows=n&&'dateLabel' in view?[
+  [view.application?tr('Application start','आवेदन शुरू'):n.kind==='correction'?tr('Correction starts','सुधार शुरू'):tr('Window starts','अवधि शुरू'),view.startText],
+  [hi?(view.dateLabelHi||exactField(n,'windowLabel')):view.dateLabel,exactField(n,'deadlineText')],
+  [tr('Exam date','परीक्षा की तारीख'),n.windowLabel!=='Exam scheduled'?view.examText:undefined]
+ ].filter(([,v])=>v):[];
+ return {cardId:prefix+r.id,title:localized?text.title:r.title,lang:localized?'hi':'en',agency:n?exactField(n,'agency'):r.agency,region:n?exactField(n,'region'):'',kind:hi?kinds[r.kind]??r.kind:actionKinds[r.kind],publishedAt:r.publishedAt,status,view:{...view,archived},dateRows,details,source:r.sourceUrl};
+});
+---
+{entries.length>0&&<div class="notice-table-switch" data-notice-table-switch>
+ <fieldset class="notice-view-choice"><legend>{tr('Notice view','सूचना देखने का तरीका')}</legend>
+  <label><input type="radio" name={id+'-view'} value="cards" checked data-nview="cards"/><span>{tr('Cards','कार्ड')}</span></label>
+  <label><input type="radio" name={id+'-view'} value="table" data-nview="table"/><span>{tr('Compact table','छोटी टेबल')}</span></label>
+ </fieldset>
+ <div class="notice-table-region" role="region" aria-label={tr('Compact notices, scroll horizontally if needed','छोटी टेबल, जरूरत हो तो दाएँ स्क्रॉल करें')} tabindex="0">
+  <table class="compact-notice-table">
+   <caption>{tr('Dated official notices (selected, not a live list)','तारीख वाली चुनी हुई सूचनाएँ, लाइव सूची नहीं')}</caption>
+   <thead><tr><th scope="col">{tr('Published','प्रकाशित')}</th><th scope="col">{tr('Authority / region','संस्था / क्षेत्र')}</th><th scope="col">{tr('Post or exam','पद या परीक्षा')}</th><th scope="col">{tr('Status / important dates','स्थिति / जरूरी तारीखें')}</th><th scope="col">{tr('Details','जानकारी')}</th></tr></thead>
+   <tbody>{entries.map(entry=><tr data-notice-table-row={entry.cardId}>
+    <td>{entry.publishedAt?<time datetime={entry.publishedAt}>{entry.publishedAt}</time>:'—'}</td>
+    <td>{entry.agency}{entry.region&&<small>{entry.region}</small>}</td>
+    <th scope="row"><span lang={entry.lang}>{entry.title}</span><small>{entry.kind}</small></th>
+    <td><span data-notice-table-state>{entry.status}</span><NoticeBadges value={entry.view} hi={hi}/>{entry.dateRows.map(([label,value])=><small><strong>{label}:</strong> {value}</small>)}</td>
+    <td>{entry.details?<a class="notice-table-link" href={entry.details}>{tr('Get details','पूरी जानकारी')} {hi&&<small lang="en">(English)</small>}<Icon name="arrow" size={15}/><span class="sr-only"> {entry.title}</span></a>:<a class="notice-table-link" href={entry.source} target="_blank" rel="noopener noreferrer">{tr('Official notice','मूल नोटिस')}<Icon name="external" size={15}/><span class="sr-only"> {entry.title}</span></a>}</td>
+   </tr>)}</tbody>
+  </table>
+  <p class="notice-table-empty" data-notice-table-empty hidden>{tr('No matching dated notices.','कोई मिलता हुआ तारीख वाला नोटिस नहीं।')}</p>
+ </div>
+</div>}
+<script>
+for(const control of document.querySelectorAll<HTMLElement>('[data-notice-table-switch]')){
+ const grid=control.nextElementSibling;
+ if(!grid)continue;
+ const body=control.querySelector('tbody')!,empty=control.querySelector<HTMLElement>('[data-notice-table-empty]')!;
+ const tableRows=new Map([...body.querySelectorAll<HTMLElement>('[data-notice-table-row]')].map(r=>[r.dataset.noticeTableRow,r]));
+ // Existing filters and status refresh are the single authority. Mirror only
+ // their hidden attributes and display status; never create another filter state.
+ function sync(){
+  const ordered:HTMLElement[]=[];let visible=0;
+  for(const card of grid!.children){if(!(card instanceof HTMLElement))continue;const row=tableRows.get(card.id);if(!row)continue;
+   row.hidden=card.hidden;if(!row.hidden)visible++;
+   const source=card.querySelector('[data-action-state],[data-hi-state]');
+   const target=row.querySelector('[data-notice-table-state]');if(source&&target&&target.textContent!==source.textContent)target.textContent=source.textContent;
+   ordered.push(row);
+  }
+  if(ordered.length===tableRows.size&&ordered.some((r,i)=>body.children[i]!==r))body.append(...ordered);
+  empty.hidden=visible>0;
+ }
+ const observer=new MutationObserver(sync);
+ observer.observe(grid,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden'],characterData:true});
+ sync();
+}
+</script>
