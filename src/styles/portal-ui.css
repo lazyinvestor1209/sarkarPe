@@ -170,3 +170,25 @@ main>.hero.home-hero.portal-hero .hero-actions{margin-top:7px}
  .portal-quick-link small{font-size:11px}
  .home-actions.section{padding-top:12px}
 }
+
+/* Readable notice highlights and compact service entries. */
+.portal-digest-link strong{font-size:14px;line-height:1.35}
+.portal-digest-link span{font-size:11px;line-height:1.4}
+.portal-digest-link small{font-size:11px;line-height:1.4;justify-self:start;background:#f5eee1;color:#65431a;padding:2px 6px;border-radius:5px}
+.portal-digest-link:focus-visible{outline:3px solid #be741e;outline-offset:2px}
+.portal-overview-head .portal-notice-count{line-height:1.35}
+@media(max-width:640px){
+ .portal-digest-link strong{font-size:13px}
+ .portal-digest-link span,.portal-digest-link small{font-size:11px}
+ .portal-overview-head .portal-notice-count{font-size:11px}
+}
+
+/* Small screens retain every category link in a single, touch-scrollable
+   strip instead of five rows before the latest real notices. */
+.portal-mobile-hint{display:none}
+@media(max-width:640px){
+ .portal-mobile-hint{display:block;font-size:11px;font-weight:700;color:var(--muted);margin:0 0 3px;line-height:1.4}
+ .portal-quick-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:clamp(130px,calc((100% - 12px)/2),180px);align-items:stretch;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:4px 3px 7px}
+ .portal-quick-link{min-height:56px;align-items:center}
+ .portal-quick-link:focus-visible{outline-offset:1px}
+}
