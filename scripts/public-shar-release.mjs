@@ -43,6 +43,10 @@ try{
     marker={...marker,status:'verified',pendingObservation:null};
     // Do not mark the slot until the new observation is also considered.
    }else if(marker.status==='verified'){
+    // A transient absent readback is pre-intent: preserve the verified marker
+    // and leave this named release unchecked for one guarded recovery attempt.
+    // A known mismatched digest still fails closed; never promote a new one.
+    if(!actual){console.log('prior_readback_unavailable');process.exit(0)}
     await checked(marker,previous);console.log('prior_readback_unconfirmed');process.exit(0);
    }else{
     if(!pendingPublicSharMatches(marker,prior,previous,now)){await checked(marker,previous);console.log('pending_observation_changed');process.exit(0)}
