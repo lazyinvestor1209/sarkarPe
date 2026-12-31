@@ -43,6 +43,7 @@ jobs:
           test -s dist/_licenses/pdfjs-dist.txt
           grep -q 'Disallow: /' dist/robots.txt
           grep -Fq 'name="robots" content="noindex,follow"' dist/index.html
+          if grep -ril --include='*.html' 'name="msvalidate.01"' dist; then exit 1; fi
           grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
           grep -q 'https://sarkarpe.com/tools/merge-pdf/' dist/sitemap.xml
           grep -q 'https://sarkarpe.com/tools/word-to-pdf/' dist/sitemap.xml
@@ -103,6 +104,7 @@ jobs:
           fi
           # Simulate accidental shared production flag in preview branch.
           SITE_INDEXABLE=true WORKERS_CI=1 WORKERS_CI_BRANCH=feature-preview npm run build
+          if grep -ril --include='*.html' 'name="msvalidate.01"' dist; then exit 1; fi
           grep -q 'Disallow: /' dist/robots.txt
           grep -Fq 'name="robots" content="noindex,follow"' dist/index.html
           assert_absent '! X-Robots-Tag' dist/_headers
@@ -119,6 +121,20 @@ jobs:
           # preview artifact under production-like SEO conditions, never read a
           # public data ref, run a production data sync, or deploy.
           SITE_INDEXABLE=true WORKERS_CI=1 WORKERS_CI_BRANCH=main bash -c 'npx --no-install astro build && node scripts/build-headers.mjs'
+          # The real static root document contains exactly one public proof in its head;
+          # preview/non-root HTML and all existing indexing directives stay unchanged.
+          test "$(grep -ril --include='*.html' 'name="msvalidate.01"' dist)" = 'dist/index.html'
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const html=fs.readFileSync('dist/index.html','utf8');
+          const proof=/<meta\s+name="msvalidate\.01"\s+content="E5611F0284FDBE929E5858F1435603A6"\s*\/?\s*>/g;
+          const head=html.match(/<head>[\s\S]*?<\/head>/)?.[0]||'';
+          assert.equal([...html.matchAll(proof)].length,1);
+          assert.equal([...head.matchAll(proof)].length,1);
+          assert.equal([...html.matchAll(/name="msvalidate\.01"/g)].length,1);
+          assert.match(head,/<link\s+rel="canonical"\s+href="https:\/\/sarkarpe\.com\/"/);
+          NODE
           grep -q 'Allow: /' dist/robots.txt
           grep -Fq 'name="robots" content="index,follow"' dist/tools/qr-code-generator/index.html
           assert_absent 'name="robots" content="noindex,follow"' dist/tools/qr-code-generator/index.html

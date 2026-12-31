@@ -13,6 +13,9 @@ const href=(path:string)=>hi?(hindiPath(path)??path):path;
 const choose=(en:string,hindi:string)=>hi?hindi:en;
 const indexable = indexableRoute(Astro.url.pathname) && !noindex && !hi;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Public Bing ownership proof on the apex homepage's production build only.
+// Verification is separate from the existing indexing policy.
+const bingHomeProof=Astro.url.pathname==='/' && canonical.origin===CANONICAL_ORIGIN && process.env.WORKERS_CI==='1' && process.env.WORKERS_CI_BRANCH==='main';
 // Fixed public brand identity; emit only on the canonical domain's root document.
 const homeSiteSchema=Astro.url.pathname==='/'?{'@context':'https://schema.org','@type':'WebSite',name:'SarkarPe',url:CANONICAL_ORIGIN+'/'}:null;
 const nav = [['/jobs/','Jobs','नौकरियाँ'],['/results/','Results','परिणाम'],['/answer-keys/','Answer keys','उत्तर कुंजी'],['/admit-cards/','Admit cards','प्रवेश पत्र'],['/schemes/','Schemes','योजनाएँ'],['/policy/','Policy','नीति'],['/government-services/','Government services','सरकारी सेवाएँ'],['/tools/','Free Document Tools','मुफ़्त उपकरण']];
@@ -26,6 +29,7 @@ const nav = [['/jobs/','Jobs','नौकरियाँ'],['/results/','Results'
  <meta name="description" content={description}/>
  <meta name="robots" content={indexable ? 'index,follow' : 'noindex,follow'}/>
  <link rel="canonical" href={canonical}/>
+ {bingHomeProof&&<meta name="msvalidate.01" content="E5611F0284FDBE929E5858F1435603A6"/>}
  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
  <meta name="theme-color" content="#12283e"/>
  <meta property="og:type" content="website"/>
