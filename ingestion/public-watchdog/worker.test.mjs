@@ -42,7 +42,7 @@ class Store{
  transaction(fn){const pending=this.serial.then(()=>fn(this));this.serial=pending.catch(()=>{});return pending}
 }
 const request=()=>new Request('https://shar-recovery.internal/scan',{method:'POST'});
-function mocked({state=previous,release=marker,active=null,wrongRepo=false,changedWorkflow=false,secondRef=false,firstReadFails=false,secondActiveFails=false,postStatus=204}={}){
+function mocked({state=previous,release=marker,active=null,wrongRepo=false,changedWorkflow=false,aggregateVersion=undefined,secondRef=false,firstReadFails=false,secondActiveFails=false,postStatus=204}={}){
  let posts=[],reads=0,refReads=0,activeReads=0;
  const fetch=async(url,opts)=>{
   reads++;
@@ -54,7 +54,7 @@ function mocked({state=previous,release=marker,active=null,wrongRepo=false,chang
   if(url.endsWith('/git/ref/heads/shar-public-data'))return Response.json({ref:'refs/heads/shar-public-data',object:{type:'commit',sha:(secondRef&&++refReads>1?'c':'b').repeat(40)}});
   if(url.endsWith('/actions/workflows/474235890'))return Response.json({id:474235890,path:'.github/workflows/public-shar-review.yml',state:'active'});
   if(url.includes('/contents/.github/workflows/public-shar-review.yml?ref='))return new Response(changedWorkflow?workflow+'\n':workflow);
-  if(url.includes('/contents/src/data/auto-source-registry.json?ref='))return new Response(registry);
+  if(url.includes('/contents/src/data/auto-source-registry.json?ref='))return new Response(aggregateVersion===undefined?registry:JSON.stringify({...JSON.parse(registry),publicAggregateVersion:aggregateVersion}));
   if(url.includes('/contents/public-shar-state.json?ref='))return Response.json(state);
   if(url.includes('/contents/release.json?ref='))return Response.json(release);
   if(url.includes('/runs?branch=main&status=')){if(secondActiveFails&&++activeReads===6)return new Response(null,{status:503});const isActive=active&&url.includes('status='+active+'&');return Response.json({total_count:isActive?1:0,workflow_runs:isActive?[{id:10}]:[]})}
@@ -78,7 +78,7 @@ test('owner-scoped one durable dispatch intent per named slot under concurrency;
 test('active, changed, wrong public identity, disabled and invalid internal entry fail closed',async()=>{
  const real=globalThis.fetch,clock=Date.now;Date.now=()=>now;
  try{
-  for(const [config,expected] of [[{active:'waiting'},'active_run'],[{wrongRepo:true},'blocked_or_ambiguous'],[{changedWorkflow:true},'blocked_or_ambiguous'],[{secondRef:true},'changed_before_dispatch']]){
+  for(const [config,expected] of [[{active:'waiting'},'active_run'],[{wrongRepo:true},'blocked_or_ambiguous'],[{changedWorkflow:true},'blocked_or_ambiguous'],[{aggregateVersion:1},'blocked_or_ambiguous'],[{aggregateVersion:false},'blocked_or_ambiguous'],[{aggregateVersion:0},'blocked_or_ambiguous'],[{secondRef:true},'changed_before_dispatch']]){
    const m=mocked(config);globalThis.fetch=m.fetch;
    const g=new PublicSlotGuard({storage:new Store()},{PUBLIC_SHAR_RECOVERY_ARMED:'true',PUBLIC_SHAR_GH_DISPATCH_TOKEN:'synthetic'});
    assert.equal(await (await g.fetch(request())).text(),expected);assert.equal(m.posts.length,0);

@@ -1,4 +1,6 @@
 import fs from 'node:fs/promises';
+import {readPublicAggregateData} from './public-aggregate-data.mjs';
+import {aggregateConfigured} from '../src/data/public-aggregate-validator.mjs';
 import {readPublicSharData} from './public-shar-data.mjs';
 import {readGitHubPublicJson,PublicSharReadError,formatPublicSharFailure} from './public-shar-http.mjs';
 import {canReadPrivateNoticeData,canReadPublicSharData,noticeDataStatus} from './auto-data-context.mjs';
@@ -20,6 +22,7 @@ let doc=emptyAutoArtifact(),sourceCommit=null,mode='disabled',publicAttempt=fals
 try{
  const privateRead=canReadPrivateNoticeData(process.env),publicSharRead=canReadPublicSharData(process.env);
  publicAttempt=publicSharRead;
+ if(aggregateConfigured(registry)&&process.env.WORKERS_CI==='1'&&process.env.WORKERS_CI_BRANCH==='main'&&!publicSharRead)throw new PublicSharReadError('context','conflicting-flags');
  if(privateRead&&publicSharRead)throw new PublicSharReadError('context','conflicting-flags');
  if(privateRead){
   const token=process.env.NOTICE_DATA_READ_TOKEN;if(!token)throw Error('Read-only data credential missing');
@@ -32,10 +35,11 @@ try{
   mode='private';
  }else if(publicSharRead){
   // Public, non-sensitive facts only. No read token, owner draft or private ref.
-  ({doc,sourceCommit}=await readPublicSharData(readGitHubPublicJson,registry));
-  mode='public-shar';
+  if(aggregateConfigured(registry)){
+   ({doc,sourceCommit}=await readPublicAggregateData(readGitHubPublicJson,registry));mode='public-aggregate';
+  }else{({doc,sourceCommit}=await readPublicSharData(readGitHubPublicJson,registry));mode='public-shar';}
  }
- try{validateAutoArtifact(doc,registry);}catch(error){if(mode==='public-shar')throw new PublicSharReadError('artifact','validation');throw error;}
+ try{validateAutoArtifact(doc,registry);}catch(error){if(mode==='public-shar'||mode==='public-aggregate')throw new PublicSharReadError('artifact','validation');throw error;}
  const status=noticeDataStatus(doc,mode,sourceCommit);
  // Failure before write stops the build and leaves existing production untouched.
  await fs.writeFile(new URL('src/data/automated-notices.json',root),JSON.stringify(doc,null,2)+'\n');

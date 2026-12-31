@@ -2,7 +2,7 @@
 // release hook, private queue, AI, user data or public HTTP route lives here.
 import {validSlot,slotAt,slotStart,freshCollection} from '../../scripts/public-shar-slots.mjs';
 const REPO='lazyinvestor1209/sarkarPe',REPO_ID=1516419686,OWNER_ID=360935507,WORKFLOW_ID=474235890;
-const WORKFLOW_PATH='.github/workflows/public-shar-review.yml',WORKFLOW_SHA256='698c66bba5e40d65a6dd92f5e4b672999a665a0e4bf004d7ac377400ab8b7543';
+const WORKFLOW_PATH='.github/workflows/public-shar-review.yml',WORKFLOW_SHA256='9016e89ca0be92df3cdc23fa08fbf88d3d5601d6de5543e7b8c5ec9253e1a241';
 const ROOT='/repos/'+REPO,STATE_BRANCH='shar-public-data',API='https://api.github.com';
 const CRON='*/15 * * * *',MINUTE=60000,GRACE=15*MINUTE,MAX_BYTES=2*1024*1024;
 const ACTIVE=['queued','in_progress','requested','waiting','pending'];
@@ -44,7 +44,8 @@ async function request(token,path,{raw=false,post=null,limit=MAX_BYTES}={}){
 function refIdentity(x,branch){if(x?.ref!=='refs/heads/'+branch||x.object?.type!=='commit'||!sha40(x.object.sha))throw Error('invalid ref');return x.object.sha}
 async function hashText(text){const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(raw),x=>x.toString(16).padStart(2,'0')).join('')}
 function approvedRegistry(reg,now){
- if(reg?.version!==1||!Array.isArray(reg.sources))return false;
+ // Legacy watchdog only understands SHAR health, not the aggregate partitions.
+ if(reg?.version!==1||!Array.isArray(reg.sources)||Object.hasOwn(reg,'publicAggregateVersion'))return false;
  const specs=reg.sources.filter(s=>s.id==='sdsc-shar-recruitment');if(specs.length!==1)return false;
  const s=specs[0],review=utcStamp(s.permissionReviewedAt),expiry=utcStamp(s.permissionExpiresAt);
  return s.mode==='shar-html-v1'&&s.host==='apps.shar.gov.in'&&s.feed==='https://apps.shar.gov.in/Recruitment/main.jsp'&&s.robots==='https://apps.shar.gov.in/robots.txt'&&s.permissionEvidence==='https://apps.shar.gov.in/Recruitment/copyright.jsp'&&['publicOnly','publicSafeReviewed','automationApproved','publicationApproved','privacyReviewed','retentionApproved'].every(k=>s[k]===true)&&Number.isFinite(review)&&Number.isFinite(expiry)&&review<=now&&now<expiry;

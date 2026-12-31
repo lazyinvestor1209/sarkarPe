@@ -21,9 +21,9 @@ export function formatPublicSharFailure(error){
 function endpointStep(path,raw){
  if(path===REPO&&!raw)return 'metadata';
  if(path===REPO+'/git/ref/heads/shar-public-data'&&!raw)return 'ref';
- const match=/^\/repos\/lazyinvestor1209\/sarkarPe\/contents\/(automated-notices\.json|public-shar-state\.json|release\.json)\?ref=[a-f0-9]{40}$/.exec(path);
+ const match=/^\/repos\/lazyinvestor1209\/sarkarPe\/contents\/(automated-notices\.json|public-shar-state\.json|release\.json|aggregate-release\.json|uppsc-state\.json)\?ref=[a-f0-9]{40}$/.exec(path);
  if(!raw||!match)throw new PublicSharReadError('context','path');
- return {'automated-notices.json':'artifact','public-shar-state.json':'state','release.json':'marker'}[match[1]];
+ return {'automated-notices.json':'artifact','public-shar-state.json':'state','release.json':'marker','aggregate-release.json':'marker','uppsc-state.json':'state'}[match[1]];
 }
 function decimalHeader(headers,name,max){const value=headers.get(name);return /^\d{1,10}$/.test(value||'')&&Number(value)<=max?Number(value):undefined;}
 async function discard(response){try{await response.body?.cancel();}catch{}}

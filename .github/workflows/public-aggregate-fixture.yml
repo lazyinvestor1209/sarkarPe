@@ -1,0 +1,35 @@
+name: Public aggregate coordinator fixture
+on:
+  pull_request:
+    paths:
+      - 'src/data/public-aggregate-validator.mjs'
+      - 'scripts/public-aggregate-data.mjs'
+      - 'scripts/public-shar-http.mjs'
+      - 'scripts/aggregate-notice-release.mjs'
+      - 'scripts/run-public-aggregate.sh'
+      - 'scripts/sync-auto-notices.mjs'
+      - 'scripts/auto-data-context.mjs'
+      - 'ingestion/public_uppsc_slots.py'
+      - 'ingestion/test_public_uppsc_slots.py'
+      - 'tests/public-aggregate.test.mjs'
+      - '.github/workflows/public-shar-review.yml'
+      - '.github/workflows/public-aggregate-fixture.yml'
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m unittest ingestion.test_public_uppsc_slots -v
+      - run: node --test tests/public-aggregate.test.mjs
+      - run: bash -n scripts/run-public-aggregate.sh
