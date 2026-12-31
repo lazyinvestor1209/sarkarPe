@@ -1,6 +1,6 @@
 // CLI for one shared public release marker; never calls a hook itself.
 import fs from 'node:fs/promises';
-import {aggregateConfigured,aggregateSourceEnabled,bootstrapAggregate,emptyUPPSCState,validateUPPSCState,validateAggregateState,advanceAggregate} from '../src/data/public-aggregate-validator.mjs';
+import {aggregateConfigured,aggregateSourceEnabled,bootstrapAggregate,emptyUPPSCState,validateUPPSCState,validateAggregateState,advanceAggregate,matchesAggregateStatus,bindAggregateReadback} from '../src/data/public-aggregate-validator.mjs';
 import {validatePublicSharArtifact,validatePublicSharMarker,validatePublicSharState} from '../src/data/public-shar-validator.mjs';
 import {recordDigest} from '../src/data/auto-notice-validator.mjs';
 import {readGitHubPublicJson} from './public-shar-http.mjs';
@@ -41,15 +41,26 @@ try{
  }
  if(mode==='prepare'||mode==='confirm'){
   if(process.env.NOTICE_PUBLIC_SHAR_RELEASE_ARMED!=='true')throw Error('Release disabled');
-  const slot=extra,actual=await actualStatus();let actualCommitBound=false;
-  if(state.pending&&actual?.mode==='public-aggregate'&&/^[a-f0-9]{40}$/.test(actual.sourceCommit||'')){
-   try{const prior=await readGitHubPublicJson('/repos/lazyinvestor1209/sarkarPe/contents/aggregate-release.json?ref='+actual.sourceCommit,null,true);
-    actualCommitBound=!!prior?.pending&&recordDigest(prior.pending)===recordDigest(state.pending)&&prior.marker?.digest===actual.digest;
+  const slot=extra,actual=await actualStatus();let actualCommitBound=false,actualVerifiedBound=false,legacyBootstrapBound=false;
+  const current=validateAggregateState(state,registry,now);
+  if(actual?.version===1&&/^[a-f0-9]{40}$/.test(actual.sourceCommit||'')){
+   const readAt=name=>readGitHubPublicJson('/repos/lazyinvestor1209/sarkarPe/contents/'+name+'?ref='+actual.sourceCommit,null,true);
+   try{
+    if(actual.mode==='public-aggregate'){
+     const bound=bindAggregateReadback(state,await readAt('aggregate-release.json'),actual,registry,now);
+     actualCommitBound=bound.actualCommitBound;actualVerifiedBound=bound.actualVerifiedBound;
+    }else if(actual.mode==='public-shar'&&!state.pending&&state.lastReleaseSlot===null&&!current.verified.records.length){
+     // Sole exception: first migration from the exact empty legacy publication.
+     const old=validatePublicSharArtifact(await readAt('automated-notices.json'),registry,{now});
+     const oldMarker=validatePublicSharMarker(await readAt('release.json'),old);
+     validatePublicSharState(await readAt('public-shar-state.json'),registry,{now});
+     legacyBootstrapBound=!old.records.length&&oldMarker.attempts===0&&oldMarker.pendingObservation===null&&matchesAggregateStatus(actual,current.verified,'public-shar')&&matchesAggregateStatus(actual,old,'public-shar');
+    }
    }catch{}
   }
   if(mode==='confirm'&&!actualCommitBound){console.log('pending_unconfirmed');process.exit(0)}
-  let result=advanceAggregate({state,shar,uppsc,registry,slot,now,actual,actualCommitBound});
-  if(mode==='prepare'&&result.action==='verified'&&result.state.lastReleaseSlot<slot)result=advanceAggregate({state:result.state,shar,uppsc,registry,slot,now,actual,actualCommitBound});
+  let result=advanceAggregate({state,shar,uppsc,registry,slot,now,actual,actualCommitBound,actualVerifiedBound,legacyBootstrapBound});
+  if(mode==='prepare'&&result.action==='verified'&&result.state.lastReleaseSlot<slot)result=advanceAggregate({state:result.state,shar,uppsc,registry,slot,now,actual,actualVerifiedBound:actualCommitBound});
   if(result.action==='intent'&&!allowedHook(process.env.NOTICE_DEPLOY_HOOK_URL))throw Error('Verified existing hook missing');
   await write(path('aggregate-release.json'),result.state);
   // Existing trigger accepts and updates a stand-alone persisted marker.

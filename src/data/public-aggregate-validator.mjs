@@ -10,6 +10,9 @@ const exact=(o,ks)=>{if(!obj(o)||Object.keys(o).length!==ks.length||ks.some(k=>!
 const date=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(v)&&Number.isFinite(Date.parse(v));
 const digest=v=>/^[a-f0-9]{64}$/.test(v||'');
 const sha=v=>/^[a-f0-9]{40}$/.test(v||'');
+export function matchesAggregateStatus(actual,expected,mode='public-aggregate'){
+ return obj(actual)&&Object.keys(actual).length===5&&['version','mode','digest','count','sourceCommit'].every(k=>own(actual,k))&&actual.version===1&&actual.mode===mode&&actual.digest===expected.digest&&actual.count===expected.records.length&&sha(actual.sourceCommit);
+}
 export function aggregateConfigured(registry){return registry.publicAggregateVersion===1}
 export function aggregateSourceEnabled(registry){
  if(!aggregateConfigured(registry))return false;
@@ -56,37 +59,52 @@ export function validateAggregateState(state,registry,now=new Date(),curated=[])
    if(changed!==(proof!==null))throw Error('Unbound pending partition');
   }
   if(p.sharObservation){
-   exact(p.sharObservation,['id','factDigest']);
+   exact(p.sharObservation,['id','factDigest','recordDigest']);
    const oldById=new Map(state.verified.shar.records.map(r=>[r.notice.id,r]));
    const changed=p.partitions.shar.records.filter(r=>!oldById.has(r.notice.id)||recordDigest(oldById.get(r.notice.id))!==recordDigest(r));
-   if(changed.length!==1||changed[0].notice.id!==p.sharObservation.id||changed[0].factDigest!==p.sharObservation.factDigest)throw Error('Unbound SHAR pending observation');
+   if(changed.length!==1||changed[0].notice.id!==p.sharObservation.id||changed[0].factDigest!==p.sharObservation.factDigest||recordDigest(changed[0])!==p.sharObservation.recordDigest)throw Error('Unbound SHAR pending observation');
   }
   if(p.uppscReview){
    verifyUPPSCReview(p.uppscReview);
    const oldIds=new Set(state.verified.uppsc.records.map(r=>r.notice.id));
    for(const old of state.verified.uppsc.records)if(!p.partitions.uppsc.records.some(r=>recordDigest(r)===recordDigest(old)))throw Error('UPPSC held revision changed');
    for(const r of p.partitions.uppsc.records.filter(r=>!oldIds.has(r.notice.id)))
-    if(!p.uppscReview.candidate.records.some(x=>x.notice.id===r.notice.id&&x.factDigest===r.factDigest))throw Error('Unbound UPPSC pending observation');
+    if(!p.uppscReview.candidate.records.some(x=>recordDigest(x)===recordDigest(r)))throw Error('Unbound UPPSC pending observation');
   }
  }else if(state.marker.digest!==verified.digest||verified.records.length&&state.marker.status!=='verified')throw Error('Invalid durable verified marker');
  return {state,verified,pending};
 }
+// Only the immutable sourceCommit returned by the actual site may supply this
+// prior manifest. The transport pins the fetched file to that commit.
+export function bindAggregateReadback(state,priorState,actual,registry,now=new Date(),curated=[]){
+ const current=validateAggregateState(state,registry,now,curated),prior=validateAggregateState(priorState,registry,now,curated);
+ const actualCommitBound=!!(current.pending&&prior.pending&&recordDigest(prior.state.pending)===recordDigest(state.pending)&&matchesAggregateStatus(actual,current.pending)&&prior.state.marker.digest===actual.digest);
+ const priorParts=prior.pending?prior.state.pending.partitions:prior.state.verified,priorDoc=prior.pending||prior.verified;
+ const actualVerifiedBound=matchesAggregateStatus(actual,current.verified)&&matchesAggregateStatus(actual,priorDoc)&&recordDigest(priorParts)===recordDigest(state.verified);
+ return {actualCommitBound,actualVerifiedBound};
+}
 export function pendingStillFresh(p,shar,uppsc,now){
  if(!releaseDue(p.slot,now))return false;
  if(p.sharObservation&&!freshCollection(shar.health,p.slot,now))return false;
- if(p.sharObservation&&!matchesPublicSharObservation(shar.health,{notice:{id:p.sharObservation.id},factDigest:p.sharObservation.factDigest}))return false;
- if(p.uppscReview&&(!freshCollection({last_collection_slot:uppsc.lastCollectionSlot,last_attempt_at:uppsc.attemptedAt,last_success_at:uppsc.review?.observedAt,status:uppsc.status},p.slot,now)||recordDigest(uppsc.review)!==recordDigest(p.uppscReview)))return false;
+ if(p.sharObservation){
+  const observed=shar.candidate.records.find(r=>r.notice.id===p.sharObservation.id),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  if(!observed||!matchesPublicSharObservation(shar.health,observed)||recordDigest(observed)!==p.sharObservation.recordDigest||observed.notice.timing==='window'&&observed.notice.deadline<today)return false;
+ }
+ if(p.uppscReview){
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  if(!freshCollection({last_collection_slot:uppsc.lastCollectionSlot,last_attempt_at:uppsc.attemptedAt,last_success_at:uppsc.review?.observedAt,status:uppsc.status},p.slot,now)||recordDigest(uppsc.review)!==recordDigest(p.uppscReview)||p.uppscReview.candidate.records.some(r=>r.notice.deadline<today))return false;
+ }
  return true;
 }
 // The caller must independently verify the public readback's sourceCommit binds to
 // exact pending data in the same branch. No hook acceptance implies success.
-export function advanceAggregate({state,shar,uppsc,registry,slot,now,curated=[],actual=null,actualCommitBound=false}){
+export function advanceAggregate({state,shar,uppsc,registry,slot,now,curated=[],actual=null,actualCommitBound=false,actualVerifiedBound=false,legacyBootstrapBound=false}){
  if(!aggregateSourceEnabled(registry)||!releaseDue(slot,now))throw Error('Aggregate release disabled or outside slot');
  validatePublicSharState(shar,registry,{now});validateUPPSCState(uppsc,now);
  const valid=validateAggregateState(state,registry,now,curated);
  let next=structuredClone(state);
  if(valid.pending){
-  if(actualCommitBound&&actual?.version===1&&actual.mode==='public-aggregate'&&actual.digest===valid.pending.digest&&actual.count===valid.pending.records.length&&sha(actual.sourceCommit)){
+  if(actualCommitBound&&matchesAggregateStatus(actual,valid.pending)){
    next.verified=next.pending.partitions;next.pending=null;
    next.receipt={digest:actual.digest,count:actual.count,sourceCommit:actual.sourceCommit,verifiedAt:now.toISOString()};next.marker={...next.marker,status:'verified'};
    validateAggregateState(next,registry,now,curated);
@@ -94,9 +112,9 @@ export function advanceAggregate({state,shar,uppsc,registry,slot,now,curated=[],
   }
   // Only another named release slot, a known unchanged public readback and
   // fresh matching observations may retry; cap the shared hook attempts.
-  if(state.lastReleaseSlot>=slot||!actual||actual.digest!==valid.verified.digest||actual.count!==valid.verified.records.length)return {state:next,action:'pending_unconfirmed'};
+  if(state.lastReleaseSlot>=slot||!actualVerifiedBound||!matchesAggregateStatus(actual,valid.verified))return {state:next,action:'pending_unconfirmed'};
   const p=next.pending;
-  if(p.sharObservation&&!matchesPublicSharObservation(shar.health,{notice:{id:p.sharObservation.id},factDigest:p.sharObservation.factDigest}))return {state:next,action:'pending_source_changed'};
+  if(p.sharObservation&&!shar.candidate.records.some(r=>r.notice.id===p.sharObservation.id&&r.factDigest===p.sharObservation.factDigest&&recordDigest(r)===p.sharObservation.recordDigest&&matchesPublicSharObservation(shar.health,r)))return {state:next,action:'pending_source_changed'};
   if(p.uppscReview){
    if(uppsc.status!=='ok'||recordDigest(uppsc.review.candidate.records.map(r=>r.factDigest))!==recordDigest(p.uppscReview.candidate.records.map(r=>r.factDigest)))return {state:next,action:'pending_source_changed'};
    if(recordDigest(uppsc.review.candidate.records)!==recordDigest(p.uppscReview.candidate.records))return {state:next,action:'pending_source_changed'};
@@ -110,14 +128,16 @@ export function advanceAggregate({state,shar,uppsc,registry,slot,now,curated=[],
   return {state:next,action:'intent'};
  }
  if(state.lastReleaseSlot&&state.lastReleaseSlot>=slot)return {state:next,action:'already_checked'};
- if(valid.verified.records.length&&!(actual?.version===1&&actual.digest===valid.verified.digest&&actual.count===valid.verified.records.length&&actual.mode==='public-aggregate'))return {state:next,action:'verified_readback_unavailable'};
+ const exactPrior=actualVerifiedBound&&matchesAggregateStatus(actual,valid.verified);
+ const firstLegacy=legacyBootstrapBound&&state.lastReleaseSlot===null&&!valid.verified.records.length&&matchesAggregateStatus(actual,valid.verified,'public-shar');
+ if(!exactPrior&&!firstLegacy)return {state:next,action:'verified_readback_unavailable'};
  let sharNext=next.verified.shar,uppscNext=next.verified.uppsc,sharObservation=null,uppscReview=null;
  if(freshCollection(shar.health,slot,now)&&shar.health.last_observation!=='unconfirmed_revision_held'){
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
   const records=selectPublicSharRecords(shar.candidate,sharNext,today,shar.health);
   const candidate={version:1,mode:'live',records,digest:recordDigest(records)};
   validatePublicSharChange(sharNext,candidate,registry,{now,today});
-  if(candidate.digest!==sharNext.digest){const r=records.find(r=>matchesPublicSharObservation(shar.health,r));if(!r)throw Error('Missing SHAR exact source facts');sharObservation={id:r.notice.id,factDigest:r.factDigest};sharNext=candidate}
+  if(candidate.digest!==sharNext.digest){const r=records.find(r=>matchesPublicSharObservation(shar.health,r));if(!r)throw Error('Missing SHAR exact source facts');sharObservation={id:r.notice.id,factDigest:r.factDigest,recordDigest:recordDigest(r)};sharNext=candidate}
  }
  if(uppsc.status==='ok'&&freshCollection({last_collection_slot:uppsc.lastCollectionSlot,last_attempt_at:uppsc.attemptedAt,last_success_at:uppsc.review.observedAt,status:'ok'},slot,now)){
   // Changed existing UPPSC fact digest needs separate source review; never
