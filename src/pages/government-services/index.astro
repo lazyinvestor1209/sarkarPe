@@ -4,7 +4,7 @@ import {governmentServices} from '../../data/government-services';
 import '../../styles/government-services.css';
 const categories=[...new Set(governmentServices.map(g=>g.category))];
 ---
-<Base title="Government services and application guides" description="Independent guides for Aadhaar changes, PAN applications, land records and passports. Understand official steps and prepare the right documents." noindex={true}>
+<Base title="Government services and application guides" description="Independent guides for Aadhaar changes, PAN applications, land records and passports. Understand official steps and prepare the right documents.">
  <section class="wrap service-hero"><span class="eyebrow">INDEPENDENT APPLICATION GUIDES</span><h1>Government services</h1><p>Find the right official process before sharing identity documents or paying a fee. These guides explain what to prepare, which route to use and how to check progress.</p><p class="service-disclosure">SarkarPe does not accept applications, retrieve records, collect fees or verify your identity.</p></section>
  <div class="wrap service-list">
   <nav aria-label="Guide categories" class="service-categories">{categories.map((category,i)=><a href={`#service-category-${i}`}>{category}</a>)}</nav>
