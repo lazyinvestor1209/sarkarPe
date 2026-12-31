@@ -1,4 +1,8 @@
 import {automatedNotices} from './automated-notices.ts';
+import rawAuto from './automated-notices.json' with {type:'json'};
+import {resultNotices} from './public-notices.ts';
+import {manualNotices,manualIdentity,manualIdentityRows} from './manual-notices.ts';
+import {guardAgainstCollisions,curatedReferences,identityRows} from './manual-notice-contract.mjs';
 export {istDate,istTime,noticeStatus,isClosingSoon} from './action-timing.ts';
 // Curated summaries of public issuer announcements. No scraping, candidate records or copied PDFs.
 // Each new item needs exact-source permission and independent review before release.
@@ -50,12 +54,19 @@ export const curatedActionNotices:ActionNotice[]=[
 {"id":"goa-gssc-06-2026-veterinary-assistant","scope":"state","region":"Goa","kind":"job","agency":"Goa Staff Selection Commission","title":"Goa Veterinary Assistant recruitment • GSSC 06/2026","publishedAt":"2026-12-15","checkedAt":"2026-12-30","sourceUrl":"https://gssc.goa.gov.in/docs/recruitment/candidates/advertisements/advt-no-6-year-2026-dated-15-12-2026.pdf#page=2","supportingUrl":"https://gssc.goa.gov.in/recruitment/candidates/advertisements/","summary":"Item 2 in the detailed advertisement covers Veterinary Assistant posts. The detailed application deadline is 5 January 2027, but the brief shows a different year; verify the issuer's portal.","eligibility":"Applicants meeting the specified school/diploma qualification, stock assistant training, Konkani knowledge and advertised Goa residence/document requirements.","qualification":"HSSC/Class 12 or eligible technical diploma/equivalent, recognized Stock Assistant/Stockmen training and Konkani.","educationTags":["class12","diploma"],"vacancy":"27 advertised posts; vacancies are tentative.","age":"Maximum 45 years, with applicable official relaxations.","fee":"Level 4+: ₹400 UR; ₹100 SC/ST; ₹200 OBC/EWS; PwD exempt.","nextStep":"Read item 2 and the general conditions. Confirm qualification equivalence and the actual closing date with the Commission; use its online application portal only.","windowLabel":"Stated detailed-notice deadline","deadline":"2027-01-05","deadlineText":"5 January 2027 in detailed notice; brief year differs, confirm official portal","timing":"window"},
 {"id":"goa-gssc-2027-jan-cbt2","scope":"state","region":"Goa","kind":"exam-date","agency":"Goa Staff Selection Commission","title":"Goa GSSC CBT-II exam on 3 January 2027","publishedAt":"2026-12-11","checkedAt":"2026-12-30","sourceUrl":"https://gssc.goa.gov.in/docs/whats-new/notice-reg-cbt-ii-on-03-01-2027-asst-chemist-range-forest-officer-dpo-ldc-recovery-clerk-deo-junior-asst.pdf#page=1","summary":"The Commission scheduled second-tier computer tests for named posts under earlier advertisements and stated that e-admit cards would be available after 24 December.","eligibility":"Only shortlisted candidates for the listed posts and prior advertisements; not a new application window.","nextStep":"Check the post name and advertisement number in the notice, then sign in to the official candidate portal to confirm admit-card availability, venue and time.","windowLabel":"Exam scheduled","deadline":"2027-01-03","deadlineText":"3 January 2027 (exam date; not an application deadline)","timing":"released"}
 ];
-export const actionNotices:ActionNotice[]=[...curatedActionNotices,...automatedNotices];
+const autoReferences=Object.fromEntries(rawAuto.records.map((r:any)=>[r.notice.id,r.reference]));
+export const nonManualIdentityRows=identityRows([...curatedActionNotices,...automatedNotices,...resultNotices.filter(n=>!curatedActionNotices.some(a=>a.id===n.id)&&!automatedNotices.some((a:any)=>a.id===n.id))],{...curatedReferences,...autoReferences});
+guardAgainstCollisions(manualIdentityRows,nonManualIdentityRows);
+export const actionNotices:ActionNotice[]=[...curatedActionNotices,...automatedNotices,...manualNotices];
 const automaticById=new Map(automatedNotices.map((n:any)=>[n.id,n]));
 const dateOk=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 export function validateActions(rows:readonly ActionNotice[]){
  const ids=new Set<string>();
  for(const n of rows){
+  if(n.id.startsWith('manual-')){
+   if(ids.has(n.id)||!manualIdentity(n))throw Error('Unverified manual notice identity');
+   ids.add(n.id);continue;
+  }
   if(n.id.startsWith('auto-')){
    if(ids.has(n.id)||automaticById.get(n.id)!==n)throw Error('Unverified automatic notice identity');
    ids.add(n.id);continue;
