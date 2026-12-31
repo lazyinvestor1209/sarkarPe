@@ -48,7 +48,7 @@ const availableKinds=[...new Set(chosen.map(n=>n.kind))],availableScopes=[...new
  if(view.windowStart)facts.push({label:view.application?'आवेदन शुरू':n.kind==='correction'?'सुधार शुरू':'अवधि शुरू',text:view.startText||view.windowStart,lang:'hi'});
  if(view.examText&&n.windowLabel!=='Exam scheduled')facts.push({label:'परीक्षा की तारीख',text:view.examText,lang:'en'});
  if(view.pay)facts.push({label:'वेतन',text:view.pay,lang:'en'});
- const preview=noticePreview(n),shown=preview.facts.map(v=>({label:v.field==='deadlineText'?(view.dateLabelHi||field(n,'windowLabel').text):v.hi,...(v.field?field(n,v.field):{text:v.value,lang:'en'})}));
+ const preview=noticePreview(n),shown=preview.facts.map(v=>({label:v.field==='deadlineText'?(view.dateLabelHi||field(n,'windowLabel').text):v.hi,...(v.hiValue?{text:v.hiValue,lang:'hi'}:v.field?field(n,v.field):{text:v.value,lang:/^\d{4}-\d{2}-\d{2}$/.test(v.value)?'hi':'en'})}));
  const agency=field(n,'agency'),fallback=tr.lang==='en'||agency.lang==='en'||shown.some(v=>v.lang==='en');
  return <article id={`hi-action-${n.id}`} class:list={["action-card","source-card","notice-preview-card",{"action-job-card":jobsList}]} data-notice-id={n.id} data-hi-action-card data-search={[
  n.title,n.summary,n.agency,n.eligibility,n.region,n.qualification,tr.title,tr.summary,agency.text,...facts.map(v=>v.text),kinds[n.kind]].join(' ').toLowerCase()} data-kind={n.kind} data-scope={n.scope} data-published={n.publishedAt} data-region={n.region||''} data-education={(n.educationTags||[]).join(',')} data-cutoff={n.cutoffTime||''} data-checked={n.checkedAt} data-deadline={n.deadline||''} data-start={n.startDate||''} data-start-time={presentation(n).startTime||''} data-timing={n.timing}>

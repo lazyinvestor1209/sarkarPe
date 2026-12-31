@@ -24,6 +24,7 @@ for(const width of [320,390,1440])test('small bilingual notice previews retain e
   }
   await page.goto(hi?'/hi/jobs/':'/jobs/');const upsc=page.locator(hi?'#hi-action-upsc-16-2026':'#action-upsc-16-2026');
   await expect(upsc.locator('.notice-preview-facts>div')).toHaveCount(3);
+  await expect(upsc.locator('.notice-preview-facts dd').first()).toHaveText(hi?'17 पद':'17 posts');
   await expect(upsc).not.toContainText('₹25');
   expect(await upsc.evaluate(el=>el.getBoundingClientRect().height)).toBeLessThan(width<=640?335:190);
   await upsc.locator('a').focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/updates\/upsc-16-2026\/$/);
