@@ -66,11 +66,14 @@ export function compareSnapshot(prior, rows) {
 // credentials, token, arbitrary URLs, candidate documents, persistent state,
 // publication route, or production ingestion dependency.
 export async function runProbe() {
-  const { chromium } = await import('@playwright/test');
-  const browser = await chromium.launch({headless:true});
-  const context = await browser.newContext({ userAgent:'SarkarPeSourceReview/1.0 (+https://sarkarpe.com/contact/)', acceptDownloads:false });
+  let stage='browser-launch', status=null, browser;
   try {
+    const { chromium } = await import('@playwright/test');
+    browser=await chromium.launch({headless:true});
+    const context = await browser.newContext({ userAgent:'SarkarPeSourceReview/1.0 (+https://sarkarpe.com/contact/)', acceptDownloads:false });
+    stage='robots-fetch';
     const robots = await context.request.get(ROBOTS,{maxRedirects:0,timeout:20000});
+    status=robots.status(); stage='robots-status';
     if (robots.status() !== 404) throw Error('SSC robots behavior changed; stop for review');
     // No unexpected main/frame navigation (including popup redirects) outside
     // the exact reviewed board, policy, and official aggregate PDF path.
@@ -89,17 +92,24 @@ export async function runProbe() {
       }
       return route.continue();
     });
+    stage='policy-navigation'; status=null;
     const p = await context.newPage();
     const policyResponse = await p.goto(POLICY,{waitUntil:'domcontentloaded',timeout:30000});
+    status=policyResponse?.status()??null;
     if (policyResponse?.status() !== 200 || p.url() !== POLICY) throw Error('SSC policy unavailable');
+    stage='policy-render';
     await p.getByRole('heading',{name:'Copyright Policies',exact:true}).waitFor({timeout:20000});
+    stage='policy-markers';
     const policy = normalize(await p.locator('body').innerText());
     if (!/Material featured on this Website may be reproduced free of charge\./i.test(policy) ||
         !/source must be prominently acknowledged/i.test(policy) ||
         !/copyright of a third party/i.test(policy) ||
         /prohibit(?:ed|s)? (?:automated|scraping|robots)|(?:automated|scraping|robots).{0,40}(?:prohibited|forbidden)/i.test(policy)) throw Error('SSC permission evidence changed; stop for review');
+    stage='board-navigation'; status=null;
     const response = await p.goto(BOARD,{waitUntil:'domcontentloaded',timeout:30000});
+    status=response?.status()??null;
     if (response?.status() !== 200 || p.url() !== BOARD) throw Error('SSC board unavailable');
+    stage='board-render';
     await p.getByRole('heading',{name:'Notice Board',exact:true}).waitFor({timeout:20000});
     const cards=p.locator('.innerCardHead:visible');
     await cards.first().waitFor({timeout:20000});
@@ -107,6 +117,7 @@ export async function runProbe() {
     if (total<1 || total>MAX_ROWS) throw Error('SSC board layout changed');
     const rows=[];
     for(let i=0;i<total;i++){
+      stage='board-row';
       const card=cards.nth(i);
       const title=await card.locator('.rightSection .text').innerText();
       if(!classify(title)) continue;
@@ -114,6 +125,7 @@ export async function runProbe() {
       const displaySize=await card.locator('.rightSection2 .icons').innerText();
       const viewer=card.locator('img[src="assets/eye.svg"]');
       if(await viewer.count()!==1) throw Error('SSC public viewer changed');
+      stage='preview-capture';
       let timer;
       const capture=new Promise((resolve,reject)=>{
         activePreview=resolve;
@@ -128,16 +140,22 @@ export async function runProbe() {
         for(const other of context.pages()) if(other!==p) await other.close();
       }
     }
+    stage='compare';
     const initial=compareSnapshot([],rows);
     const repeat=compareSnapshot(initial.state,rows);
     return {board:BOARD, policy:POLICY, boardStatus:200, policyStatus:200, robotsStatus:404, inspected:total, repeatNewOrChanged:repeat.changes.length, ...initial};
-  }finally{await browser.close();}
+  }catch(error){
+    const safeStatus=Number.isInteger(status)&&status>=100&&status<=599?status:'none';
+    const reason=error?.name==='TimeoutError'?'timeout':'failed';
+    throw Error('SSC probe stage='+stage+' status='+safeStatus+' reason='+reason);
+  }finally{if(browser)await browser.close();}
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   try {
     if(process.argv.length!==3 || process.argv[2]!=='--read-only') throw Error('Use --read-only for an isolated probe.');
     console.log(JSON.stringify(await runProbe(),null,2));
-  } catch {
+  } catch(error) {
+    if(/^SSC probe stage=[a-z-]+ status=(?:none|[1-5]\d\d) reason=(?:timeout|failed)$/.test(error?.message??''))console.error(error.message);
     console.error('SSC read-only probe stopped; inspect status/schema and policy before retry. No publication or stored state.');
     process.exitCode=1;
   }

@@ -39,7 +39,8 @@ jobs:
             const r=await runProbe();
             console.log(JSON.stringify({status:'read-only-observed',boardStatus:r.boardStatus,policyStatus:r.policyStatus,robotsStatus:r.robotsStatus,inspected:r.inspected,eligible:r.count,newFromEmpty:r.changes.length,repeatNewOrChanged:r.repeatNewOrChanged,ids:r.state.map(x=>x.id)}));
             if (r.boardStatus!==200||r.policyStatus!==200||r.robotsStatus!==404||r.inspected<1||r.inspected>10||r.count<1||r.changes.length!==r.count||r.repeatNewOrChanged!==0) throw Error('No eligible source proof');
-          } catch {
+          } catch(error) {
+            if(/^SSC probe stage=[a-z-]+ status=(?:none|[1-5]\d\d) reason=(?:timeout|failed)$/.test(error?.message??''))console.error(error.message);
             console.error('Real SSC source proof unavailable or failed validation; no publication or persistent state.');
             process.exitCode=1;
           }
