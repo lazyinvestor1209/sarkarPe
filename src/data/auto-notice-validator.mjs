@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {UPPSC_ID,UPPSC_MODE,verifyUPPSCSpec,verifyUPPSCRecord} from './uppsc-notice-contract.mjs';
 const KINDS=new Set(['job','exam-application','admit-card','city-slip','correction','answer-key','result','cutoff','scorecard','merit-list','exam-date','admission','counselling','scholarship','scheme','syllabus','certificate','policy']);
 const AUTO_KINDS=new Set([...KINDS].filter(k=>!['result','scorecard','merit-list','cutoff'].includes(k)));
 const IDENTITY=/\b[A-Z]{5}[0-9]{4}[A-Z]\b|\b[A-Z]{3}[0-9]{7}\b|\b[A-Z][0-9]{7}\b|\b(?:pan|passport|voter|epic|aadhaar|aadhar|roll|registration|application|candidate|student)\s*(?:id\b|no\.?\b|number\b|#|:)\s*[:#]?\s*[\p{L}\p{Nd}_-]+|\b(?:candidate|student|applicant)\s+(?:name|details|list|record|marks|score|rank|selected|[A-Z][a-z]+\s+[A-Z][a-z]+)\b|\b(?:selected|shortlisted|qualified)\s+candidate(?:s)?\s+(?:list|name|roll)\b/iu;
@@ -33,13 +34,14 @@ function sharRecord(r){
  if(!times||times[1]!==n.startDate||times[3]!==n.deadline||!validDate(times[5])||times[5]<times[3]||Date.parse(times[5])-Date.parse(times[1])>180*86400000||times[1]===times[3]&&times[2]>=times[4]||times[3]===times[5]&&times[6]<times[4])throw Error('Unverified SHAR procedural dates');
 }
 function permission(spec,now,stage){
- if(!spec||!/^([a-z0-9][a-z0-9-]{1,63})$/.test(spec.id)||!['structured-json-v1',SHAR_MODE].includes(spec.mode)||spec.publicationApproved!==true||spec.retentionApproved!==true||spec.privacyReviewed!==true||spec.dataClassification!=='aggregate-public-notice-v1'||!/^[a-z0-9.-]+\.(gov|nic|ac)\.in$/.test(spec.host||'')||!/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/$/.test(spec.noticePathPrefix||''))throw Error('Source is not publication-approved');
+ if(!spec||!/^([a-z0-9][a-z0-9-]{1,63})$/.test(spec.id)||!['structured-json-v1',SHAR_MODE,UPPSC_MODE].includes(spec.mode)||spec.publicationApproved!==true||spec.retentionApproved!==true||spec.privacyReviewed!==true||spec.dataClassification!=='aggregate-public-notice-v1'||!/^[a-z0-9.-]+\.(gov|nic|ac)\.in$/.test(spec.host||'')||!/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\/$/.test(spec.noticePathPrefix||''))throw Error('Source is not publication-approved');
  for(const k of ['feed','robots','policy','permissionEvidence','schemaEvidence'])allowedUrl(spec[k],{host:spec.host,noticePathPrefix:'/'});
  if(spec.robots!=='https://'+spec.host+'/robots.txt')throw Error('Unverified robots URL');
  const begin=Date.parse(spec.permissionReviewedAt),end=Date.parse(spec.permissionExpiresAt);
  if(![spec.permissionReviewedAt,spec.permissionExpiresAt].every(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(x))||!Number.isFinite(begin)||!Number.isFinite(end)||begin>+now||end<=begin||end-begin>30*86400000)throw Error('Unverified permission dates');
  if(stage==='publish'&&(spec.automationApproved!==true||+now>=end))throw Error('Source automation approval expired or revoked');
  if(spec.mode===SHAR_MODE)sharContract(spec);else if(spec.id===SHAR_ID)throw Error('SHAR requires reviewed HTML mode');
+ if(spec.mode===UPPSC_MODE)verifyUPPSCSpec(spec);else if(spec.id===UPPSC_ID)throw Error('UPPSC requires reviewed table mode');
  const fields=spec.allowedFieldsByKind;
  if(!obj(fields)||!Object.keys(fields).length)throw Error('Missing approved source field contract');
  for(const [kind,allowed] of Object.entries(fields)){
@@ -88,6 +90,7 @@ export function validateAutoArtifact(doc,registry,{stage='retain',now=new Date()
   if(['job','exam-application','admission'].includes(n.kind)&&!fields.has('howToApply'))throw Error('Missing application procedure');
   for(const f of ['title','agency','eligibility','region','qualification','vacancy','fee','age','startDate','deadline','cutoffTime','deadlineText','educationTags'])if(own(n,f)&&!fields.has(f))throw Error('Missing fact locator');
   if(spec.mode===SHAR_MODE)sharRecord(r);
+  if(spec.mode===UPPSC_MODE)verifyUPPSCRecord(r);
   const normalized={id:n.id,sourceId:r.sourceId,reference:r.reference,kind:n.kind,scope:n.scope,publishedAt:n.publishedAt,sourceUrl:n.sourceUrl,revision:r.revision,timing:n.timing,facts:Object.fromEntries(d.sections.map(s=>[s.field,{value:s.value,locator:s.locator}]))};
   if(r.revision>1)normalized.supersedes=r.supersedes;
   if(n.id!=='auto-'+recordDigest([r.sourceId,r.reference.toLowerCase(),n.kind]).slice(0,24)||r.factDigest!==recordDigest(normalized))throw Error('Verified fact digest or identity mismatch');
@@ -100,6 +103,7 @@ export function validateReplacement(previous,next){
  for(const old of previous.records){
   const n=rows.get(old.notice.id);if(!n||n.sourceId!==old.sourceId||n.reference!==old.reference||n.revision<old.revision)throw Error('Cannot silently delete or regress a published notice');
   if(n.revision>old.revision&&(n.revision!==old.revision+1||n.supersedes!==old.factDigest))throw Error('Unconfirmed publication lineage');
+  if(n.sourceId===UPPSC_ID&&n.revision>old.revision)throw Error('UPPSC correction needs separate reviewed contract');
   if(n.sourceId===SHAR_ID&&n.revision>old.revision){
    const before=old.notice,after=n.notice;
    if(before.timing!=='window'||after.timing!=='closed'||canon({...after,timing:before.timing,windowLabel:before.windowLabel,checkedAt:before.checkedAt})!==canon(before)||canon({...n.detail,reviewedAt:old.detail.reviewedAt})!==canon(old.detail))throw Error('Unconfirmed SHAR correction');

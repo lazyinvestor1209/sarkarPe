@@ -89,6 +89,40 @@
       },
       "reason": "SHAR-only public-fact permission, exact official HTML parser, live read-only audit and independent public-state review passed. Retention approved solely for seven document-level public facts and bounded health/lineage; no raw material, private owner records, candidate data or unrelated sources. Private ingestion is explicitly forbidden. Operational poll/release/build flags remain unset until separate setup.",
       "publicOnly": true
+    },
+    {
+      "id": "uppsc-recruitment",
+      "label": "Uttar Pradesh Public Service Commission",
+      "mode": "uppsc-table-v1",
+      "publicOnly": true,
+      "publicSafeReviewed": false,
+      "publicationApproved": false,
+      "automationApproved": false,
+      "retentionApproved": false,
+      "privacyReviewed": false,
+      "dataClassification": "aggregate-public-notice-v1",
+      "host": "uppsc.up.nic.in",
+      "feed": "https://uppsc.up.nic.in/CandidatePages/Notifications.aspx",
+      "robots": "https://uppsc.up.nic.in/robots.txt",
+      "policy": "https://uppsc.up.nic.in/FooterPages/CopyrightPolicy.aspx",
+      "permissionEvidence": "https://uppsc.up.nic.in/FooterPages/CopyrightPolicy.aspx",
+      "linkPolicy": "https://uppsc.up.nic.in/FooterPages/hlp.aspx",
+      "schemaEvidence": "https://uppsc.up.nic.in/CandidatePages/Notifications.aspx",
+      "noticePathPrefix": "/CandidatePages/",
+      "robotsUnavailablePolicy": "verified-404-only",
+      "allowedFieldsByKind": {
+        "job": [
+          "title",
+          "agency",
+          "eligibility",
+          "howToApply",
+          "region",
+          "startDate",
+          "deadline",
+          "deadlineText"
+        ]
+      },
+      "reason": "Verified read-only GitHub source probe and exact aggregate table projection; no production approval, data branch or build flag enabled. First source review limited to Judicial Service Civil Judge (Junior Division) recruitment table, no private candidate data or deep advert claims."
     }
   ]
 }
