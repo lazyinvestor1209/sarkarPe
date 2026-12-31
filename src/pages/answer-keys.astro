@@ -1,0 +1,6 @@
+---
+import Base from '../layouts/Base.astro';
+import ExamDiscovery from '../components/ExamDiscovery.astro';
+import {answerKeysCopy} from '../data/exam-discovery.mjs';
+---
+<Base title={answerKeysCopy.en.title} description={answerKeysCopy.en.description} noindex={true}><ExamDiscovery/></Base>

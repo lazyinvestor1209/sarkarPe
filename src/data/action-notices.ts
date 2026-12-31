@@ -1,4 +1,8 @@
 import {automatedNotices} from './automated-notices.ts';
+import rawAuto from './automated-notices.json' with {type:'json'};
+import {resultNotices} from './public-notices.ts';
+import {manualNotices,manualIdentity,manualIdentityRows} from './manual-notices.ts';
+import {guardAgainstCollisions,curatedReferences,identityRows} from './manual-notice-contract.mjs';
 export {istDate,istTime,noticeStatus,isClosingSoon} from './action-timing.ts';
 // Curated summaries of public issuer announcements. No scraping, candidate records or copied PDFs.
 // Each new item needs exact-source permission and independent review before release.
@@ -56,12 +60,19 @@ for(const n of automatedNotices){
  if(n.agency==='Satish Dhawan Space Centre SHAR'&&n.kind==='job'&&curatedActionNotices.some(c=>c.kind==='job'&&(/\bSHAR\b/i.test(c.agency+' '+c.title)||c.sourceUrl.startsWith('https://apps.shar.gov.in/'))&&(c.sourceUrl===n.sourceUrl||c.title===n.title)))throw Error('Curated SHAR recruitment overlap requires review');
  if(n.agency==='Uttar Pradesh Public Service Commission'&&n.kind==='job'&&curatedActionNotices.some(c=>c.kind==='job'&&(/\bUPPSC\b/i.test(c.agency+' '+c.title)||c.agency===n.agency||c.sourceUrl.startsWith('https://uppsc.up.nic.in/'))&&(/judicial service|civil judge/i.test(c.title)||c.sourceUrl===n.sourceUrl)))throw Error('Curated UPPSC recruitment overlap requires review');
 }
-export const actionNotices:ActionNotice[]=[...curatedActionNotices,...automatedNotices];
+const autoReferences=Object.fromEntries(rawAuto.records.map((r:any)=>[r.notice.id,r.reference]));
+export const nonManualIdentityRows=identityRows([...curatedActionNotices,...automatedNotices,...resultNotices.filter(n=>!curatedActionNotices.some(a=>a.id===n.id)&&!automatedNotices.some((a:any)=>a.id===n.id))],{...curatedReferences,...autoReferences});
+guardAgainstCollisions(manualIdentityRows,nonManualIdentityRows);
+export const actionNotices:ActionNotice[]=[...curatedActionNotices,...automatedNotices,...manualNotices];
 const automaticById=new Map(automatedNotices.map((n:any)=>[n.id,n]));
 const dateOk=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 export function validateActions(rows:readonly ActionNotice[]){
  const ids=new Set<string>();
  for(const n of rows){
+  if(n.id.startsWith('manual-')){
+   if(ids.has(n.id)||!manualIdentity(n))throw Error('Unverified manual notice identity');
+   ids.add(n.id);continue;
+  }
   if(n.id.startsWith('auto-')){
    if(ids.has(n.id)||automaticById.get(n.id)!==n)throw Error('Unverified automatic notice identity');
    ids.add(n.id);continue;

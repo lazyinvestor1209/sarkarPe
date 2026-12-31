@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import ExamDiscovery from '../../components/ExamDiscovery.astro';
+import {stateExams} from '../../data/exam-discovery.mjs';
+export function getStaticPaths(){return stateExams.map(state=>({params:{state:state.id},props:{state}}))}
+const {state}=Astro.props;
+---
+<Base title={state.en.title} description={state.en.description} noindex={true}><ExamDiscovery state={state}/></Base>

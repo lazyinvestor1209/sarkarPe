@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-31",
+  "purpose": "Research watchlist only. Never imported by live primary ingestion. No automated publisher requests, publication or source activation.",
+  "entries": [
+    {
+      "id": "freejobalert-india",
+      "name": "FreeJobAlert India",
+      "url": "https://www.freejobalert.com/latest-notifications/page/1/",
+      "status": "manual-link-only",
+      "policyUrl": "https://www.freejobalert.com/policy/",
+      "robotsObservation": "200 text/plain; general allow, some paths including /api/ excluded",
+      "evidence": "India site permits brief attributed summaries/links; no verified commercial automated feed permission. US terms not applied.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "sarkariresult-cm",
+      "name": "SarkariResult .com.cm",
+      "url": "https://sarkariresult.com.cm/",
+      "status": "manual-link-only",
+      "policyUrl": "https://sarkariresult.com.cm/privacy-policy/",
+      "robotsObservation": "200 text/plain; wildcard empty disallow",
+      "evidence": "Private aggregator, no verified machine reuse terms or feed; privacy policy is not reuse authorization.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "sarkariresult-com",
+      "name": "SarkariResult .com",
+      "url": "https://www.sarkariresult.com/",
+      "status": "held",
+      "policyUrl": null,
+      "robotsObservation": "200 text/plain; googlebot-specific rules observed",
+      "evidence": "Distinct domain; public site could not be verified, operator and reuse terms not confirmed.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "resultbharat",
+      "name": "ResultBharat",
+      "url": "https://www.resultbharat.com/",
+      "status": "restricted",
+      "policyUrl": "https://www.resultbharat.com/Term_of_Use-Page.html",
+      "robotsObservation": "200 text/html; no valid robots policy observed",
+      "evidence": "Personal noncommercial terms and bot/extraction limits.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "adda247",
+      "name": "Adda247 Jobs",
+      "url": "https://www.adda247.com/jobs/",
+      "status": "restricted",
+      "policyUrl": "https://www.adda247.com/term-conditions.html",
+      "robotsObservation": "200 text/plain; includes excluded administrative paths",
+      "evidence": "Personal noncommercial access, no unapproved copying/derivatives.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "testbook",
+      "name": "Testbook",
+      "url": "https://testbook.com/",
+      "status": "restricted",
+      "policyUrl": "https://testbook.com/acceptable-use-policy",
+      "robotsObservation": "200 text/plain; path-specific rules",
+      "evidence": "Acceptable use explicitly limits scripts, bots, scraping and downloads outside provided means.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "careerpower",
+      "name": "CareerPower",
+      "url": "https://www.careerpower.in/",
+      "status": "restricted",
+      "policyUrl": "https://www.careerpower.in/tnc.html",
+      "robotsObservation": "200 text/plain; feed path excluded",
+      "evidence": "No authorized machine feed; copyrighted content reuse/download requires permission.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "jagran-josh",
+      "name": "Jagran Josh",
+      "url": "https://www.jagranjosh.com/",
+      "status": "restricted",
+      "policyUrl": "https://www.jagranjosh.com/terms-of-use",
+      "robotsObservation": "200 text/plain; general allow",
+      "evidence": "Terms prohibit commercial collection/extraction and systematic page storage.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "careers360",
+      "name": "Careers360",
+      "url": "https://www.careers360.com/",
+      "status": "restricted",
+      "policyUrl": "https://www.careers360.com/terms-of-use",
+      "robotsObservation": "403",
+      "evidence": "Personal noncommercial terms; no extraction/exploitation beyond permitted use.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "indian-express",
+      "name": "Indian Express Education",
+      "url": "https://indianexpress.com/section/education/exams/",
+      "status": "restricted",
+      "policyUrl": "https://indianexpress.com/rss/",
+      "robotsObservation": "200 text/plain; path exclusions",
+      "evidence": "Advertised exams feed personal noncommercial; no feed content requested.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "hindustan-times",
+      "name": "Hindustan Times Education",
+      "url": "https://www.hindustantimes.com/education",
+      "status": "restricted",
+      "policyUrl": "https://www.hindustantimes.com/rss",
+      "robotsObservation": "200 text/plain; agent-specific rules",
+      "evidence": "RSS personal noncommercial; terms restrict crawling outside public search indexing.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "times-of-india",
+      "name": "Times of India Education",
+      "url": "https://timesofindia.indiatimes.com/education",
+      "status": "restricted",
+      "policyUrl": "https://timesofindia.indiatimes.com/rss.cms",
+      "robotsObservation": "200 text/plain; path exclusions",
+      "evidence": "RSS personal only, no commercial/nonpersonal aggregation.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "himachaljobs",
+      "name": "HimachalJobs",
+      "url": "https://himachaljobs.in/",
+      "status": "manual-link-only",
+      "policyUrl": null,
+      "robotsObservation": "200 text/plain; wp-admin excluded",
+      "evidence": "No verified commercial machine reuse permission or documented feed.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "gdelt",
+      "name": "GDELT public discovery API",
+      "url": "https://www.gdeltproject.org/",
+      "status": "candidate-held",
+      "policyUrl": "https://gdeltproject.org/about.html",
+      "robotsObservation": "API robots unavailable",
+      "evidence": "Official dataset release license permits commercial use with attribution. Bounded DOC search returned 503; no working recruitment feed proven.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "newsmcp",
+      "name": "NewsMCP discovery API",
+      "url": "https://newsmcp.com/",
+      "status": "candidate-held",
+      "policyUrl": "https://newsmcp.com/terms",
+      "robotsObservation": "Not established; documented MCP endpoint",
+      "evidence": "Keyless commercial production documented; limits call 200, 20/h, max20 stories, 7-day lookback. First bounded India recruitment query returned zero; second unavailable. No useful source lead proven.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    },
+    {
+      "id": "fairgazette",
+      "name": "FairGazette metadata API",
+      "url": "https://fairgazette.com/developers",
+      "status": "candidate-held",
+      "policyUrl": "https://fairgazette.com/open-syndication",
+      "robotsObservation": "Not verified",
+      "evidence": "Commercial structured metadata terms with per-story attribution; India coverage and live response unverified.",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "scope": "official-source-discovery-only"
+    }
+  ],
+  "officialVerificationPriorities": [
+    {
+      "agency": "Railway Recruitment Boards",
+      "topics": [
+        "Document verification",
+        "Technician Grade III scorecard release",
+        "ALP CBT 1 scorecard release",
+        "ALP CBT 2 exam date"
+      ],
+      "scope": "public aggregate announcement only; exclude candidate scorecards and credentials",
+      "automationApproved": false,
+      "publicationApproved": false,
+      "officialUrl": "https://rrb.indianrailways.gov.in/",
+      "historicalReferences": [
+        "https://rrbbhopal.gov.in/",
+        "https://www.rrbajmer.gov.in/Default"
+      ],
+      "evidence": "Official Bhopal/Ajmer state all 21 regional sites merged into unified portal July 2026. Legacy sites are historical, not fresh notice sources. Unified portal and robots currently inaccessible through public web search-open; no approved machine access."
+    },
+    {
+      "agency": "United India Insurance Company",
+      "topics": [
+        "Administrative Officer interview call letter announcement"
+      ],
+      "scope": "public aggregate announcement only; exclude candidate call letters and credentials",
+      "automationApproved": false,
+      "publicationApproved": false
+    }
+  ]
+}

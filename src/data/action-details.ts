@@ -1,7 +1,8 @@
+import {manualDetails} from './manual-notices.ts';
 // Original, manually reviewed source-specific detail overlays. The action register
 // owns the official URLs, dates, issuer, scope, summary and current status.
 export type NoticeDetail={heading:string;facts:readonly (readonly [label:string,value:string])[];context:string;checklist:readonly string[];limitations:string;reference:string;reviewedSource:string;detailReviewedAt:string};
-export const actionDetails:Readonly<Record<string,NoticeDetail>>={
+const curatedActionDetails:Readonly<Record<string,NoticeDetail>>={
   "acc-cee-2027-admit-card": {
     "heading": "Admit card release and test day details",
     "facts": [
@@ -691,6 +692,7 @@ export const actionDetails:Readonly<Record<string,NoticeDetail>>={
     "detailReviewedAt": "2026-12-30"
   }
 };
+export const actionDetails:Readonly<Record<string,NoticeDetail>>={...curatedActionDetails,...manualDetails};
 // Every substantive field is bound to the reviewed detail. A normal unchanged
 // source recheck may advance checkedAt independently of the detail review.
 type SourceIdentity={id:string;publishedAt:string;checkedAt:string};

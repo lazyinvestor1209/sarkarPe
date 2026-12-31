@@ -1,0 +1,34 @@
+name: SarkarPe manual owner notice v2 offline quality
+on:
+  pull_request:
+    paths:
+      - 'owner_notice_v2/**'
+      - 'src/data/manual-notice*'
+      - 'scripts/*manual-notice*.mjs'
+      - '.github/workflows/owner-notice-v2-quality.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test owner_notice_v2/owner-notice.test.mjs owner_admin/admin.test.mjs
+      - name: Verify disabled isolated configuration
+        run: |
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const c=JSON.parse(fs.readFileSync('owner_notice_v2/wrangler.jsonc','utf8'));
+          assert.equal(c.workers_dev,false);assert.equal(c.preview_urls,false);
+          assert.equal(c.name,'sarkarpe-owner-notice-v2');assert.deepEqual(c.observability,{enabled:false});
+          for(const k of ['routes','route','assets','vars','triggers','secrets'])assert.equal(Object.hasOwn(c,k),false);
+          NODE
+          npx --yes wrangler@4.176.1 deploy --config owner_notice_v2/wrangler.jsonc --dry-run

@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+import ActionBoard from './ActionBoard.astro';
+import HindiNoticeBoard from './HindiNoticeBoard.astro';
+import {actionNotices} from '../data/action-notices';
+import {answerKeysCopy,answerKeyNotices,stateNotices} from '../data/exam-discovery.mjs';
+const {hi=false,state}=Astro.props;
+const prefix=hi?'/hi':'',tr=(en:string,hn:string)=>hi?hn:en;
+const copy=state?(hi?state.hi:state.en):(hi?answerKeysCopy.hi:answerKeysCopy.en);
+const rows=state?stateNotices(actionNotices,state):answerKeyNotices(actionNotices);
+const routeName=state?copy.name:tr('Answer keys','उत्तर कुंजी');
+const mode=state?'state-exams':'answer-keys';
+const generalSources=[
+ {id:'ssc',title:'Staff Selection Commission (SSC)',hi:'कर्मचारी चयन आयोग (SSC)',url:'https://ssc.gov.in/home/notice-board'},
+ {id:'nta',title:'National Testing Agency (NTA)',hi:'राष्ट्रीय परीक्षा एजेंसी (NTA)',url:'https://nta.gov.in/notices/'},
+ {id:'rrb',title:'Railway Recruitment Board, Chandigarh',hi:'रेलवे भर्ती बोर्ड, चंडीगढ़',url:'https://www.rrbcdg.gov.in/'},
+ {id:'upsc',title:'Union Public Service Commission (UPSC)',hi:'संघ लोक सेवा आयोग (UPSC)',url:'https://www.upsc.gov.in/results-marksheets/'}
+];
+---
+<section class="page-head notice-category-head"><div class="wrap"><div class="breadcrumbs"><a href={prefix+'/'}>{tr('Home','होम')}</a><span>/</span>{routeName}</div><div class="page-title"><span class="icon-tile"><Icon name={state?'briefcase':'document'} size={26}/></span><div><span class="eyebrow">{state?tr('STATE EXAMS · OFFICIAL SOURCES','राज्य परीक्षाएँ · सरकारी स्रोत'):tr('EXAM ANSWER KEYS','परीक्षा की उत्तर कुंजी')}</span><h1>{copy.title}</h1><p>{copy.intro}</p></div></div></div></section>
+<div class="wrap exam-discovery">
+ {rows.length>0?<div class="category-actions">{hi?<HindiNoticeBoard section={mode} rows={rows}/>:<ActionBoard mode={mode} rows={rows}/>}</div>:<p class="category-source-note" role="status">{copy.empty}</p>}
+ <nav class="exam-discovery-nav" aria-label={tr('Browse exam notices','परीक्षा नोटिस देखें')}><a href={prefix+'/jobs/'}>{tr('Government jobs','सरकारी नौकरियाँ')}</a><a href={prefix+'/admit-cards/'}>{tr('Admit cards','एडमिट कार्ड')}</a><a href={prefix+'/answer-keys/'} aria-current={!state?'page':undefined}>{tr('Answer keys','उत्तर कुंजी')}</a><a href={prefix+'/results/'}>{tr('Results','परिणाम')}</a>{!state&&<a href={prefix+'/state/himachal-pradesh/'}>{tr('Himachal Pradesh exams','हिमाचल प्रदेश परीक्षाएँ')}</a>}</nav>
+ <section aria-labelledby="exam-source-heading" class="exam-discovery-sources">
+  <div class="section-heading"><div><h2 id="exam-source-heading">{state?tr('Official Himachal Pradesh sources','हिमाचल प्रदेश के सरकारी स्रोत'):copy.sourceTitle}</h2><p>{state?tr('Official directories; no claim that recruitment is open today.','सरकारी स्रोतों की सूची। आज भर्ती खुली है, ऐसा दावा नहीं है।'):copy.sourceNote}</p></div></div>
+  <div class="source-grid">
+   {state?state.sources.map((source:any)=><article class="source-card"><div><h3>{hi?source.hi:source.name}</h3><p>{hi?source.noteHi:source.en}</p><small class="source-label">{source.host}</small></div><ul class="exam-source-links">{source.links.map((link:any)=><li><a class="source-action" href={link.url} target="_blank" rel="noopener noreferrer">{hi?link.hi:link.en} <Icon name="external" size={16}/></a></li>)}</ul></article>):generalSources.map(source=><article class="source-card"><h3>{hi?source.hi:source.title}</h3><p>{tr('Check the original notice and look for answer key or result instructions for your exam.','अपनी परीक्षा की उत्तर कुंजी या परिणाम के निर्देश मूल नोटिस में देखें।')}</p><a class="source-action" href={source.url} target="_blank" rel="noopener noreferrer">{tr('Open official source','सरकारी स्रोत खोलें')} <Icon name="external" size={16}/><span class="sr-only"> {hi?source.hi:source.title}</span></a></article>)}
+  </div>
+ </section>
+ {state&&<article class="guide exam-discovery-guide"><h2>{copy.stageTitle}</h2><dl>{copy.stages.map(([heading,body]:[string,string])=><div><dt>{heading}</dt><dd>{body}</dd></div>)}</dl></article>}
+ <article class="guide exam-discovery-guide"><h2>{copy.guideTitle}</h2><ol>{copy.steps.map((step:string)=><li>{step}</li>)}</ol>{state&&<p><a href={prefix+'/tools/'}>{tr('Free photo, signature and document tools','मुफ़्त फोटो, साइन और दस्तावेज़ टूल')}</a></p>}</article>
+ <p class="category-source-note"><Icon name="shield" size={17}/> {tr('Selected sources, not a complete or live feed. SarkarPe is independent. We do not process applications or candidate-level result details.','चुने हुए स्रोत, पूरी या लाइव सूची नहीं। SarkarPe स्वतंत्र वेबसाइट है। हम आवेदन या किसी व्यक्ति के परिणाम की जानकारी नहीं लेते।')}</p>
+</div>
+<style>
+.exam-discovery{padding-block:var(--space-3) var(--space-5)}
+.exam-discovery-nav{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px 20px}
+.exam-discovery-nav a{border:1px solid var(--border);background:white;border-radius:10px;min-height:44px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--navy);display:inline-flex;align-items:center}
+.exam-discovery-nav a:hover,.exam-discovery-nav a[aria-current=page]{border-color:var(--saffron);color:var(--saffron)}
+.exam-discovery-sources h3{margin:0 0 7px}.exam-source-links{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+.exam-source-links a{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.exam-discovery-guide{margin-block:20px}.exam-discovery-guide dl{display:grid;gap:12px}.exam-discovery-guide dt{font-weight:750;color:var(--navy)}.exam-discovery-guide dd{margin:4px 0 0}
+</style>
