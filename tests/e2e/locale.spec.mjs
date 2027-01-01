@@ -39,7 +39,7 @@ for(const width of [320,390,1440])test('language choice, exact deep route and re
    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://sarkarpe.com'+route);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth),route).toBeLessThanOrEqual(width+1);
  }
- await page.goto('/hi/');await page.locator('#hi-source-search').fill('कर्मचारी चयन');
+ await page.goto('/hi/');expect(await page.title()).toBe('सरकारी नौकरी, परीक्षा परिणाम और मुफ्त टूल | SarkarPe');expect((await page.title()).length).toBeLessThan(70);await page.locator('#hi-source-search').fill('कर्मचारी चयन');
  await expect(page.locator('#hi-source-results article:visible')).toHaveCount(1);await expect(page.locator('#hi-source-results article:visible a')).toHaveAttribute('href','https://ssc.gov.in/home/notice-board');
  await page.locator('#hi-source-search').fill('ZZZ-not-found');await expect(page.locator('#hi-no-results')).toBeVisible();
  await page.goto('/hi/results/');const cbseCategory=page.locator('.hi-result-directory .service-categories').getByRole('link',{name:'CBSE कक्षा 10 और 12',exact:true});await expect(cbseCategory).toHaveCount(1);await expect(cbseCategory).toBeVisible();await expect(cbseCategory).toHaveAttribute('href','#hi-result-cbse');
