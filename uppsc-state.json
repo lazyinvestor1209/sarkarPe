@@ -1,14 +1,14 @@
 {
   "version": 1,
   "sourceId": "uppsc-recruitment",
-  "lastCollectionSlot": "2027-01-01:am",
+  "lastCollectionSlot": "2027-01-01:pm",
   "status": "ok",
-  "attemptedAt": "2027-01-01T03:01:50Z",
+  "attemptedAt": "2027-01-01T18:58:35Z",
   "review": {
     "version": 1,
     "mode": "review-only",
     "sourceId": "uppsc-recruitment",
-    "observedAt": "2027-01-01T03:01:50Z",
+    "observedAt": "2027-01-01T18:58:35Z",
     "observations": [
       {
         "sourceRecordId": "34a0f3d54ea32c82db73b259c9fddbee25a250b3bea871f686a5972d3d316224",
@@ -33,7 +33,7 @@
             "windowLabel": "Stated application or action deadline",
             "timing": "window",
             "publishedAt": "2026-11-20",
-            "checkedAt": "2027-01-01",
+            "checkedAt": "2027-01-02",
             "sourceUrl": "https://uppsc.up.nic.in/CandidatePages/Notifications.aspx",
             "region": "Uttar Pradesh",
             "startDate": "2026-11-20",
@@ -41,7 +41,7 @@
             "deadlineText": "2027-01-02 (exact time not verified)"
           },
           "detail": {
-            "reviewedAt": "2027-01-01",
+            "reviewedAt": "2027-01-02",
             "intro": "Uttar Pradesh Public Service Commission issued a notice for UPPSC Judicial Service Civil Judge (Junior Division) Examination 2026 (A-6/E-1/2026). Check the official announcement and any later changes before acting.",
             "sourceUrl": "https://uppsc.up.nic.in/CandidatePages/Notifications.aspx",
             "sections": [
@@ -93,7 +93,7 @@
           "factDigest": "134119d87e6837c9e149b3766c5b879805771ca7eeec28fa9c67dc5173ffd315"
         }
       ],
-      "digest": "8f5a1967b92e28f1f20dc13ed580e630cdebeedf5a662af8180786f47f70730b"
+      "digest": "ac679f0eed2560ca842add463be0b43baf4709acced8a7e6932e6554b2d17f11"
     }
   }
 }
