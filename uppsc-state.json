@@ -1,14 +1,14 @@
 {
   "version": 1,
   "sourceId": "uppsc-recruitment",
-  "lastCollectionSlot": "2026-12-31:pm",
+  "lastCollectionSlot": "2027-01-01:am",
   "status": "ok",
-  "attemptedAt": "2026-12-31T18:56:35Z",
+  "attemptedAt": "2027-01-01T03:01:50Z",
   "review": {
     "version": 1,
     "mode": "review-only",
     "sourceId": "uppsc-recruitment",
-    "observedAt": "2026-12-31T18:56:35Z",
+    "observedAt": "2027-01-01T03:01:50Z",
     "observations": [
       {
         "sourceRecordId": "34a0f3d54ea32c82db73b259c9fddbee25a250b3bea871f686a5972d3d316224",
