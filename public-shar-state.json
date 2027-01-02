@@ -7,12 +7,12 @@
   },
   "health": {
     "failures": 0,
-    "last_attempt_at": "2027-01-01T18:58:30.116387+00:00",
-    "last_collection_slot": "2027-01-01:pm",
+    "last_attempt_at": "2027-01-02T02:49:41.279593+00:00",
+    "last_collection_slot": "2027-01-02:am",
     "last_observation": "historical_closed_ignored",
     "last_observed_id": "auto-17c3ce68e80448c2e714d2da",
-    "last_success_at": "2027-01-01T18:58:30.116387+00:00",
-    "next_check_at": "2027-01-01T19:58:30.116387+00:00",
+    "last_success_at": "2027-01-02T02:49:41.279593+00:00",
+    "next_check_at": "2027-01-02T03:49:41.279593+00:00",
     "status": "ok"
   },
   "sourceId": "sdsc-shar-recruitment",
